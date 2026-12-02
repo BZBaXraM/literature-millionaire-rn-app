@@ -1,15 +1,26 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
+import { Award, CheckCircle2, Home, Trophy } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
 import { formatRank } from '@domain/rules/formatting';
 import { useLeaderboardQuery } from '@features/leaderboard/hooks/useLeaderboardQuery';
 import { useContainer } from '@infrastructure/di/container';
 import { AppButton } from '@shared/components/AppButton';
-import { AppCard } from '@shared/components/AppCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  Badge,
+  BadgeText,
+  Card,
+  Center,
+  Heading,
+  HStack,
+  Pressable,
+  Text,
+  VStack,
+} from '@shared/ui';
 import { AnswerReviewList } from '../components/AnswerReviewList';
 import { ScoreRing } from '../components/ScoreRing';
 import { TopFivePreview } from '../components/TopFivePreview';
@@ -18,6 +29,7 @@ type ResultTab = 'answers' | 'top';
 
 export function GameResultScreen() {
   const router = useRouter();
+  const palette = useAppPalette();
   const { authRepo, secureStorage } = useContainer();
   const result = useGameStore((s) => s.result);
   const resetGame = useGameStore((s) => s.reset);
@@ -49,15 +61,15 @@ export function GameResultScreen() {
   };
 
   return (
-    <SafeScreen style={styles.container}>
+    <SafeScreen className="px-4">
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ paddingTop: 12, paddingBottom: 32, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        <AppCard style={styles.summaryCard}>
-          <View style={styles.modeChip}>
-            <Text style={styles.modeChipText}>{result.quizMode.title}</Text>
-          </View>
+        <Card variant="elevated" size="lg" className="items-center py-6 gap-4">
+          <Badge action="primary" variant="outline" size="md" className="self-center">
+            <BadgeText>{result.quizMode.title}</BadgeText>
+          </Badge>
 
           <ScoreRing
             correct={result.correctAnswers}
@@ -65,36 +77,83 @@ export function GameResultScreen() {
             passed={result.passed}
           />
 
-          <Text style={styles.headline}>
-            {result.passed ? 'Təbriklər! Keçid balını topladınız' : 'Yarış tamamlandı'}
-          </Text>
+          <VStack space="xs" className="items-center px-2">
+            <Heading size="lg" className="text-center text-typography-950">
+              {result.passed ? 'Təbriklər! Keçid balını topladınız' : 'Yarış tamamlandı'}
+            </Heading>
+            <Text size="sm" muted className="text-center">
+              {result.pointsEarned} / {result.maxPoints} xal · Keçid: {result.passingScore} düzgün
+            </Text>
+          </VStack>
 
-          <Text style={styles.subline}>
-            {result.pointsEarned} / {result.maxPoints} xal · Keçid: {result.passingScore} düzgün
-          </Text>
-
-          {result.leaderboardPosition !== null ? (
-            <View style={styles.rankChip}>
-              <Text style={styles.rankChipText}>
-                Lider cədvəlində {formatRank(result.leaderboardPosition)} yer
+          <HStack space="sm" className="w-full pt-1">
+            <VStack className="flex-1 rounded-2xl bg-background-50 border border-outline-200 p-3 items-center gap-0.5">
+              <Text size="2xs" bold className="uppercase tracking-wider text-typography-400">
+                Xal
               </Text>
-            </View>
-          ) : null}
+              <Text
+                size="md"
+                bold
+                className="text-typography-950"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
+                {result.pointsEarned}/{result.maxPoints}
+              </Text>
+            </VStack>
+
+            <VStack className="flex-1 rounded-2xl bg-background-50 border border-outline-200 p-3 items-center gap-0.5">
+              <Text size="2xs" bold className="uppercase tracking-wider text-typography-400">
+                Keçid
+              </Text>
+              <Text
+                size="md"
+                bold
+                className={result.passed ? 'text-success-600' : 'text-typography-950'}
+              >
+                {result.passingScore} düzgün
+              </Text>
+            </VStack>
+
+            {result.leaderboardPosition !== null ? (
+              <VStack className="flex-1 rounded-2xl bg-primary-50 border border-primary-200 p-3 items-center gap-0.5">
+                <Text size="2xs" bold className="uppercase tracking-wider text-primary-600">
+                  Reytinq
+                </Text>
+                <Text size="md" bold className="text-primary-700">
+                  {formatRank(result.leaderboardPosition)}
+                </Text>
+              </VStack>
+            ) : null}
+          </HStack>
 
           {result.passed && result.rewardTitle ? (
-            <View style={styles.rewardBox}>
-              <Text style={styles.rewardLabel}>MÜKAFAT</Text>
-              <Text style={styles.rewardTitle}>{result.rewardTitle}</Text>
-            </View>
+            <HStack
+              space="md"
+              className="w-full items-center rounded-2xl bg-secondary-50 border border-secondary-100 p-3.5"
+            >
+              <Center className="w-10 h-10 rounded-xl bg-background-0 border border-secondary-100">
+                <Award size={20} color={palette.secondary} strokeWidth={2.2} />
+              </Center>
+              <VStack className="flex-1">
+                <Text size="2xs" bold className="uppercase tracking-widest text-secondary-600">
+                  Mükafat
+                </Text>
+                <Text size="sm" bold className="text-typography-950">
+                  {result.rewardTitle}
+                </Text>
+              </VStack>
+              <CheckCircle2 size={18} color={palette.success} />
+            </HStack>
           ) : null}
-        </AppCard>
+        </Card>
 
-        <View style={styles.actionsRow}>
+        <VStack space="sm">
           {campaignId ? (
             <AppButton
               testID="result-leaderboard-btn"
               title="Tam lider cədvəli"
               variant="primary"
+              leftIcon={<Trophy size={16} color={palette.white} />}
               onPress={handleFullLeaderboard}
             />
           ) : null}
@@ -102,20 +161,28 @@ export function GameResultScreen() {
             testID="result-home-btn"
             title="Ana səhifə"
             variant="secondary"
+            leftIcon={<Home size={16} color={palette.text} />}
             onPress={handleGoHome}
           />
-        </View>
+        </VStack>
 
-        <AppCard style={styles.panelCard}>
-          <View style={styles.tabBar}>
+        <Card variant="elevated" size="lg" className="gap-4">
+          <HStack className="bg-background-100 rounded-2xl p-1 gap-1 border border-outline-100">
             {result.review.length > 0 ? (
               <Pressable
                 accessibilityRole="tab"
                 accessibilityState={{ selected: tab === 'answers' }}
                 onPress={() => setTab('answers')}
-                style={[styles.tabBtn, tab === 'answers' && styles.tabBtnActive]}
+                className={`flex-1 py-2.5 rounded-xl items-center ${
+                  tab === 'answers' ? 'bg-background-0 shadow-xs' : ''
+                }`}
               >
-                <Text style={[styles.tabText, tab === 'answers' && styles.tabTextActive]}>
+                <Text
+                  size="sm"
+                  bold={tab === 'answers'}
+                  semibold={tab !== 'answers'}
+                  className={tab === 'answers' ? 'text-primary-600' : 'text-typography-600'}
+                >
                   Cavablarım
                 </Text>
               </Pressable>
@@ -124,13 +191,20 @@ export function GameResultScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: tab === 'top' }}
               onPress={() => setTab('top')}
-              style={[styles.tabBtn, tab === 'top' && styles.tabBtnActive]}
+              className={`flex-1 py-2.5 rounded-xl items-center ${
+                tab === 'top' ? 'bg-background-0 shadow-xs' : ''
+              }`}
             >
-              <Text style={[styles.tabText, tab === 'top' && styles.tabTextActive]}>
+              <Text
+                size="sm"
+                bold={tab === 'top'}
+                semibold={tab !== 'top'}
+                className={tab === 'top' ? 'text-primary-600' : 'text-typography-600'}
+              >
                 İlk beşlik
               </Text>
             </Pressable>
-          </View>
+          </HStack>
 
           {tab === 'answers' && result.review.length > 0 ? (
             <AnswerReviewList items={result.review} />
@@ -142,119 +216,8 @@ export function GameResultScreen() {
               onRetry={() => void topFive.refetch()}
             />
           )}
-        </AppCard>
+        </Card>
       </ScrollView>
     </SafeScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.md,
-  },
-  scrollContent: {
-    paddingVertical: spacing.sm,
-    paddingBottom: spacing.xl,
-    gap: spacing.md,
-  },
-  summaryCard: {
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: spacing.lg,
-  },
-  modeChip: {
-    backgroundColor: 'rgba(109, 84, 240, 0.22)',
-    borderColor: 'rgba(179, 163, 255, 0.4)',
-    borderWidth: 1,
-    borderRadius: radii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-  },
-  modeChipText: {
-    color: colors.brandSoft,
-    fontSize: 12,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  headline: {
-    color: colors.fg,
-    fontSize: 22,
-    fontWeight: '900',
-    textAlign: 'center',
-  },
-  subline: {
-    color: colors.fg2,
-    fontSize: 15,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  rankChip: {
-    backgroundColor: 'rgba(61, 220, 151, 0.14)',
-    borderColor: 'rgba(61, 220, 151, 0.45)',
-    borderWidth: 1,
-    borderRadius: radii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  rankChipText: {
-    color: colors.ok,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  rewardBox: {
-    width: '100%',
-    backgroundColor: 'rgba(255, 201, 61, 0.12)',
-    borderColor: 'rgba(255, 201, 61, 0.45)',
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: 12,
-    alignItems: 'center',
-    gap: 4,
-  },
-  rewardLabel: {
-    color: colors.sun,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-  },
-  rewardTitle: {
-    color: colors.fg,
-    fontSize: 16,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  actionsRow: {
-    gap: 10,
-  },
-  panelCard: {
-    gap: 14,
-  },
-  tabBar: {
-    flexDirection: 'row',
-    backgroundColor: colors.ink900,
-    borderRadius: radii.md,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    gap: 4,
-  },
-  tabBtn: {
-    flex: 1,
-    paddingVertical: 11,
-    borderRadius: radii.sm,
-    alignItems: 'center',
-  },
-  tabBtnActive: {
-    backgroundColor: colors.brand,
-  },
-  tabText: {
-    color: colors.fg2,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  tabTextActive: {
-    color: colors.white,
-    fontWeight: '800',
-  },
-});

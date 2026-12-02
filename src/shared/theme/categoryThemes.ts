@@ -1,41 +1,52 @@
-import { colors } from './tokens';
+import type { LucideIcon } from 'lucide-react-native';
+import { BookOpen, Feather, Globe, Leaf, Sparkles, Sprout } from 'lucide-react-native';
 
-export const categoryThemes: Record<string, { accent: string }> = {
-  'bilik-dunyasi': { accent: '#6d54f0' },
-  'ayin-kitabi': { accent: '#a81e52' },
-  'edebiyyat-dunyasi': { accent: '#0d7b8c' },
-  'yasil-baki': { accent: '#1b9560' },
-  'green-garden': { accent: '#b4551f' },
+export interface CategoryTheme {
+  accent: string;
+  softLight: string;
+  softDark: string;
+}
+
+export const categoryThemes: Record<string, CategoryTheme> = {
+  'bilik-dunyasi': { accent: '#7C3AED', softLight: '#F3EEFF', softDark: '#23163B' },
+  'ayin-kitabi': { accent: '#E11D48', softLight: '#FFF1F2', softDark: '#33121C' },
+  'edebiyyat-dunyasi': { accent: '#0284C7', softLight: '#EFFAFF', softDark: '#0D2536' },
+  'yasil-baki': { accent: '#059669', softLight: '#ECFDF5', softDark: '#0A291F' },
+  'green-garden': { accent: '#D97706', softLight: '#FFFBEB', softDark: '#2D1E08' },
 };
 
 export const bookCategories: ReadonlySet<string> = new Set(['ayin-kitabi']);
 
-const FALLBACK_ACCENTS = [
-  colors.brand,
-  colors.optA,
-  colors.optD,
-  colors.optB,
-  colors.optC,
-] as const;
+const FALLBACK_THEMES: readonly CategoryTheme[] = [
+  { accent: '#7C3AED', softLight: '#F3EEFF', softDark: '#23163B' },
+  { accent: '#0284C7', softLight: '#EFFAFF', softDark: '#0D2536' },
+  { accent: '#059669', softLight: '#ECFDF5', softDark: '#0A291F' },
+  { accent: '#E11D48', softLight: '#FFF1F2', softDark: '#33121C' },
+  { accent: '#D97706', softLight: '#FFFBEB', softDark: '#2D1E08' },
+];
 
-export function getCategoryAccent(slug: string, index: number): string {
-  return categoryThemes[slug]?.accent ?? FALLBACK_ACCENTS[index % FALLBACK_ACCENTS.length] ?? colors.brand;
+export function getCategoryTheme(slug: string, index: number): CategoryTheme {
+  return (
+    categoryThemes[slug] ??
+    FALLBACK_THEMES[index % FALLBACK_THEMES.length] ??
+    FALLBACK_THEMES[0]!
+  );
 }
 
-export function getCategoryGlyph(iconKey: string): string {
+export function getCategoryIcon(iconKey: string): LucideIcon {
   switch (iconKey) {
     case 'globe':
-      return '🌐';
+      return Globe;
     case 'book':
     case 'open-book':
-      return '📖';
+      return BookOpen;
     case 'feather':
-      return '🪶';
+      return Feather;
     case 'leaf':
-      return '🌿';
+      return Leaf;
     case 'sprout':
-      return '🪴';
+      return Sprout;
     default:
-      return '✦';
+      return Sparkles;
   }
 }

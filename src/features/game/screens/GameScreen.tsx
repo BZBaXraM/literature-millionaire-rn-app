@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert as RNAlert, ScrollView } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
+import { AlertCircle, CheckCircle2, Clock } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
 import { handleTimeoutUseCase } from '@application/useCases/handleTimeoutUseCase';
@@ -11,7 +12,8 @@ import {
 import type { AnswerOption, AnswerResult } from '@domain/models/game';
 import { useContainer } from '@infrastructure/di/container';
 import { SafeScreen } from '@shared/components/SafeScreen';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import { Alert, AlertText } from '@shared/ui';
 import { GameStageHeader } from '../components/GameStageHeader';
 import { QuestionCard } from '../components/QuestionCard';
 import { SessionExpiredView } from '../components/SessionExpiredView';
@@ -23,6 +25,7 @@ const QUESTION_INPUT_GUARD_MS = 400;
 
 export function GameScreen() {
   const router = useRouter();
+  const palette = useAppPalette();
   const { authRepo, gameRepo, haptics, secureStorage } = useContainer();
 
   const status = useGameStore((s) => s.status);
@@ -91,7 +94,6 @@ export function GameScreen() {
     [gameRepo, haptics, scheduleAdvance],
   );
 
-  // Trigger timeout automatically once deadline is reached (including right after foreground resume).
   useEffect(() => {
     if (status !== 'playing' || !question || phase !== 'open') {
       return;
@@ -113,7 +115,7 @@ export function GameScreen() {
   };
 
   const handleQuit = () => {
-    Alert.alert(
+    RNAlert.alert(
       'Yarışdan çıxmaq istəyirsiniz?',
       'Bu cəhd artıq istifadə olunub və yarımçıq qalacaq.',
       [
@@ -172,7 +174,7 @@ export function GameScreen() {
   const locked = phase !== 'open' || timer.isExpired;
 
   return (
-    <SafeScreen style={styles.container}>
+    <SafeScreen className="px-4 pt-2">
       <GameStageHeader
         quizTitle={quizMode?.title ?? 'Bilik yarışı'}
         questionNumber={questionNumber}
@@ -184,7 +186,7 @@ export function GameScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ paddingTop: 10, paddingBottom: 32, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <QuestionCard
@@ -195,61 +197,27 @@ export function GameScreen() {
         />
 
         {phase === 'closed' ? (
-          <View style={styles.bannerInfo} testID="locked-in-banner">
-            <Text style={styles.bannerInfoText}>
+          <Alert action={timedOut ? 'warning' : 'info'} testID="locked-in-banner">
+            {timedOut ? (
+              <Clock size={18} color={palette.warning} />
+            ) : (
+              <CheckCircle2 size={18} color={palette.primary} />
+            )}
+            <AlertText>
               {timedOut
                 ? 'Vaxt bitdi — növbəti suala keçilir…'
                 : 'Cavab qeydə alındı — növbəti suala keçilir…'}
-            </Text>
-          </View>
+            </AlertText>
+          </Alert>
         ) : null}
 
         {sendError ? (
-          <View style={styles.bannerError} testID="game-send-error">
-            <Text style={styles.bannerErrorText}>{sendError}</Text>
-          </View>
+          <Alert action="error" testID="game-send-error">
+            <AlertCircle size={18} color={palette.error} />
+            <AlertText>{sendError}</AlertText>
+          </Alert>
         ) : null}
       </ScrollView>
     </SafeScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.xs,
-  },
-  scrollContent: {
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xl,
-    gap: spacing.md,
-  },
-  bannerInfo: {
-    backgroundColor: 'rgba(109, 84, 240, 0.2)',
-    borderColor: 'rgba(179, 163, 255, 0.45)',
-    borderWidth: 1,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-  },
-  bannerInfoText: {
-    color: colors.fg,
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  bannerError: {
-    backgroundColor: 'rgba(255, 122, 138, 0.16)',
-    borderColor: colors.bad,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-  },
-  bannerErrorText: {
-    color: colors.fg,
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-});

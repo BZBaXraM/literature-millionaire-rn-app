@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AlertCircle, ArrowLeft, Play, Trophy } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
 import { startQuizUseCase } from '@application/useCases/startQuizUseCase';
@@ -8,9 +9,20 @@ import type { SignInIdentity } from '@domain/models/auth';
 import { useAvailableCampaigns } from '@features/campaigns/hooks/useAvailableCampaigns';
 import { useContainer } from '@infrastructure/di/container';
 import { AppButton } from '@shared/components/AppButton';
-import { AppCard } from '@shared/components/AppCard';
+import { BrandMark } from '@shared/components/BrandMark';
 import { SafeScreen } from '@shared/components/SafeScreen';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  Alert,
+  AlertText,
+  Box,
+  Card,
+  Heading,
+  HStack,
+  Pressable,
+  Text,
+  VStack,
+} from '@shared/ui';
 import { DevLoginForm } from '../components/DevLoginForm';
 import { EmailLoginForm } from '../components/EmailLoginForm';
 import { QrLoginSection } from '../components/QrLoginSection';
@@ -27,6 +39,7 @@ function parseCampaignId(raw: string | string[] | undefined): number | null {
 
 export function AuthScreen() {
   const router = useRouter();
+  const palette = useAppPalette();
   const params = useLocalSearchParams<{ campaignId?: string }>();
   const campaignId = parseCampaignId(params.campaignId);
 
@@ -93,61 +106,85 @@ export function AuthScreen() {
   const isStarting = gameStatus === 'starting';
 
   return (
-    <SafeScreen keyboardAvoiding style={styles.container}>
+    <SafeScreen keyboardAvoiding className="px-4">
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ paddingTop: 10, paddingBottom: 32, gap: 16 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerRow}>
+        <HStack space="md" className="items-center">
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Geri"
             onPress={() => router.back()}
-            style={styles.backBtn}
+            className="w-10 h-10 rounded-full bg-background-0 border border-outline-200 items-center justify-center"
           >
-            <Text style={styles.backText}>← Geri</Text>
+            <ArrowLeft size={18} color={palette.text} strokeWidth={2.2} />
           </Pressable>
-          <Text style={styles.headerTitle}>
-            {selectedCampaign ? selectedCampaign.quizMode.title : 'Giriş'}
-          </Text>
-        </View>
+          <VStack className="flex-1">
+            <Text size="xs" muted>
+              {selectedCampaign ? 'Yarışa giriş' : 'Hesab'}
+            </Text>
+            <Heading size="md" numberOfLines={1}>
+              {selectedCampaign ? selectedCampaign.quizMode.title : 'Daxil ol'}
+            </Heading>
+          </VStack>
+          <BrandMark size="sm" />
+        </HStack>
 
         {selectedCampaign ? (
-          <AppCard style={styles.campaignBanner}>
-            <Text style={styles.campaignBannerLabel}>Seçilmiş kateqoriya</Text>
-            <Text style={styles.campaignBannerTitle}>{selectedCampaign.quizMode.title}</Text>
-            <Text style={styles.campaignBannerMeta}>
+          <Card
+            variant="filled"
+            size="md"
+            className="bg-primary-50 border border-primary-200 gap-1"
+          >
+            <Text size="2xs" bold className="uppercase tracking-widest text-primary-600">
+              Seçilmiş kateqoriya
+            </Text>
+            <Heading size="md" className="text-typography-950">
+              {selectedCampaign.quizMode.title}
+            </Heading>
+            <Text size="xs" muted>
               {selectedCampaign.questionCount} sual · Keçid balı: {selectedCampaign.passingScore}
               {selectedCampaign.rewardTitle ? ` · ${selectedCampaign.rewardTitle}` : ''}
             </Text>
-          </AppCard>
+          </Card>
         ) : null}
 
-        <AppCard style={styles.mainCard}>
+        <Card variant="elevated" size="lg">
           {identity ? (
             <SignedInSummaryCard
               identity={identity}
               onSignOut={() => void handleSignOut()}
             />
           ) : (
-            <View style={styles.authContent}>
+            <VStack space="lg">
               {tabs.length > 1 ? (
-                <View style={styles.tabBar}>
-                  {tabs.map((item) => (
-                    <Pressable
-                      key={item.id}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected: tab === item.id }}
-                      onPress={() => setTab(item.id)}
-                      style={[styles.tabItem, tab === item.id && styles.tabItemActive]}
-                    >
-                      <Text
-                        style={[styles.tabLabel, tab === item.id && styles.tabLabelActive]}
+                <HStack className="bg-background-100 rounded-2xl p-1 gap-1 border border-outline-100">
+                  {tabs.map((item) => {
+                    const active = tab === item.id;
+                    return (
+                      <Pressable
+                        key={item.id}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: active }}
+                        onPress={() => setTab(item.id)}
+                        className={`flex-1 py-2.5 rounded-xl items-center ${
+                          active ? 'bg-background-0 shadow-xs' : ''
+                        }`}
                       >
-                        {item.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
+                        <Text
+                          size="xs"
+                          bold={active}
+                          semibold={!active}
+                          className={active ? 'text-primary-600' : 'text-typography-600'}
+                        >
+                          {item.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </HStack>
               ) : null}
 
               {tab === 'email' && emailEnabled ? (
@@ -172,149 +209,50 @@ export function AuthScreen() {
                   }
                 />
               )}
-            </View>
+            </VStack>
           )}
-        </AppCard>
+        </Card>
 
         {startError ? (
-          <View style={styles.errorBox} testID="start-error-box">
-            <Text style={styles.errorText}>{startError}</Text>
+          <VStack space="sm" testID="start-error-box">
+            <Alert action="error">
+              <AlertCircle size={18} color={palette.error} />
+              <AlertText>{startError}</AlertText>
+            </Alert>
             {startErrorCode === 'ATTEMPT_LIMIT_REACHED' && campaignId !== null ? (
               <AppButton
                 title="Lider cədvəlinə bax"
                 variant="secondary"
+                leftIcon={<Trophy size={16} color={palette.text} />}
                 onPress={() =>
                   router.push({
                     pathname: '/leaderboard/[campaignId]',
                     params: { campaignId: String(campaignId) },
                   })
                 }
-                style={styles.errorAction}
               />
             ) : null}
-          </View>
+          </VStack>
         ) : null}
 
         {identity ? (
-          <AppButton
-            testID="start-quiz-btn"
-            title={
-              campaignId !== null ? 'Yarışa başla' : 'Kateqoriyalara qayıt'
-            }
-            variant="primary"
-            loading={isStarting}
-            onPress={() => void handleStartQuiz()}
-          />
+          <Box>
+            <AppButton
+              testID="start-quiz-btn"
+              title={campaignId !== null ? 'Yarışa başla' : 'Kateqoriyalara qayıt'}
+              variant="primary"
+              size="lg"
+              loading={isStarting}
+              leftIcon={
+                campaignId !== null ? (
+                  <Play size={16} color={palette.white} fill={palette.white} />
+                ) : undefined
+              }
+              onPress={() => void handleStartQuiz()}
+            />
+          </Box>
         ) : null}
       </ScrollView>
     </SafeScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.md,
-  },
-  scrollContent: {
-    paddingVertical: spacing.sm,
-    paddingBottom: spacing.xl,
-    gap: spacing.md,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  backBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-  },
-  backText: {
-    color: colors.fg,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  headerTitle: {
-    color: colors.fg,
-    fontSize: 19,
-    fontWeight: '800',
-    flex: 1,
-  },
-  campaignBanner: {
-    gap: 4,
-    backgroundColor: 'rgba(109, 84, 240, 0.16)',
-    borderColor: 'rgba(179, 163, 255, 0.35)',
-  },
-  campaignBannerLabel: {
-    color: colors.brandSoft,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  campaignBannerTitle: {
-    color: colors.fg,
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  campaignBannerMeta: {
-    color: colors.fg2,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  mainCard: {
-    padding: spacing.md,
-  },
-  authContent: {
-    gap: spacing.md,
-  },
-  tabBar: {
-    flexDirection: 'row',
-    backgroundColor: colors.ink900,
-    borderRadius: radii.md,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    gap: 4,
-  },
-  tabItem: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: radii.sm,
-    alignItems: 'center',
-  },
-  tabItemActive: {
-    backgroundColor: colors.brand,
-  },
-  tabLabel: {
-    color: colors.fg2,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  tabLabelActive: {
-    color: colors.white,
-    fontWeight: '800',
-  },
-  errorBox: {
-    backgroundColor: 'rgba(255, 122, 138, 0.14)',
-    borderColor: colors.bad,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    gap: 10,
-  },
-  errorText: {
-    color: colors.fg,
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 20,
-    textAlign: 'center',
-  },
-  errorAction: {
-    marginTop: 4,
-  },
-});

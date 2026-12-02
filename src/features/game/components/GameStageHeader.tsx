@@ -1,6 +1,16 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { Clock, X } from 'lucide-react-native';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  Badge,
+  BadgeText,
+  HStack,
+  Pressable,
+  Progress,
+  ProgressFilledTrack,
+  Text,
+  VStack,
+} from '@shared/ui';
 
 interface GameStageHeaderProps {
   quizTitle: string;
@@ -21,133 +31,52 @@ export function GameStageHeader({
   isUrgent,
   onRequestQuit,
 }: GameStageHeaderProps) {
-  const timerColor = isUrgent ? colors.bad : colors.sun;
+  const palette = useAppPalette();
+  const clampedPercent = Math.max(0, Math.min(100, Math.round(progress * 100)));
 
   return (
-    <View style={styles.wrap}>
-      <View style={styles.topRow}>
-        <View style={styles.leftCol}>
-          <Text style={styles.quizTitle} numberOfLines={1}>
+    <VStack space="sm" className="pb-2">
+      <HStack space="sm" className="items-center justify-between">
+        <Pressable
+          testID="quit-game-btn"
+          accessibilityRole="button"
+          accessibilityLabel="Yarışdan çıx"
+          onPress={onRequestQuit}
+          className="w-10 h-10 rounded-full bg-background-0 border border-outline-200 items-center justify-center"
+        >
+          <X size={18} color={palette.textSecondary} strokeWidth={2.3} />
+        </Pressable>
+
+        <VStack className="flex-1 items-center px-1">
+          <Text size="xs" muted numberOfLines={1}>
             {quizTitle}
           </Text>
-          <View style={styles.questionPill}>
-            <Text style={styles.questionPillText}>
-              Sual {questionNumber} / {totalQuestions}
-            </Text>
-          </View>
-        </View>
+          <Text size="sm" bold className="text-typography-950">
+            Sual {questionNumber} / {totalQuestions}
+          </Text>
+        </VStack>
 
-        <View style={styles.rightCol}>
-          <View style={[styles.timerPill, isUrgent && styles.timerPillUrgent]}>
-            <Text style={[styles.timerText, { color: timerColor }]}>
-              {remainingSeconds} san.
-            </Text>
-          </View>
-          <Pressable
-            testID="quit-game-btn"
-            accessibilityRole="button"
-            onPress={onRequestQuit}
-            style={styles.quitBtn}
+        <Badge
+          action={isUrgent ? 'error' : 'primary'}
+          variant="outline"
+          size="md"
+          className="min-w-[82px] justify-center px-3 py-1.5"
+        >
+          <Clock size={13} color={isUrgent ? palette.error : palette.primary} strokeWidth={2.4} />
+          <BadgeText
+            style={{ fontVariant: ['tabular-nums'] }}
+            className="text-sm font-extrabold"
           >
-            <Text style={styles.quitText}>✕</Text>
-          </Pressable>
-        </View>
-      </View>
+            {remainingSeconds} san.
+          </BadgeText>
+        </Badge>
+      </HStack>
 
-      <View style={styles.track}>
-        <View
-          style={[
-            styles.bar,
-            {
-              width: `${Math.round(progress * 100)}%`,
-              backgroundColor: timerColor,
-            },
-          ]}
+      <Progress value={clampedPercent} size="sm">
+        <ProgressFilledTrack
+          className={isUrgent ? 'bg-error-500' : 'bg-primary-500'}
         />
-      </View>
-    </View>
+      </Progress>
+    </VStack>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    gap: 10,
-    paddingBottom: spacing.xs,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  leftCol: {
-    flex: 1,
-    gap: 5,
-  },
-  quizTitle: {
-    color: colors.fg2,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  questionPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.brand,
-    borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  questionPillText: {
-    color: colors.white,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  rightCol: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  timerPill: {
-    backgroundColor: colors.ink800,
-    borderColor: 'rgba(255, 201, 61, 0.5)',
-    borderWidth: 1.5,
-    borderRadius: radii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    minWidth: 78,
-    alignItems: 'center',
-  },
-  timerPillUrgent: {
-    backgroundColor: 'rgba(255, 122, 138, 0.16)',
-    borderColor: colors.bad,
-  },
-  timerText: {
-    fontSize: 16,
-    fontWeight: '900',
-    fontVariant: ['tabular-nums'],
-  },
-  quitBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quitText: {
-    color: colors.fg2,
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  track: {
-    height: 7,
-    borderRadius: radii.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    overflow: 'hidden',
-  },
-  bar: {
-    height: '100%',
-    borderRadius: radii.pill,
-  },
-});

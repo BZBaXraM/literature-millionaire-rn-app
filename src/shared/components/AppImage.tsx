@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
+import type { ImageStyle, StyleProp, ViewStyle } from 'react-native';
 import { Image, type ImageContentFit } from 'expo-image';
 import { resolveAssetUrl } from '@domain/rules/formatting';
 import { FALLBACK_API_BASE_URL } from '@infrastructure/config/env';
 import { useContainer } from '@infrastructure/di/container';
-import { colors, radii } from '../theme/tokens';
+import { StyledText, StyledView } from '@shared/ui';
 
 interface AppImageProps {
   relativeUrl: string | null | undefined;
   alt?: string | null;
   contentFit?: ImageContentFit;
+  className?: string;
   style?: StyleProp<ImageStyle>;
   fallbackStyle?: StyleProp<ViewStyle>;
   fallbackLabel?: string;
@@ -40,11 +41,17 @@ export function AppImage({
       return null;
     }
     return (
-      <View style={[styles.fallback, fallbackStyle]}>
-        <Text style={styles.fallbackText} numberOfLines={2}>
+      <StyledView
+        className="bg-background-100 rounded-2xl border border-outline-200 items-center justify-center p-2.5"
+        style={fallbackStyle}
+      >
+        <StyledText
+          className="text-typography-500 text-xs font-semibold text-center"
+          numberOfLines={2}
+        >
           {fallbackLabel}
-        </Text>
-      </View>
+        </StyledText>
+      </StyledView>
     );
   }
 
@@ -65,21 +72,3 @@ export function AppImage({
     />
   );
 }
-
-const styles = StyleSheet.create({
-  fallback: {
-    backgroundColor: colors.ink700,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 10,
-  },
-  fallbackText: {
-    color: colors.fg3,
-    fontSize: 12,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-});

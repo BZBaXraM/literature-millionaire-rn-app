@@ -1,8 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Home, RotateCcw, TimerOff } from 'lucide-react-native';
 import { AppButton } from '@shared/components/AppButton';
-import { AppCard } from '@shared/components/AppCard';
-import { colors, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import { Card, Center, Heading, Text, VStack } from '@shared/ui';
 
 interface SessionExpiredViewProps {
   message: string;
@@ -15,52 +15,39 @@ export function SessionExpiredView({
   onGoHome,
   onRetryCategory,
 }: SessionExpiredViewProps) {
+  const palette = useAppPalette();
+
   return (
-    <View style={styles.wrap} testID="session-expired-view">
-      <AppCard style={styles.card}>
-        <Text style={styles.icon}>⏱</Text>
-        <Text style={styles.title}>Sessiya bitdi</Text>
-        <Text style={styles.message}>{message}</Text>
-        <View style={styles.actions}>
+    <Center className="flex-1 px-4" testID="session-expired-view">
+      <Card variant="elevated" size="lg" className="w-full items-center py-8 gap-4">
+        <Center className="w-14 h-14 rounded-2xl bg-error-50 border border-error-200">
+          <TimerOff size={26} color={palette.error} strokeWidth={2.2} />
+        </Center>
+        <VStack space="xs" className="items-center">
+          <Heading size="lg" className="text-center">
+            Sessiya bitdi
+          </Heading>
+          <Text size="sm" muted className="text-center leading-5">
+            {message}
+          </Text>
+        </VStack>
+        <VStack space="sm" className="w-full mt-2">
           {onRetryCategory ? (
-            <AppButton title="Yenidən başla" variant="primary" onPress={onRetryCategory} />
+            <AppButton
+              title="Yenidən başla"
+              variant="primary"
+              leftIcon={<RotateCcw size={15} color={palette.white} />}
+              onPress={onRetryCategory}
+            />
           ) : null}
-          <AppButton title="Ana səhifə" variant="secondary" onPress={onGoHome} />
-        </View>
-      </AppCard>
-    </View>
+          <AppButton
+            title="Ana səhifə"
+            variant="secondary"
+            leftIcon={<Home size={15} color={palette.text} />}
+            onPress={onGoHome}
+          />
+        </VStack>
+      </Card>
+    </Center>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-  },
-  card: {
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-    gap: 12,
-  },
-  icon: {
-    fontSize: 42,
-  },
-  title: {
-    color: colors.fg,
-    fontSize: 23,
-    fontWeight: '900',
-    textAlign: 'center',
-  },
-  message: {
-    color: colors.fg2,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
-  },
-  actions: {
-    width: '100%',
-    gap: 10,
-    marginTop: 8,
-  },
-});

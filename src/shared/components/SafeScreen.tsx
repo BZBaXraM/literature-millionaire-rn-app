@@ -1,44 +1,53 @@
 import React, { type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../theme/tokens';
+import type { Edge } from 'react-native-safe-area-context';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  StyledKeyboardAvoidingView,
+  StyledSafeAreaView,
+  StyledView,
+} from '@shared/ui';
 
 interface SafeScreenProps {
   children: ReactNode;
   keyboardAvoiding?: boolean;
+  edges?: readonly Edge[];
+  className?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-export function SafeScreen({ children, keyboardAvoiding = false, style }: SafeScreenProps) {
-  const content = <View style={[styles.content, style]}>{children}</View>;
+export function SafeScreen({
+  children,
+  keyboardAvoiding = false,
+  edges = ['top', 'bottom'],
+  className,
+  style,
+}: SafeScreenProps) {
+  const palette = useAppPalette();
+  const content = (
+    <StyledView className={`flex-1 ${className ?? ''}`.trim()} style={style}>
+      {children}
+    </StyledView>
+  );
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar style="light" />
+    <StyledSafeAreaView className="flex-1 bg-background-50" edges={edges}>
+      <StatusBar style={palette.mode === 'dark' ? 'light' : 'dark'} />
       {keyboardAvoiding ? (
-        <KeyboardAvoidingView
-          style={styles.flex}
+        <StyledKeyboardAvoidingView
+          className="flex-1"
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           {content}
-        </KeyboardAvoidingView>
+        </StyledKeyboardAvoidingView>
       ) : (
         content
       )}
-    </SafeAreaView>
+    </StyledSafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.ink950,
-  },
-  flex: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-  },
-});

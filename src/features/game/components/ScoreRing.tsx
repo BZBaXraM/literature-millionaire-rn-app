@@ -1,7 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { colors } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import { Box, Center, Text } from '@shared/ui';
 
 interface ScoreRingProps {
   correct: number;
@@ -10,21 +10,25 @@ interface ScoreRingProps {
 }
 
 export function ScoreRing({ correct, total, passed }: ScoreRingProps) {
-  const size = 152;
-  const strokeWidth = 12;
+  const palette = useAppPalette();
+  const size = 156;
+  const strokeWidth = 11;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const ratio = total > 0 ? Math.max(0, Math.min(1, correct / total)) : 0;
   const strokeDashoffset = circumference * (1 - ratio);
 
   return (
-    <View style={styles.wrap} testID="score-ring">
-      <Svg width={size} height={size} style={styles.svg}>
+    <Center
+      style={{ width: size, height: size, alignSelf: 'center' }}
+      testID="score-ring"
+    >
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="rgba(255,255,255,0.12)"
+          stroke={palette.border}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -32,7 +36,7 @@ export function ScoreRing({ correct, total, passed }: ScoreRingProps) {
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={passed ? colors.sun : colors.brandSoft}
+          stroke={passed ? palette.success : palette.primary}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={`${circumference} ${circumference}`}
@@ -42,47 +46,18 @@ export function ScoreRing({ correct, total, passed }: ScoreRingProps) {
           origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
-      <View style={styles.center}>
-        <Text style={styles.scoreMain}>
+      <Box className="items-center">
+        <Text
+          className="text-typography-950 text-4xl font-extrabold"
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
           {correct}
-          <Text style={styles.scoreTotal}> / {total}</Text>
+          <Text className="text-typography-400 text-lg font-bold"> / {total}</Text>
         </Text>
-        <Text style={styles.label}>DÜZGÜN CAVAB</Text>
-      </View>
-    </View>
+        <Text size="2xs" bold className="uppercase tracking-widest text-typography-400 mt-0.5">
+          DÜZGÜN CAVAB
+        </Text>
+      </Box>
+    </Center>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    width: 152,
-    height: 152,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-  },
-  svg: {
-    position: 'absolute',
-  },
-  center: {
-    alignItems: 'center',
-  },
-  scoreMain: {
-    color: colors.fg,
-    fontSize: 36,
-    fontWeight: '900',
-    fontVariant: ['tabular-nums'],
-  },
-  scoreTotal: {
-    color: colors.fg3,
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  label: {
-    color: colors.fg3,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    marginTop: 2,
-  },
-});

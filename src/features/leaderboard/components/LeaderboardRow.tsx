@@ -1,111 +1,79 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Clock } from 'lucide-react-native';
 import type { LeaderboardEntry } from '@domain/models/leaderboard';
 import { formatDuration } from '@domain/rules/formatting';
-import { colors, radii } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import { Center, HStack, Text, VStack } from '@shared/ui';
 
 interface LeaderboardRowProps {
   entry: LeaderboardEntry;
 }
 
 export function LeaderboardRow({ entry }: LeaderboardRowProps) {
+  const palette = useAppPalette();
+  const isFirst = entry.rank === 1;
   const isTopThree = entry.rank <= 3;
 
   return (
-    <View
+    <HStack
       testID={`leaderboard-row-${entry.rank}`}
-      style={[styles.row, entry.rank === 1 && styles.rowFirst]}
+      space="md"
+      className={`items-center rounded-2xl px-3.5 py-3 border ${
+        isFirst
+          ? 'bg-primary-50 border-primary-200'
+          : 'bg-background-0 border-outline-200'
+      }`}
     >
-      <View
-        style={[
-          styles.rankBadge,
-          entry.rank === 1
-            ? styles.rankGold
-            : entry.rank === 2
-              ? styles.rankSilver
-              : entry.rank === 3
-                ? styles.rankBronze
-                : undefined,
-        ]}
+      <Center
+        className={`w-9 h-9 rounded-xl ${
+          isFirst
+            ? 'bg-primary-600'
+            : isTopThree
+              ? 'bg-secondary-50 border border-secondary-100'
+              : 'bg-background-100'
+        }`}
       >
-        <Text style={[styles.rankText, isTopThree && styles.rankTextDark]}>{entry.rank}</Text>
-      </View>
+        <Text
+          size="sm"
+          bold
+          className={
+            isFirst
+              ? 'text-typography-0'
+              : isTopThree
+                ? 'text-secondary-600'
+                : 'text-typography-600'
+          }
+        >
+          {entry.rank}
+        </Text>
+      </Center>
 
-      <View style={styles.mainCol}>
-        <Text style={styles.name} numberOfLines={1}>
+      <VStack className="flex-1 gap-0.5">
+        <Text size="sm" bold className="text-typography-950" numberOfLines={1}>
           {entry.displayName}
         </Text>
-        <Text style={styles.meta}>
-          {entry.correctAnswers}/{entry.totalQuestions} düzgün · {formatDuration(entry.durationSeconds)}
-        </Text>
-      </View>
+        <HStack space="xs" className="items-center">
+          <Text size="xs" muted>
+            {entry.correctAnswers}/{entry.totalQuestions} düzgün
+          </Text>
+          <Text size="xs" muted>
+            ·
+          </Text>
+          <Clock size={11} color={palette.textMuted} />
+          <Text size="xs" muted>
+            {formatDuration(entry.durationSeconds)}
+          </Text>
+        </HStack>
+      </VStack>
 
-      <Text style={styles.points}>
+      <Text
+        size="sm"
+        bold
+        className={isFirst ? 'text-primary-600' : 'text-typography-900'}
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
         {entry.pointsEarned}/{entry.maxPoints} xal
       </Text>
-    </View>
+    </HStack>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.ink900,
-    borderColor: colors.borderSubtle,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-  },
-  rowFirst: {
-    backgroundColor: 'rgba(255, 201, 61, 0.1)',
-    borderColor: 'rgba(255, 201, 61, 0.45)',
-  },
-  rankBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.pill,
-    backgroundColor: colors.ink700,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rankGold: {
-    backgroundColor: '#ffc93d',
-  },
-  rankSilver: {
-    backgroundColor: '#cfd7e6',
-  },
-  rankBronze: {
-    backgroundColor: '#e5a777',
-  },
-  rankText: {
-    color: colors.fg,
-    fontSize: 14,
-    fontWeight: '900',
-  },
-  rankTextDark: {
-    color: '#201300',
-  },
-  mainCol: {
-    flex: 1,
-    gap: 2,
-  },
-  name: {
-    color: colors.fg,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  meta: {
-    color: colors.fg3,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  points: {
-    color: colors.sun,
-    fontSize: 14,
-    fontWeight: '900',
-    fontVariant: ['tabular-nums'],
-  },
-});

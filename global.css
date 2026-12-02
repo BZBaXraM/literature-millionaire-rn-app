@@ -1,0 +1,153 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/* ==========================================================================
+   Kitabxana 2.0 Mobile — Modern Bento / Studio Design Tokens
+   Palette derived directly from favicon.svg (Electric Violet + Sky Cyan)
+   Light-first Porcelain/Alabaster surfaces + Neutral OLED Charcoal dark mode.
+   Raw tokens use --t-* to avoid circular references with Tailwind's --color-*.
+   ========================================================================== */
+@theme inline {
+  --color-background-0: var(--t-bg-0);
+  --color-background-50: var(--t-bg-50);
+  --color-background-100: var(--t-bg-100);
+  --color-background-200: var(--t-bg-200);
+
+  --color-typography-950: var(--t-fg-950);
+  --color-typography-900: var(--t-fg-900);
+  --color-typography-700: var(--t-fg-700);
+  --color-typography-600: var(--t-fg-600);
+  --color-typography-500: var(--t-fg-500);
+  --color-typography-400: var(--t-fg-400);
+  --color-typography-0: var(--t-fg-0);
+
+  --color-primary-50: var(--t-primary-50);
+  --color-primary-100: var(--t-primary-100);
+  --color-primary-200: var(--t-primary-200);
+  --color-primary-500: var(--t-primary-500);
+  --color-primary-600: var(--t-primary-600);
+  --color-primary-700: var(--t-primary-700);
+
+  --color-secondary-50: var(--t-secondary-50);
+  --color-secondary-100: var(--t-secondary-100);
+  --color-secondary-400: var(--t-secondary-400);
+  --color-secondary-500: var(--t-secondary-500);
+  --color-secondary-600: var(--t-secondary-600);
+
+  --color-outline-100: var(--t-outline-100);
+  --color-outline-200: var(--t-outline-200);
+  --color-outline-300: var(--t-outline-300);
+
+  --color-success-50: var(--t-success-50);
+  --color-success-200: var(--t-success-200);
+  --color-success-500: var(--t-success-500);
+  --color-success-600: var(--t-success-600);
+
+  --color-error-50: var(--t-error-50);
+  --color-error-200: var(--t-error-200);
+  --color-error-500: var(--t-error-500);
+  --color-error-600: var(--t-error-600);
+
+  --color-warning-50: var(--t-warning-50);
+  --color-warning-200: var(--t-warning-200);
+  --color-warning-500: var(--t-warning-500);
+  --color-warning-600: var(--t-warning-600);
+}
+
+:root {
+  --t-bg-0: #ffffff;
+  --t-bg-50: #f7f7fb;
+  --t-bg-100: #efeff6;
+  --t-bg-200: #e4e5f0;
+
+  --t-fg-950: #090d16;
+  --t-fg-900: #0f172a;
+  --t-fg-700: #334155;
+  --t-fg-600: #475569;
+  --t-fg-500: #64748b;
+  --t-fg-400: #94a3b8;
+  --t-fg-0: #ffffff;
+
+  --t-primary-50: #f4f0ff;
+  --t-primary-100: #e9e0ff;
+  --t-primary-200: #d5c4ff;
+  --t-primary-500: #863bff;
+  --t-primary-600: #7c3aed;
+  --t-primary-700: #6d28d9;
+
+  --t-secondary-50: #effaff;
+  --t-secondary-100: #daf2ff;
+  --t-secondary-400: #47bfff;
+  --t-secondary-500: #0ea5e9;
+  --t-secondary-600: #0284c7;
+
+  --t-outline-100: #eceef6;
+  --t-outline-200: #e2e4f0;
+  --t-outline-300: #cbd0e2;
+
+  --t-success-50: #ecfdf5;
+  --t-success-200: #a7f3d0;
+  --t-success-500: #10b981;
+  --t-success-600: #059669;
+
+  --t-error-50: #fff1f2;
+  --t-error-200: #fecdd3;
+  --t-error-500: #f43f5e;
+  --t-error-600: #e11d48;
+
+  --t-warning-50: #fffbeb;
+  --t-warning-200: #fde68a;
+  --t-warning-500: #f59e0b;
+  --t-warning-600: #d97706;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --t-bg-0: #141418;
+    --t-bg-50: #09090b;
+    --t-bg-100: #1e1e24;
+    --t-bg-200: #27272f;
+
+    --t-fg-950: #ffffff;
+    --t-fg-900: #fafafa;
+    --t-fg-700: #d4d4d8;
+    --t-fg-600: #a1a1aa;
+    --t-fg-500: #8e8e98;
+    --t-fg-400: #71717a;
+    --t-fg-0: #ffffff;
+
+    --t-primary-50: #1e1433;
+    --t-primary-100: #2a1b47;
+    --t-primary-200: #442b75;
+    --t-primary-500: #9b5cff;
+    --t-primary-600: #863bff;
+    --t-primary-700: #7c3aed;
+
+    --t-secondary-50: #0c2233;
+    --t-secondary-100: #12334d;
+    --t-secondary-400: #47bfff;
+    --t-secondary-500: #38bdf8;
+    --t-secondary-600: #0ea5e9;
+
+    --t-outline-100: #1f1f27;
+    --t-outline-200: #2a2a34;
+    --t-outline-300: #3b3b47;
+
+    --t-success-50: #06281e;
+    --t-success-200: #0c4d3a;
+    --t-success-500: #34d399;
+    --t-success-600: #10b981;
+
+    --t-error-50: #2f0d16;
+    --t-error-200: #5c192b;
+    --t-error-500: #fb7185;
+    --t-error-600: #f43f5e;
+
+    --t-warning-50: #2b1d06;
+    --t-warning-200: #543a0c;
+    --t-warning-500: #fbbf24;
+    --t-warning-600: #f59e0b;
+  }
+}

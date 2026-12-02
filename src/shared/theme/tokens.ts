@@ -1,39 +1,84 @@
-export const colors = {
-  // Surfaces (darkest to lightest) — "Bilik Arenası" palette
-  ink950: '#0a0720',
-  ink900: '#110c2c',
-  ink800: '#191340',
-  ink700: '#231b54',
-  ink600: '#32296e',
+export interface AppPalette {
+  mode: 'light' | 'dark';
+  canvas: string;
+  surface: string;
+  surfaceMuted: string;
+  border: string;
+  borderStrong: string;
+  text: string;
+  textSecondary: string;
+  textMuted: string;
+  primary: string;
+  primaryStrong: string;
+  primarySoft: string;
+  primaryBorder: string;
+  secondary: string;
+  secondarySoft: string;
+  success: string;
+  successSoft: string;
+  error: string;
+  errorSoft: string;
+  warning: string;
+  warningSoft: string;
+  white: string;
+}
 
-  // Text on dark surfaces (WCAG AA >= 4.5:1)
-  fg: '#f7f5ff',
-  fg2: '#cdc7ec',
-  fg3: '#a39bcf',
+/**
+ * Light-first Porcelain / Electric Violet / Sky Cyan palette
+ * derived directly from frontend/public/favicon.svg.
+ */
+export const lightPalette: AppPalette = {
+  mode: 'light',
+  canvas: '#F7F7FB',
+  surface: '#FFFFFF',
+  surfaceMuted: '#EFEFF6',
+  border: '#E2E4F0',
+  borderStrong: '#CBD0E2',
+  text: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#64748B',
+  primary: '#7C3AED',
+  primaryStrong: '#6D28D9',
+  primarySoft: '#F4F0FF',
+  primaryBorder: '#D5C4FF',
+  secondary: '#0EA5E9',
+  secondarySoft: '#EFFAFF',
+  success: '#059669',
+  successSoft: '#ECFDF5',
+  error: '#E11D48',
+  errorSoft: '#FFF1F2',
+  warning: '#D97706',
+  warningSoft: '#FFFBEB',
+  white: '#FFFFFF',
+};
 
-  // Brand, reward gold, semantic feedback
-  brand: '#6d54f0',
-  brandDeep: '#4a33c9',
-  brandSoft: '#b3a3ff',
-  sun: '#ffc93d',
-  sunDeep: '#d99a00',
-  sunInk: '#201300',
-  ok: '#3ddc97',
-  bad: '#ff7a8a',
-
-  // Jewel-toned answer options
-  optA: '#c42f66',
-  optB: '#2c5fd8',
-  optC: '#a55f00',
-  optD: '#0b7a8a',
-
-  // Glass borders & overlays
-  borderSubtle: 'rgba(255, 255, 255, 0.12)',
-  borderStrong: 'rgba(255, 255, 255, 0.24)',
-  surfaceGlass: 'rgba(25, 19, 64, 0.88)',
-  surfaceSoft: 'rgba(255, 255, 255, 0.06)',
-  white: '#ffffff',
-} as const;
+/**
+ * Neutral OLED Charcoal dark mode — deliberately distinct from the web client's indigo arena.
+ */
+export const darkPalette: AppPalette = {
+  mode: 'dark',
+  canvas: '#09090B',
+  surface: '#141418',
+  surfaceMuted: '#1E1E24',
+  border: '#2A2A34',
+  borderStrong: '#3B3B47',
+  text: '#FAFAFA',
+  textSecondary: '#A1A1AA',
+  textMuted: '#8E8E98',
+  primary: '#9B5CFF',
+  primaryStrong: '#863BFF',
+  primarySoft: '#1E1433',
+  primaryBorder: '#442B75',
+  secondary: '#38BDF8',
+  secondarySoft: '#0C2233',
+  success: '#34D399',
+  successSoft: '#06281E',
+  error: '#FB7185',
+  errorSoft: '#2F0D16',
+  warning: '#FBBF24',
+  warningSoft: '#2B1D06',
+  white: '#FFFFFF',
+};
 
 export const spacing = {
   xs: 6,
@@ -46,7 +91,7 @@ export const spacing = {
 export const radii = {
   sm: 10,
   md: 16,
-  lg: 22,
+  lg: 24,
   xl: 28,
   pill: 999,
 } as const;

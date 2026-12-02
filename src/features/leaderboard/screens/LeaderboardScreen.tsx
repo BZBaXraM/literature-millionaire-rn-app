@@ -1,19 +1,24 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, RefreshControl } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AlertCircle, ArrowLeft, Home, RefreshCw, Trophy, UserPlus } from 'lucide-react-native';
 import { useGameStore } from '@application/stores/useGameStore';
 import { AppButton } from '@shared/components/AppButton';
-import { AppCard } from '@shared/components/AppCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  Badge,
+  BadgeText,
+  Box,
+  Card,
+  Center,
+  Heading,
+  HStack,
+  Pressable,
+  Spinner,
+  Text,
+  VStack,
+} from '@shared/ui';
 import { LeaderboardRow } from '../components/LeaderboardRow';
 import { Podium } from '../components/Podium';
 import { useLeaderboardQuery } from '../hooks/useLeaderboardQuery';
@@ -27,6 +32,7 @@ function parseCampaignId(raw: string | string[] | undefined): number | null {
 
 export function LeaderboardScreen() {
   const router = useRouter();
+  const palette = useAppPalette();
   const params = useLocalSearchParams<{ campaignId?: string }>();
   const campaignId = parseCampaignId(params.campaignId);
   const resetGame = useGameStore((s) => s.reset);
@@ -37,69 +43,95 @@ export function LeaderboardScreen() {
   );
 
   const headerBar = (
-    <View style={styles.topRow}>
+    <HStack space="md" className="items-center py-1">
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel="Geri"
         onPress={() => router.back()}
-        style={styles.backBtn}
+        className="w-10 h-10 rounded-full bg-background-0 border border-outline-200 items-center justify-center"
       >
-        <Text style={styles.backText}>← Geri</Text>
+        <ArrowLeft size={18} color={palette.text} strokeWidth={2.2} />
       </Pressable>
-      <Text style={styles.topTitle}>Lider cədvəli</Text>
-    </View>
+      <Heading size="lg" className="flex-1 text-typography-950">
+        Lider cədvəli
+      </Heading>
+    </HStack>
   );
 
   if (campaignId === null) {
     return (
-      <SafeScreen style={styles.container}>
+      <SafeScreen className="px-4">
         {headerBar}
-        <AppCard style={styles.statusCard}>
-          <Text style={styles.statusTitle}>Kampaniya ünvanı düzgün deyil</Text>
+        <Card className="items-center py-10 px-6 gap-4 mt-4">
+          <Center className="w-12 h-12 rounded-2xl bg-error-50 border border-error-200">
+            <AlertCircle size={22} color={palette.error} />
+          </Center>
+          <Heading size="md" className="text-center">
+            Kampaniya ünvanı düzgün deyil
+          </Heading>
           <AppButton title="Ana səhifə" variant="secondary" onPress={() => router.replace('/')} />
-        </AppCard>
+        </Card>
       </SafeScreen>
     );
   }
 
   if (isLoading) {
     return (
-      <SafeScreen style={styles.container}>
+      <SafeScreen className="px-4">
         {headerBar}
-        <AppCard style={styles.statusCard}>
-          <ActivityIndicator size="large" color={colors.sun} />
-          <Text style={styles.statusTitle}>Lider cədvəli yüklənir…</Text>
-        </AppCard>
+        <Card className="items-center py-10 gap-3 mt-4">
+          <Spinner size="large" />
+          <Heading size="md" className="text-center">
+            Lider cədvəli yüklənir…
+          </Heading>
+        </Card>
       </SafeScreen>
     );
   }
 
   if (isError || !data) {
     return (
-      <SafeScreen style={styles.container}>
+      <SafeScreen className="px-4">
         {headerBar}
-        <AppCard style={styles.statusCard}>
-          <Text style={styles.statusTitle}>Lider cədvəlini yükləmək mümkün olmadı</Text>
-          <AppButton title="Yenidən yoxla" variant="brand" onPress={() => void refetch()} />
-        </AppCard>
+        <Card className="items-center py-10 px-6 gap-4 mt-4">
+          <Center className="w-12 h-12 rounded-2xl bg-error-50 border border-error-200">
+            <AlertCircle size={22} color={palette.error} />
+          </Center>
+          <Heading size="md" className="text-center">
+            Lider cədvəlini yükləmək mümkün olmadı
+          </Heading>
+          <AppButton
+            title="Yenidən yoxla"
+            variant="primary"
+            leftIcon={<RefreshCw size={15} color={palette.white} />}
+            onPress={() => void refetch()}
+          />
+        </Card>
       </SafeScreen>
     );
   }
 
   const listHeader = (
-    <View style={styles.listHeader}>
+    <VStack space="md" className="pt-1 pb-4">
       {headerBar}
-      <AppCard style={styles.podiumCard}>
-        <View style={styles.modeChip}>
-          <Text style={styles.modeChipText}>{data.quizMode.title}</Text>
-        </View>
-        <Text style={styles.countText}>{data.entries.length} iştirakçı</Text>
-        <Podium entries={data.entries} />
-      </AppCard>
 
-      <View style={styles.actionsRow}>
+      <Card variant="elevated" size="lg" className="items-center gap-3">
+        <Badge action="primary" variant="outline" size="md" className="self-center">
+          <Trophy size={13} color={palette.primary} />
+          <BadgeText>{data.quizMode.title}</BadgeText>
+        </Badge>
+        <Text size="xs" muted>
+          {data.entries.length} iştirakçı
+        </Text>
+        <Podium entries={data.entries} />
+      </Card>
+
+      <HStack space="sm">
         <AppButton
           title="Növbəti iştirakçı"
           variant="primary"
+          size="md"
+          leftIcon={<UserPlus size={15} color={palette.white} />}
           onPress={() => {
             resetGame();
             router.push({
@@ -107,125 +139,45 @@ export function LeaderboardScreen() {
               params: { campaignId: String(campaignId) },
             });
           }}
-          style={styles.actionBtn}
+          className="flex-1"
         />
         <AppButton
           title="Ana səhifə"
           variant="secondary"
+          size="md"
+          leftIcon={<Home size={15} color={palette.text} />}
           onPress={() => router.replace('/')}
-          style={styles.actionBtn}
+          className="flex-1"
         />
-      </View>
-    </View>
+      </HStack>
+    </VStack>
   );
 
   return (
-    <SafeScreen style={styles.container}>
+    <SafeScreen className="px-4">
       <FlatList
         data={data.entries}
         keyExtractor={(item) => `${item.rank}-${item.completedAtUtc}`}
         ListHeaderComponent={listHeader}
-        contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 32 }}
+        ItemSeparatorComponent={() => <Box className="h-2.5" />}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => void refetch()}
-            tintColor={colors.sun}
+            tintColor={palette.primary}
           />
         }
         renderItem={({ item }) => <LeaderboardRow entry={item} />}
         ListEmptyComponent={
-          <AppCard style={styles.statusCard}>
-            <Text style={styles.statusTitle}>Hələ tamamlanmış nəticə yoxdur</Text>
-          </AppCard>
+          <Card className="items-center py-10 gap-2">
+            <Heading size="md" className="text-center">
+              Hələ tamamlanmış nəticə yoxdur
+            </Heading>
+          </Card>
         }
       />
     </SafeScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.md,
-  },
-  listContent: {
-    paddingBottom: spacing.xl,
-  },
-  listHeader: {
-    gap: spacing.md,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.md,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  backBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-  },
-  backText: {
-    color: colors.fg,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  topTitle: {
-    color: colors.fg,
-    fontSize: 20,
-    fontWeight: '900',
-  },
-  podiumCard: {
-    alignItems: 'center',
-    gap: 8,
-    paddingBottom: 0,
-    overflow: 'hidden',
-  },
-  modeChip: {
-    backgroundColor: 'rgba(109, 84, 240, 0.22)',
-    borderColor: 'rgba(179, 163, 255, 0.4)',
-    borderWidth: 1,
-    borderRadius: radii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-  },
-  modeChipText: {
-    color: colors.brandSoft,
-    fontSize: 12,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  countText: {
-    color: colors.fg3,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  actionBtn: {
-    flex: 1,
-  },
-  separator: {
-    height: 8,
-  },
-  statusCard: {
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-    gap: 14,
-    marginTop: spacing.md,
-  },
-  statusTitle: {
-    color: colors.fg,
-    fontSize: 18,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-});

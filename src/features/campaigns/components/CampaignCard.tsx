@@ -1,12 +1,16 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Award, Calendar, CheckCircle2, HelpCircle, Play, Trophy } from 'lucide-react-native';
 import type { CampaignSummary } from '@domain/models/campaign';
 import { formatDateRange } from '@domain/rules/formatting';
 import { AppButton } from '@shared/components/AppButton';
-import { AppCard } from '@shared/components/AppCard';
 import { AppImage } from '@shared/components/AppImage';
-import { bookCategories, getCategoryAccent, getCategoryGlyph } from '@shared/theme/categoryThemes';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import {
+  bookCategories,
+  getCategoryIcon,
+  getCategoryTheme,
+} from '@shared/theme/categoryThemes';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import { Badge, BadgeText, Box, Card, Center, Divider, Heading, HStack, Text, VStack } from '@shared/ui';
 
 interface CampaignCardProps {
   campaign: CampaignSummary;
@@ -16,244 +20,126 @@ interface CampaignCardProps {
 }
 
 export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: CampaignCardProps) {
-  const accent = getCategoryAccent(campaign.quizMode.slug, index);
-  const glyph = getCategoryGlyph(campaign.quizMode.iconKey);
+  const palette = useAppPalette();
+  const theme = getCategoryTheme(campaign.quizMode.slug, index);
+  const IconComponent = getCategoryIcon(campaign.quizMode.iconKey);
+  const iconBg = palette.mode === 'dark' ? theme.softDark : theme.softLight;
   const showBook = bookCategories.has(campaign.quizMode.slug) && campaign.book !== null;
 
   return (
-    <AppCard
+    <Card
       testID={`campaign-card-${campaign.campaignId}`}
-      style={[styles.card, { borderColor: `${accent}88` }]}
+      variant="elevated"
+      size="lg"
+      className="gap-4"
     >
-      <View style={[styles.headerBand, { backgroundColor: `${accent}33` }]}>
-        <View style={styles.headerLeft}>
-          <View style={[styles.glyphBox, { backgroundColor: accent }]}>
-            <Text style={styles.glyph}>{glyph}</Text>
-          </View>
-          <View style={styles.titleWrap}>
-            <View style={styles.titleRow}>
-              <Text style={styles.title} numberOfLines={2}>
-                {campaign.quizMode.title}
-              </Text>
-              {campaign.quizMode.isPreview ? (
-                <View style={styles.previewBadge}>
-                  <Text style={styles.previewText}>Sınaq</Text>
-                </View>
-              ) : null}
-            </View>
-            <Text style={styles.dateRange}>
+      <HStack space="md" className="items-start">
+        <Center
+          className="w-12 h-12 rounded-2xl"
+          style={{ backgroundColor: iconBg }}
+        >
+          <IconComponent size={22} color={theme.accent} strokeWidth={2.2} />
+        </Center>
+
+        <VStack className="flex-1 gap-1">
+          <HStack space="sm" className="items-center flex-wrap">
+            <Heading size="md" className="flex-shrink text-typography-950" numberOfLines={2}>
+              {campaign.quizMode.title}
+            </Heading>
+            {campaign.quizMode.isPreview ? (
+              <Badge action="warning" variant="outline" size="sm">
+                <BadgeText>Sınaq</BadgeText>
+              </Badge>
+            ) : null}
+          </HStack>
+
+          <HStack space="xs" className="items-center">
+            <Calendar size={12} color={palette.textMuted} />
+            <Text size="xs" muted>
               {formatDateRange(campaign.startDate, campaign.endDate)}
             </Text>
-          </View>
-        </View>
-      </View>
+          </HStack>
+        </VStack>
+      </HStack>
 
       {campaign.quizMode.description ? (
-        <Text style={styles.description}>{campaign.quizMode.description}</Text>
+        <Text size="sm" className="text-typography-600 leading-5">
+          {campaign.quizMode.description}
+        </Text>
       ) : null}
 
       {showBook && campaign.book ? (
-        <View style={styles.bookBox}>
+        <Box className="flex-row items-center gap-3.5 p-3 rounded-2xl bg-background-50 border border-outline-200">
           <AppImage
             relativeUrl={campaign.book.coverImageUrl}
             alt={campaign.book.title}
             contentFit="cover"
-            style={styles.bookCover}
-            fallbackStyle={styles.bookCover}
+            style={{ width: 52, height: 74, borderRadius: 10 }}
+            fallbackStyle={{ width: 52, height: 74 }}
             fallbackLabel={campaign.book.title}
           />
-          <View style={styles.bookMeta}>
-            <Text style={styles.bookLabel}>Ayın kitabı</Text>
-            <Text style={styles.bookTitle} numberOfLines={2}>
+          <VStack className="flex-1 gap-0.5">
+            <Text size="2xs" bold className="uppercase tracking-widest text-primary-600">
+              Ayın kitabı
+            </Text>
+            <Text size="md" bold className="text-typography-900" numberOfLines={2}>
               {campaign.book.title}
             </Text>
-            <Text style={styles.bookAuthor} numberOfLines={1}>
+            <Text size="xs" muted numberOfLines={1}>
               {campaign.book.author}
             </Text>
-          </View>
-        </View>
+          </VStack>
+        </Box>
       ) : null}
 
-      <View style={styles.pillsRow}>
-        <View style={styles.pill}>
-          <Text style={styles.pillText}>{campaign.questionCount} sual</Text>
-        </View>
-        <View style={styles.pill}>
-          <Text style={styles.pillText}>Keçid: {campaign.passingScore}</Text>
-        </View>
-        {campaign.rewardTitle ? (
-          <View style={[styles.pill, styles.rewardPill]}>
-            <Text style={styles.rewardText} numberOfLines={1}>
-              ★ {campaign.rewardTitle}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+      <VStack space="sm">
+        <HStack space="sm" className="flex-wrap">
+          <Badge action="muted" variant="outline" size="md">
+            <HelpCircle size={12} color={palette.textSecondary} />
+            <BadgeText>{campaign.questionCount} sual</BadgeText>
+          </Badge>
 
-      <View style={styles.actions}>
+          <Badge action="muted" variant="outline" size="md">
+            <CheckCircle2 size={12} color={palette.textSecondary} />
+            <BadgeText>Keçid: {campaign.passingScore}</BadgeText>
+          </Badge>
+        </HStack>
+
+        {campaign.rewardTitle ? (
+          <HStack
+            space="sm"
+            className="items-center px-3 py-2 rounded-xl bg-secondary-50 border border-secondary-100"
+          >
+            <Award size={15} color={palette.secondary} strokeWidth={2.2} />
+            <Text size="xs" semibold className="flex-1 text-secondary-600" numberOfLines={1}>
+              {campaign.rewardTitle}
+            </Text>
+          </HStack>
+        ) : null}
+      </VStack>
+
+      <Divider />
+
+      <HStack space="sm" className="items-center">
         <AppButton
           testID={`campaign-play-${campaign.campaignId}`}
           title="Oyna"
           variant="primary"
+          size="md"
+          leftIcon={<Play size={15} color={palette.white} fill={palette.white} />}
           onPress={() => onPlay(campaign)}
-          style={styles.playButton}
+          className="flex-[1.3]"
         />
         <AppButton
           testID={`campaign-leaderboard-${campaign.campaignId}`}
           title="Lider cədvəli"
           variant="secondary"
+          size="md"
+          leftIcon={<Trophy size={15} color={palette.text} />}
           onPress={() => onLeaderboard(campaign)}
-          style={styles.leaderboardButton}
+          className="flex-1"
         />
-      </View>
-    </AppCard>
+      </HStack>
+    </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    padding: 0,
-    overflow: 'hidden',
-    gap: spacing.sm,
-  },
-  headerBand: {
-    padding: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  glyphBox: {
-    width: 46,
-    height: 46,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 22,
-  },
-  titleWrap: {
-    flex: 1,
-    gap: 3,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  title: {
-    color: colors.fg,
-    fontSize: 19,
-    fontWeight: '800',
-    flexShrink: 1,
-  },
-  previewBadge: {
-    backgroundColor: 'rgba(255, 201, 61, 0.2)',
-    borderColor: colors.sun,
-    borderWidth: 1,
-    borderRadius: radii.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  previewText: {
-    color: colors.sun,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-  },
-  dateRange: {
-    color: colors.fg2,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  description: {
-    color: colors.fg2,
-    fontSize: 14,
-    lineHeight: 20,
-    paddingHorizontal: spacing.md,
-  },
-  bookBox: {
-    flexDirection: 'row',
-    gap: 12,
-    marginHorizontal: spacing.md,
-    padding: 10,
-    borderRadius: radii.md,
-    backgroundColor: colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    alignItems: 'center',
-  },
-  bookCover: {
-    width: 56,
-    height: 78,
-    borderRadius: radii.sm,
-  },
-  bookMeta: {
-    flex: 1,
-    gap: 3,
-  },
-  bookLabel: {
-    color: colors.sun,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  bookTitle: {
-    color: colors.fg,
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  bookAuthor: {
-    color: colors.fg3,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  pillsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    paddingHorizontal: spacing.md,
-  },
-  pill: {
-    backgroundColor: colors.surfaceSoft,
-    borderColor: colors.borderSubtle,
-    borderWidth: 1,
-    borderRadius: radii.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  pillText: {
-    color: colors.fg2,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  rewardPill: {
-    backgroundColor: 'rgba(255, 201, 61, 0.14)',
-    borderColor: 'rgba(255, 201, 61, 0.45)',
-    maxWidth: '100%',
-  },
-  rewardText: {
-    color: colors.sun,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
-    paddingTop: 4,
-  },
-  playButton: {
-    flex: 1.2,
-  },
-  leaderboardButton: {
-    flex: 1,
-  },
-});

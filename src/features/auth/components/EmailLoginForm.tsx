@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyRound, Mail, Send } from 'lucide-react-native';
 import {
   requestEmailCodeUseCase,
   verifyEmailCodeUseCase,
@@ -9,7 +9,18 @@ import type { AuthRepository } from '@domain/ports/authRepository';
 import { EmailLoginError } from '@domain/rules/errorClassifier';
 import { sanitizeOtpCode } from '@domain/rules/formatting';
 import { AppButton } from '@shared/components/AppButton';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  Center,
+  FormControl,
+  FormControlLabel,
+  FormControlLabelText,
+  Heading,
+  Input,
+  InputField,
+  Text,
+  VStack,
+} from '@shared/ui';
 
 type Step = { kind: 'details' } | { kind: 'code'; loginId: string; email: string };
 
@@ -26,6 +37,7 @@ export function EmailLoginForm({
   initialEmail = '',
   onVerified,
 }: EmailLoginFormProps) {
+  const palette = useAppPalette();
   const [step, setStep] = useState<Step>({ kind: 'details' });
   const [fullName, setFullName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
@@ -87,183 +99,150 @@ export function EmailLoginForm({
   };
 
   return (
-    <View style={styles.wrap} testID="email-login-form">
+    <VStack space="md" testID="email-login-form">
       {step.kind === 'details' ? (
         <>
-          <Text style={styles.heading}>Email ilə daxil olun</Text>
-          <Text style={styles.description}>
-            Adınızı və email ünvanınızı yazın — ünvana 6 rəqəmli təsdiq kodu göndərəcəyik.
-          </Text>
+          <VStack space="xs" className="items-center">
+            <Center className="w-11 h-11 rounded-2xl bg-secondary-50 border border-secondary-100 mb-1">
+              <Mail size={21} color={palette.secondary} strokeWidth={2.2} />
+            </Center>
+            <Heading size="md" className="text-center">
+              Email ilə daxil olun
+            </Heading>
+            <Text size="sm" muted className="text-center">
+              Adınızı və email ünvanınızı yazın — ünvana 6 rəqəmli təsdiq kodu göndərəcəyik.
+            </Text>
+          </VStack>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Ad və soyad</Text>
-            <TextInput
-              testID="email-name-input"
-              style={styles.input}
-              value={fullName}
-              onChangeText={setFullName}
-              placeholder="Məsələn: Leyla Əliyeva"
-              placeholderTextColor={colors.fg3}
-              autoComplete="name"
-              textContentType="name"
-              maxLength={120}
-              editable={!busy}
-            />
-          </View>
+          <FormControl isDisabled={busy}>
+            <FormControlLabel>
+              <FormControlLabelText>Ad və soyad</FormControlLabelText>
+            </FormControlLabel>
+            <Input>
+              <InputField
+                testID="email-name-input"
+                value={fullName}
+                onChangeText={setFullName}
+                placeholder="Məsələn: Leyla Əliyeva"
+                placeholderTextColor={palette.textMuted}
+                autoComplete="name"
+                textContentType="name"
+                maxLength={120}
+                editable={!busy}
+              />
+            </Input>
+          </FormControl>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              testID="email-address-input"
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="ad@mail.az"
-              placeholderTextColor={colors.fg3}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              textContentType="emailAddress"
-              maxLength={254}
-              editable={!busy}
-            />
-          </View>
+          <FormControl isDisabled={busy}>
+            <FormControlLabel>
+              <FormControlLabelText>Email</FormControlLabelText>
+            </FormControlLabel>
+            <Input>
+              <InputField
+                testID="email-address-input"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="ad@mail.az"
+                placeholderTextColor={palette.textMuted}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                maxLength={254}
+                editable={!busy}
+              />
+            </Input>
+          </FormControl>
 
           <AppButton
             testID="email-send-btn"
             title={busy ? 'Göndərilir…' : 'Kod göndər'}
-            variant="brand"
+            variant="primary"
+            leftIcon={<Send size={15} color={palette.white} />}
             loading={busy}
             onPress={() => void handleSend()}
           />
         </>
       ) : (
         <>
-          <Text style={styles.heading}>Kodu daxil edin</Text>
-          <Text style={styles.description}>
-            6 rəqəmli kodu <Text style={styles.highlight}>{step.email}</Text> ünvanına göndərdik.
-            Məktub görünmürsə, «Spam» qovluğuna da baxın.
-          </Text>
+          <VStack space="xs" className="items-center">
+            <Center className="w-11 h-11 rounded-2xl bg-primary-50 border border-primary-200 mb-1">
+              <KeyRound size={21} color={palette.primary} strokeWidth={2.2} />
+            </Center>
+            <Heading size="md" className="text-center">
+              Kodu daxil edin
+            </Heading>
+            <Text size="sm" muted className="text-center">
+              6 rəqəmli kodu{' '}
+              <Text size="sm" bold className="text-typography-900">
+                {step.email}
+              </Text>{' '}
+              ünvanına göndərdik. Məktub görünmürsə, «Spam» qovluğuna da baxın.
+            </Text>
+          </VStack>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Təsdiq kodu</Text>
-            <TextInput
-              testID="email-code-input"
-              style={[styles.input, styles.codeInput]}
-              value={code}
-              onChangeText={(value) => setCode(sanitizeOtpCode(value))}
-              placeholder="••••••"
-              placeholderTextColor={colors.fg3}
-              keyboardType="number-pad"
-              textContentType="oneTimeCode"
-              autoComplete="one-time-code"
-              maxLength={6}
-              editable={!busy}
-            />
-          </View>
+          <FormControl isDisabled={busy}>
+            <FormControlLabel>
+              <FormControlLabelText>Təsdiq kodu</FormControlLabelText>
+            </FormControlLabel>
+            <Input size="lg">
+              <InputField
+                testID="email-code-input"
+                value={code}
+                onChangeText={(value) => setCode(sanitizeOtpCode(value))}
+                placeholder="••••••"
+                placeholderTextColor={palette.textMuted}
+                keyboardType="number-pad"
+                textContentType="oneTimeCode"
+                autoComplete="one-time-code"
+                maxLength={6}
+                editable={!busy}
+                className="text-center text-2xl font-extrabold tracking-[10px]"
+              />
+            </Input>
+          </FormControl>
 
           <AppButton
             testID="email-verify-btn"
             title={busy ? 'Yoxlanılır…' : 'Təsdiqlə'}
-            variant="brand"
+            variant="primary"
             disabled={code.length !== 6}
             loading={busy}
             onPress={() => void handleVerify()}
           />
 
-          <View style={styles.secondaryRow}>
+          <VStack space="sm">
             <AppButton
               testID="email-resend-btn"
               title={
                 resendIn > 0 ? `Yenidən göndər (${resendIn} san.)` : 'Kodu yenidən göndər'
               }
-              variant="ghost"
+              variant="secondary"
+              size="sm"
               disabled={busy || resendIn > 0}
               onPress={() => void handleSend()}
-              style={styles.secondaryBtn}
             />
             <AppButton
               testID="email-change-btn"
               title="Email-i dəyiş"
               variant="ghost"
+              size="sm"
               disabled={busy}
               onPress={() => {
                 setStep({ kind: 'details' });
                 setError(null);
               }}
-              style={styles.secondaryBtn}
             />
-          </View>
+          </VStack>
         </>
       )}
 
       {error ? (
-        <Text testID="email-error-text" style={styles.errorText}>
+        <Text testID="email-error-text" size="sm" bold className="text-error-600 text-center">
           {error}
         </Text>
       ) : null}
-    </View>
+    </VStack>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    gap: 12,
-  },
-  heading: {
-    color: colors.fg,
-    fontSize: 20,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  description: {
-    color: colors.fg2,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
-  },
-  highlight: {
-    color: colors.fg,
-    fontWeight: '800',
-  },
-  fieldGroup: {
-    gap: 6,
-  },
-  label: {
-    color: colors.fg3,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  input: {
-    backgroundColor: colors.ink900,
-    borderColor: colors.borderStrong,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    color: colors.fg,
-    fontSize: 16,
-    fontWeight: '600',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 13,
-  },
-  codeInput: {
-    textAlign: 'center',
-    fontSize: 26,
-    fontWeight: '900',
-    letterSpacing: 10,
-  },
-  secondaryRow: {
-    gap: 8,
-  },
-  secondaryBtn: {
-    minHeight: 44,
-  },
-  errorText: {
-    color: colors.bad,
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-});

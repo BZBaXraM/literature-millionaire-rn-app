@@ -1,34 +1,64 @@
-import React from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { FlatList, RefreshControl, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
+import { AlertCircle, BookOpenCheck, LogIn, Moon, RefreshCw, Sparkles, Sun } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
+import { useThemeStore } from '@application/stores/useThemeStore';
 import type { CampaignSummary } from '@domain/models/campaign';
 import { CampaignLoadError, getCampaignErrorCopy } from '@domain/rules/errorClassifier';
 import { useContainer } from '@infrastructure/di/container';
 import { AppButton } from '@shared/components/AppButton';
-import { AppCard } from '@shared/components/AppCard';
+import { BrandMark } from '@shared/components/BrandMark';
 import { SafeScreen } from '@shared/components/SafeScreen';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  Avatar,
+  AvatarFallbackText,
+  Badge,
+  BadgeText,
+  Box,
+  Card,
+  Center,
+  Heading,
+  HStack,
+  Pressable,
+  Spinner,
+  Text,
+  VStack,
+} from '@shared/ui';
+import { getInitials } from '@shared/utils/initials';
 import { CampaignCard } from '../components/CampaignCard';
 import { useAvailableCampaigns } from '../hooks/useAvailableCampaigns';
 
+type FilterMode = 'all' | 'live' | 'preview';
+
 export function CampaignListScreen() {
   const router = useRouter();
-  const { authRepo, secureStorage } = useContainer();
+  const palette = useAppPalette();
+  const { secureStorage } = useContainer();
   const identity = useAuthStore((s) => s.identity);
-  const signOut = useAuthStore((s) => s.signOut);
   const clearStartError = useGameStore((s) => s.clearStartError);
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
 
+  const [filter, setFilter] = useState<FilterMode>('all');
   const { data, isLoading, isRefetching, error, refetch } = useAvailableCampaigns();
+
+  const campaigns = useMemo(() => data ?? [], [data]);
+  const hasPreview = useMemo(
+    () => campaigns.some((c) => c.quizMode.isPreview),
+    [campaigns],
+  );
+  const hasLive = useMemo(
+    () => campaigns.some((c) => !c.quizMode.isPreview),
+    [campaigns],
+  );
+
+  const filteredCampaigns = useMemo(() => {
+    if (filter === 'preview') return campaigns.filter((c) => c.quizMode.isPreview);
+    if (filter === 'live') return campaigns.filter((c) => !c.quizMode.isPreview);
+    return campaigns;
+  }, [campaigns, filter]);
 
   const handlePlay = (campaign: CampaignSummary) => {
     clearStartError();
@@ -45,10 +75,6 @@ export function CampaignListScreen() {
     });
   };
 
-  const handleSignOut = () => {
-    void signOut(secureStorage, authRepo);
-  };
-
   const errorCopy =
     error instanceof CampaignLoadError
       ? getCampaignErrorCopy(error.kind)
@@ -56,91 +82,199 @@ export function CampaignListScreen() {
         ? getCampaignErrorCopy('unexpected')
         : null;
 
+  const filterChips: { id: FilterMode; label: string }[] = [
+    { id: 'all', label: `Hamısı (${campaigns.length})` },
+    ...(hasLive ? [{ id: 'live' as const, label: 'Aktiv' }] : []),
+    ...(hasPreview ? [{ id: 'preview' as const, label: 'Sınaq' }] : []),
+  ];
+
   const listHeader = (
-    <View style={styles.heroWrap}>
-      <View style={styles.topBar}>
-        <View style={styles.brandChip}>
-          <Text style={styles.brandChipText}>KITABXANA 2.0</Text>
-        </View>
-        {identity ? (
-          <View style={styles.signedInChip}>
-            <Text style={styles.signedInCheck}>✓</Text>
-            <Text style={styles.signedInName} numberOfLines={1}>
-              {identity.fullName}
+    <VStack space="lg" className="pt-2 pb-4">
+      <HStack className="items-center justify-between">
+        <HStack space="sm" className="items-center">
+          <BrandMark size="sm" />
+          <VStack>
+            <Text size="xs" bold className="uppercase tracking-widest text-primary-600">
+              Kitabxana 2.0
             </Text>
+            <Text size="xs" muted>
+              Mobil bilik studiyası
+            </Text>
+          </VStack>
+        </HStack>
+
+        <HStack space="sm" className="items-center">
+          <Pressable
+            testID="home-theme-toggle-btn"
+            accessibilityRole="button"
+            accessibilityLabel={palette.mode === 'dark' ? 'Açıq mövzuya keç' : 'Tünd mövzuya keç'}
+            onPress={() => void toggleTheme(palette.mode, secureStorage)}
+            className="w-9 h-9 rounded-full bg-background-0 border border-outline-200 items-center justify-center"
+          >
+            {palette.mode === 'dark' ? (
+              <Sun size={16} color={palette.warning} strokeWidth={2.3} />
+            ) : (
+              <Moon size={16} color={palette.textSecondary} strokeWidth={2.3} />
+            )}
+          </Pressable>
+
+          {identity ? (
             <Pressable
               accessibilityRole="button"
-              onPress={handleSignOut}
-              style={styles.signOutBtn}
+              accessibilityLabel="Profilə keç"
+              onPress={() => router.push('/(tabs)/profile')}
+              className="flex-row items-center gap-2 bg-background-0 border border-outline-200 rounded-full pl-1.5 pr-3 py-1"
             >
-              <Text style={styles.signOutText}>Çıxış</Text>
+              <Avatar size="xs">
+                <AvatarFallbackText>{getInitials(identity.fullName)}</AvatarFallbackText>
+              </Avatar>
+              <Text size="xs" bold className="text-typography-900 max-w-[100px]" numberOfLines={1}>
+                {identity.fullName}
+              </Text>
             </Pressable>
-          </View>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/auth')}
-            style={styles.loginPill}
-          >
-            <Text style={styles.loginPillText}>Daxil ol</Text>
-          </Pressable>
-        )}
-      </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/auth')}
+              className="flex-row items-center gap-1.5 bg-primary-50 border border-primary-200 rounded-full px-3.5 py-2"
+            >
+              <LogIn size={14} color={palette.primary} strokeWidth={2.4} />
+              <Text size="xs" bold className="text-primary-600">
+                Daxil ol
+              </Text>
+            </Pressable>
+          )}
+        </HStack>
+      </HStack>
 
-      <Text style={styles.heroTitle}>Bilik Bağı</Text>
-      <Text style={styles.heroSubtitle}>
-        {data && data.length > 0
-          ? `Kateqoriyanı seçin — ${data.length} yarış sizi gözləyir`
-          : 'Oxu · Tanı · Cavablandır'}
-      </Text>
-    </View>
+      <VStack space="xs">
+        <Heading size="2xl" className="text-typography-950">
+          Bilik yarışları
+        </Heading>
+        <Text size="sm" muted>
+          {campaigns.length > 0
+            ? `${campaigns.length} aktiv mövzu — kateqoriya seçin və dərhal başlayın`
+            : 'Oxu · Tanı · Cavablandır'}
+        </Text>
+      </VStack>
+
+      {campaigns.length > 0 ? (
+        <Card
+          variant="filled"
+          size="sm"
+          className="bg-primary-50 border border-primary-200 px-4 py-3.5"
+        >
+          <HStack space="md" className="items-center">
+            <Center className="w-10 h-10 rounded-2xl bg-background-0 border border-primary-200">
+              <Sparkles size={18} color={palette.primary} strokeWidth={2.2} />
+            </Center>
+            <VStack className="flex-1">
+              <Text size="xs" bold className="text-primary-700">
+                Günün seçimi
+              </Text>
+              <Text size="sm" muted numberOfLines={1}>
+                Hər yarışda vaxt limiti və lider cədvəli aktivdir
+              </Text>
+            </VStack>
+            <Badge action="secondary" variant="outline" size="sm">
+              <BadgeText>{campaigns.length} mövzu</BadgeText>
+            </Badge>
+          </HStack>
+        </Card>
+      ) : null}
+
+      {filterChips.length > 1 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8 }}
+        >
+          {filterChips.map((chip) => {
+            const active = filter === chip.id;
+            return (
+              <Pressable
+                key={chip.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                onPress={() => setFilter(chip.id)}
+                className={`px-4 py-2 rounded-full border ${
+                  active
+                    ? 'bg-primary-600 border-primary-600'
+                    : 'bg-background-0 border-outline-200'
+                }`}
+              >
+                <Text
+                  size="xs"
+                  bold
+                  className={active ? 'text-typography-0' : 'text-typography-600'}
+                >
+                  {chip.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+    </VStack>
   );
 
   if (isLoading) {
     return (
-      <SafeScreen style={styles.container}>
+      <SafeScreen edges={['top']} className="px-4">
         {listHeader}
-        <AppCard style={styles.statusCard}>
-          <ActivityIndicator size="large" color={colors.sun} />
-          <Text style={styles.statusTitle}>Kateqoriyalar yüklənir…</Text>
-        </AppCard>
+        <Card className="items-center py-10 gap-3">
+          <Spinner size="large" />
+          <Heading size="md" className="text-center">
+            Kateqoriyalar yüklənir…
+          </Heading>
+          <Text size="sm" muted className="text-center">
+            Aktiv bilik yarışları serverdən alınır
+          </Text>
+        </Card>
       </SafeScreen>
     );
   }
 
   if (errorCopy) {
     return (
-      <SafeScreen style={styles.container}>
+      <SafeScreen edges={['top']} className="px-4">
         {listHeader}
-        <AppCard style={styles.statusCard}>
-          <Text style={styles.statusTitle}>{errorCopy.title}</Text>
-          <Text style={styles.statusText}>{errorCopy.text}</Text>
+        <Card className="items-center py-8 px-6 gap-3">
+          <Center className="w-12 h-12 rounded-2xl bg-error-50 border border-error-200">
+            <AlertCircle size={22} color={palette.error} />
+          </Center>
+          <Heading size="md" className="text-center">
+            {errorCopy.title}
+          </Heading>
+          <Text size="sm" muted className="text-center">
+            {errorCopy.text}
+          </Text>
           <AppButton
             title="Yenidən yoxla"
-            variant="brand"
+            variant="primary"
+            leftIcon={<RefreshCw size={16} color={palette.white} />}
             onPress={() => void refetch()}
-            style={styles.retryBtn}
+            className="mt-2 min-w-[180px]"
           />
-        </AppCard>
+        </Card>
       </SafeScreen>
     );
   }
 
-  const campaigns = data ?? [];
-
   return (
-    <SafeScreen style={styles.container}>
+    <SafeScreen edges={['top']} className="px-4">
       <FlatList
-        data={campaigns}
+        data={filteredCampaigns}
         keyExtractor={(item) => String(item.campaignId)}
         ListHeaderComponent={listHeader}
-        contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 28 }}
+        ItemSeparatorComponent={() => <Box className="h-3.5" />}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => void refetch()}
-            tintColor={colors.sun}
+            tintColor={palette.primary}
           />
         }
         renderItem={({ item, index }) => (
@@ -152,134 +286,25 @@ export function CampaignListScreen() {
           />
         )}
         ListEmptyComponent={
-          <AppCard style={styles.statusCard}>
-            <Text style={styles.statusTitle}>Hazırda aktiv bilik yarışı yoxdur</Text>
-            <Text style={styles.statusText}>Yeni kateqoriyalar tezliklə əlavə olunacaq.</Text>
+          <Card className="items-center py-10 px-6 gap-3">
+            <Center className="w-12 h-12 rounded-2xl bg-background-100">
+              <BookOpenCheck size={22} color={palette.textMuted} />
+            </Center>
+            <Heading size="md" className="text-center">
+              Hazırda aktiv bilik yarışı yoxdur
+            </Heading>
+            <Text size="sm" muted className="text-center">
+              Yeni kateqoriyalar tezliklə əlavə olunacaq.
+            </Text>
             <AppButton
               title="Yenilə"
               variant="secondary"
               onPress={() => void refetch()}
-              style={styles.retryBtn}
+              className="mt-1 min-w-[160px]"
             />
-          </AppCard>
+          </Card>
         }
       />
     </SafeScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.md,
-  },
-  listContent: {
-    paddingBottom: spacing.xl,
-  },
-  heroWrap: {
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    gap: 8,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  brandChip: {
-    backgroundColor: 'rgba(109, 84, 240, 0.2)',
-    borderColor: 'rgba(179, 163, 255, 0.4)',
-    borderWidth: 1,
-    borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  brandChipText: {
-    color: colors.brandSoft,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-  },
-  signedInChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceSoft,
-    borderColor: colors.borderSubtle,
-    borderWidth: 1,
-    borderRadius: radii.pill,
-    paddingLeft: 8,
-    paddingRight: 4,
-    paddingVertical: 4,
-    gap: 6,
-    maxWidth: '65%',
-  },
-  signedInCheck: {
-    color: colors.ok,
-    fontWeight: '900',
-    fontSize: 13,
-  },
-  signedInName: {
-    color: colors.fg,
-    fontSize: 13,
-    fontWeight: '700',
-    flexShrink: 1,
-  },
-  signOutBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radii.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  signOutText: {
-    color: colors.fg2,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  loginPill: {
-    backgroundColor: colors.brand,
-    borderRadius: radii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-  },
-  loginPillText: {
-    color: colors.white,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  heroTitle: {
-    color: colors.fg,
-    fontSize: 32,
-    fontWeight: '900',
-    letterSpacing: -0.5,
-    marginTop: 4,
-  },
-  heroSubtitle: {
-    color: colors.fg2,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  separator: {
-    height: 14,
-  },
-  statusCard: {
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-    gap: 12,
-  },
-  statusTitle: {
-    color: colors.fg,
-    fontSize: 19,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  statusText: {
-    color: colors.fg2,
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  retryBtn: {
-    marginTop: 8,
-    minWidth: 180,
-  },
-});

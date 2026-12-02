@@ -1,14 +1,26 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Terminal } from 'lucide-react-native';
 import { validateDevLoginDetails } from '@domain/rules/formatting';
 import { AppButton } from '@shared/components/AppButton';
-import { colors, radii, spacing } from '@shared/theme/tokens';
+import { useAppPalette } from '@shared/theme/useAppPalette';
+import {
+  Center,
+  FormControl,
+  FormControlLabel,
+  FormControlLabelText,
+  Heading,
+  Input,
+  InputField,
+  Text,
+  VStack,
+} from '@shared/ui';
 
 interface DevLoginFormProps {
   onSubmit: (identity: { fullName: string; phoneNumber: string }) => void;
 }
 
 export function DevLoginForm({ onSubmit }: DevLoginFormProps) {
+  const palette = useAppPalette();
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -24,92 +36,64 @@ export function DevLoginForm({ onSubmit }: DevLoginFormProps) {
   };
 
   return (
-    <View style={styles.wrap} testID="dev-login-form">
-      <Text style={styles.heading}>Lokal test girişi (Dev)</Text>
-      <Text style={styles.description}>
-        Yalnız inkişaf mühitində (`Game:RequireQrLogin = false`) istifadə olunur.
-      </Text>
+    <VStack space="md" testID="dev-login-form">
+      <VStack space="xs" className="items-center">
+        <Center className="w-11 h-11 rounded-2xl bg-background-100 border border-outline-200 mb-1">
+          <Terminal size={20} color={palette.textSecondary} />
+        </Center>
+        <Heading size="md" className="text-center">
+          Lokal test girişi (Dev)
+        </Heading>
+        <Text size="xs" muted className="text-center">
+          Yalnız inkişaf mühitində (`Game:RequireQrLogin = false`) istifadə olunur.
+        </Text>
+      </VStack>
 
-      <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Ad və soyad</Text>
-        <TextInput
-          testID="dev-name-input"
-          style={styles.input}
-          value={fullName}
-          onChangeText={setFullName}
-          placeholder="Test İştirakçı"
-          placeholderTextColor={colors.fg3}
-          maxLength={120}
-        />
-      </View>
+      <FormControl>
+        <FormControlLabel>
+          <FormControlLabelText>Ad və soyad</FormControlLabelText>
+        </FormControlLabel>
+        <Input>
+          <InputField
+            testID="dev-name-input"
+            value={fullName}
+            onChangeText={setFullName}
+            placeholder="Test İştirakçı"
+            placeholderTextColor={palette.textMuted}
+            maxLength={120}
+          />
+        </Input>
+      </FormControl>
 
-      <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Telefon nömrəsi</Text>
-        <TextInput
-          testID="dev-phone-input"
-          style={styles.input}
-          value={phoneNumber}
-          onChangeText={setPhoneNumber}
-          placeholder="+994501234567"
-          placeholderTextColor={colors.fg3}
-          keyboardType="phone-pad"
-          maxLength={24}
-        />
-      </View>
+      <FormControl>
+        <FormControlLabel>
+          <FormControlLabelText>Telefon nömrəsi</FormControlLabelText>
+        </FormControlLabel>
+        <Input>
+          <InputField
+            testID="dev-phone-input"
+            value={phoneNumber}
+            onChangeText={setPhoneNumber}
+            placeholder="+994501234567"
+            placeholderTextColor={palette.textMuted}
+            keyboardType="phone-pad"
+            maxLength={24}
+          />
+        </Input>
+      </FormControl>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? (
+        <Text size="sm" bold className="text-error-600 text-center">
+          {error}
+        </Text>
+      ) : null}
 
       <AppButton
         testID="dev-submit-btn"
         title="Test profili ilə davam et"
-        variant="brand"
+        variant="primary"
         onPress={handleConfirm}
       />
-    </View>
+    </VStack>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    gap: 12,
-  },
-  heading: {
-    color: colors.fg,
-    fontSize: 19,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  description: {
-    color: colors.fg3,
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
-  },
-  fieldGroup: {
-    gap: 6,
-  },
-  label: {
-    color: colors.fg3,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  input: {
-    backgroundColor: colors.ink900,
-    borderColor: colors.borderStrong,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    color: colors.fg,
-    fontSize: 16,
-    fontWeight: '600',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 13,
-  },
-  errorText: {
-    color: colors.bad,
-    fontSize: 13,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-});
