@@ -1,0 +1,47 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+const isDevelopment =
+  process.env.APP_ENV === 'development' ||
+  (process.env.APP_ENV === undefined && process.env.NODE_ENV !== 'production');
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: 'Kitabxana 2.0',
+  slug: 'literature-millionaire',
+  scheme: 'kitabxana',
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'dark',
+  ios: {
+    bundleIdentifier: 'az.qrlog.kitabxana',
+    supportsTablet: true,
+    ...(isDevelopment
+      ? {
+          infoPlist: {
+            NSAppTransportSecurity: {
+              NSAllowsLocalNetworking: true,
+            },
+          },
+        }
+      : {}),
+  },
+  android: {
+    package: 'az.qrlog.kitabxana',
+    adaptiveIcon: {
+      backgroundColor: '#0a0720',
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+    ...(isDevelopment ? { usesCleartextTraffic: true } : {}),
+  },
+  web: {
+    favicon: './assets/favicon.png',
+  },
+  plugins: ['expo-router', 'expo-image', 'expo-secure-store', 'expo-web-browser'],
+  experiments: {
+    typedRoutes: true,
+  },
+});
