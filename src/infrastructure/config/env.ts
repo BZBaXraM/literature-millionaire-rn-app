@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-export const FALLBACK_API_BASE_URL = 'https://book.qrlog.az';
+export const FALLBACK_API_BASE_URL = 'https://book.qrlog.az'; // real api url
 
 export function getApiBaseUrl(): string {
   const configured = process.env.EXPO_PUBLIC_API_BASE_URL?.trim();
