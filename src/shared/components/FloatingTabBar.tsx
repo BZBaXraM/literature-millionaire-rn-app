@@ -78,7 +78,7 @@ export function FloatingTabBar({
               accessibilityLabel={label}
               accessibilityState={{ selected: isFocused }}
               onPress={onPress}
-              className={`w-[52px] h-[52px] rounded-full items-center justify-center ${
+              className={`will-change-pressable w-[52px] h-[52px] rounded-full items-center justify-center ${
                 isFocused ? 'bg-primary-600' : 'bg-transparent active:opacity-70'
               }`}
             >

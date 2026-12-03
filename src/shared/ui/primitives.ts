@@ -30,7 +30,7 @@ export const StyledTextInput = styledAny<TextInputProps>(TextInput, {
   className: {
     target: 'style',
     nativeStyleMapping: {
-      textAlign: true,
+      textAlign: 'textAlign',
     },
   },
 });
