@@ -22,16 +22,16 @@ describe('useThemeStore', () => {
     useThemeStore.getState().resetForTests();
   });
 
-  it('hydrates stored preference and falls back to system on invalid values', async () => {
-    const darkStorage = createMemoryStorage({ [THEME_PREFERENCE_STORAGE_KEY]: 'dark' });
-    await useThemeStore.getState().hydrate(darkStorage);
-    expect(useThemeStore.getState().preference).toBe('dark');
+  it('hydrates stored preference and defaults to dark on invalid values', async () => {
+    const lightStorage = createMemoryStorage({ [THEME_PREFERENCE_STORAGE_KEY]: 'light' });
+    await useThemeStore.getState().hydrate(lightStorage);
+    expect(useThemeStore.getState().preference).toBe('light');
     expect(useThemeStore.getState().hydrated).toBe(true);
 
     useThemeStore.getState().resetForTests();
     const badStorage = createMemoryStorage({ [THEME_PREFERENCE_STORAGE_KEY]: 'neon' });
     await useThemeStore.getState().hydrate(badStorage);
-    expect(useThemeStore.getState().preference).toBe('system');
+    expect(useThemeStore.getState().preference).toBe('dark');
   });
 
   it('persists explicit preference and toggles between light and dark', async () => {

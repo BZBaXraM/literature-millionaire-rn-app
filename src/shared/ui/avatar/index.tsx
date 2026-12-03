@@ -19,13 +19,13 @@ const UIAvatar = createAvatar({
 });
 
 const avatarStyle = tva({
-  base: 'rounded-full justify-center items-center relative bg-primary-100',
+  base: 'rounded-full justify-center items-center relative bg-background-100 border border-outline-200',
   variants: {
     size: {
-      xs: 'w-7 h-7',
-      sm: 'w-9 h-9',
-      md: 'w-11 h-11',
-      lg: 'w-14 h-14',
+      xs: 'w-8 h-8',
+      sm: 'w-10 h-10',
+      md: 'w-12 h-12',
+      lg: 'w-16 h-16',
       xl: 'w-20 h-20',
     },
   },
@@ -35,10 +35,10 @@ const avatarStyle = tva({
 });
 
 const avatarFallbackTextStyle = tva({
-  base: 'font-bold text-primary-700 uppercase',
+  base: 'font-semibold text-typography-950 uppercase',
   parentVariants: {
     size: {
-      xs: 'text-[10px]',
+      xs: 'text-[11px]',
       sm: 'text-xs',
       md: 'text-sm',
       lg: 'text-lg',
@@ -62,17 +62,23 @@ export function Avatar({ className, size = 'md', ...props }: AvatarProps) {
   );
 }
 
-export type AvatarFallbackTextProps = ComponentProps<typeof UIAvatar.FallbackText> & {
+export type AvatarFallbackTextProps = ComponentProps<typeof StyledText> & {
   className?: string;
 };
 
-export function AvatarFallbackText({ className, ...props }: AvatarFallbackTextProps) {
+/**
+ * Renders pre-formatted 2-letter initials (e.g. "K2", "LƏ") verbatim without
+ * gluestack's space-splitting truncation dropping the second character.
+ */
+export function AvatarFallbackText({ className, children, ...props }: AvatarFallbackTextProps) {
   const { size } = useStyleContext(SCOPE);
   return (
-    <UIAvatar.FallbackText
+    <StyledText
       className={avatarFallbackTextStyle({ parentVariants: { size }, class: className })}
       {...props}
-    />
+    >
+      {children}
+    </StyledText>
   );
 }
 

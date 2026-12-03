@@ -7,22 +7,24 @@ export interface CategoryTheme {
   softDark: string;
 }
 
+/**
+ * Refined monochrome-first tints with subtle aura accents for category icons.
+ */
 export const categoryThemes: Record<string, CategoryTheme> = {
-  'bilik-dunyasi': { accent: '#7C3AED', softLight: '#F3EEFF', softDark: '#23163B' },
-  'ayin-kitabi': { accent: '#E11D48', softLight: '#FFF1F2', softDark: '#33121C' },
-  'edebiyyat-dunyasi': { accent: '#0284C7', softLight: '#EFFAFF', softDark: '#0D2536' },
-  'yasil-baki': { accent: '#059669', softLight: '#ECFDF5', softDark: '#0A291F' },
-  'green-garden': { accent: '#D97706', softLight: '#FFFBEB', softDark: '#2D1E08' },
+  'bilik-dunyasi': { accent: '#A8B3FF', softLight: '#ECEEFF', softDark: '#252630' },
+  'ayin-kitabi': { accent: '#F2B892', softLight: '#FDF1E8', softDark: '#2B2421' },
+  'edebiyyat-dunyasi': { accent: '#D8A8F0', softLight: '#F6EEFB', softDark: '#2A2330' },
+  'yasil-baki': { accent: '#7CD6AF', softLight: '#EBF8F2', softDark: '#1F2B26' },
+  'green-garden': { accent: '#9CD39E', softLight: '#EEF7EE', softDark: '#222B23' },
 };
 
 export const bookCategories: ReadonlySet<string> = new Set(['ayin-kitabi']);
 
 const FALLBACK_THEMES: readonly CategoryTheme[] = [
-  { accent: '#7C3AED', softLight: '#F3EEFF', softDark: '#23163B' },
-  { accent: '#0284C7', softLight: '#EFFAFF', softDark: '#0D2536' },
-  { accent: '#059669', softLight: '#ECFDF5', softDark: '#0A291F' },
-  { accent: '#E11D48', softLight: '#FFF1F2', softDark: '#33121C' },
-  { accent: '#D97706', softLight: '#FFFBEB', softDark: '#2D1E08' },
+  { accent: '#A8B3FF', softLight: '#ECEEFF', softDark: '#252630' },
+  { accent: '#F2B892', softLight: '#FDF1E8', softDark: '#2B2421' },
+  { accent: '#7CD6AF', softLight: '#EBF8F2', softDark: '#1F2B26' },
+  { accent: '#D8A8F0', softLight: '#F6EEFB', softDark: '#2A2330' },
 ];
 
 export function getCategoryTheme(slug: string, index: number): CategoryTheme {

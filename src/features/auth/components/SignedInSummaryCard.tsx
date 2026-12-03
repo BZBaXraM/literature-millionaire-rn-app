@@ -25,9 +25,7 @@ export function SignedInSummaryCard({ identity, onSignOut }: SignedInSummaryCard
   const isEmail = identity.method === 'email';
   const subtitle = isEmail
     ? 'Email ünvanınız təsdiqləndi. Məlumatları yoxlayın və yarışa başlayın.'
-    : identity.method === 'qrlog'
-      ? 'Məlumatlarınız QRLog-dan gəldi. Yoxlayın və yarışa başlayın.'
-      : 'Lokal test profili aktivdir.';
+    : 'Lokal test profili aktivdir.';
 
   return (
     <VStack space="md" className="items-center" testID="signed-in-summary">
@@ -42,28 +40,28 @@ export function SignedInSummaryCard({ identity, onSignOut }: SignedInSummaryCard
 
       <VStack space="xs" className="items-center">
         <Heading size="md" className="text-center">
-          {identity.method === 'qrlog' ? 'Xoş gəldiniz, dəyərli QRLog üzvü!' : 'Xoş gəldiniz!'}
+          Xoş gəldiniz!
         </Heading>
-        <Text size="sm" muted className="text-center">
+        <Text size="xs" muted className="text-center leading-5">
           {subtitle}
         </Text>
       </VStack>
 
-      <VStack className="w-full rounded-2xl bg-background-50 border border-outline-200 overflow-hidden">
-        <VStack className="px-4 py-3 gap-0.5">
-          <Text size="2xs" bold className="uppercase tracking-widest text-typography-400">
+      <VStack className="w-full rounded-[18px] bg-background-100 overflow-hidden">
+        <VStack className="px-4 py-3.5 gap-0.5">
+          <Text size="xs" muted>
             Ad və soyad
           </Text>
-          <Text size="md" semibold className="text-typography-900">
+          <Text size="md" semibold className="text-typography-950">
             {identity.fullName}
           </Text>
         </VStack>
         <Divider />
-        <VStack className="px-4 py-3 gap-0.5">
-          <Text size="2xs" bold className="uppercase tracking-widest text-typography-400">
+        <VStack className="px-4 py-3.5 gap-0.5">
+          <Text size="xs" muted>
             {isEmail ? 'Email' : 'Telefon nömrəsi'}
           </Text>
-          <Text size="md" semibold className="text-typography-900">
+          <Text size="md" semibold className="text-typography-950">
             {isEmail ? identity.email : identity.phoneNumber}
           </Text>
         </VStack>

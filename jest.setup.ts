@@ -20,10 +20,6 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
-jest.mock('expo-web-browser', () => ({
-  openBrowserAsync: jest.fn().mockResolvedValue({ type: 'dismiss' }),
-}));
-
 jest.mock('expo-image', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const React = require('react');

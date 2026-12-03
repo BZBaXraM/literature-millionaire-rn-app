@@ -4,16 +4,16 @@ import { tva, type VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { StyledView } from '../primitives';
 
 const cardStyle = tva({
-  base: 'rounded-3xl',
+  base: 'rounded-[24px]',
   variants: {
     size: {
-      sm: 'p-3 rounded-2xl',
-      md: 'p-4 rounded-3xl',
-      lg: 'p-5 rounded-3xl',
+      sm: 'p-3.5 rounded-[18px]',
+      md: 'p-4 rounded-[22px]',
+      lg: 'p-5 rounded-[26px]',
     },
     variant: {
-      elevated: 'bg-background-0 border border-outline-200 shadow-sm',
-      outline: 'bg-background-0 border border-outline-200',
+      elevated: 'bg-background-0',
+      outline: 'bg-background-0 border border-outline-100',
       filled: 'bg-background-100',
       ghost: 'bg-transparent',
     },

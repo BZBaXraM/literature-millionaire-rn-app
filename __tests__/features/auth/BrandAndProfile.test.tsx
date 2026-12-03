@@ -53,9 +53,9 @@ describe('BrandMark, initials & ProfileScreen', () => {
   it('renders signed-in ProfileScreen with identity details and handles sign-out', async () => {
     useAuthStore.setState({
       identity: {
-        method: 'qrlog',
+        method: 'email',
         fullName: 'Aysel Həsənova',
-        phoneNumber: '+994501112233',
+        email: 'aysel@mail.az',
         signInTicket: 'ticket-1',
       },
       hydrated: true,
@@ -69,7 +69,7 @@ describe('BrandMark, initials & ProfileScreen', () => {
 
     expect(getByTestId('profile-signed-in-card')).toBeTruthy();
     expect(getByText('Aysel Həsənova')).toBeTruthy();
-    expect(getByText('+994501112233')).toBeTruthy();
+    expect(getByText('aysel@mail.az')).toBeTruthy();
     await fireEvent.press(getByTestId('profile-sign-out-btn'));
   });
 

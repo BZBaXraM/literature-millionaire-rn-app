@@ -18,10 +18,10 @@ export function SessionExpiredView({
   const palette = useAppPalette();
 
   return (
-    <Center className="flex-1 px-4" testID="session-expired-view">
-      <Card variant="elevated" size="lg" className="w-full items-center py-8 gap-4">
-        <Center className="w-14 h-14 rounded-2xl bg-error-50 border border-error-200">
-          <TimerOff size={26} color={palette.error} strokeWidth={2.2} />
+    <Center className="flex-1 px-5" testID="session-expired-view">
+      <Card variant="elevated" size="lg" className="w-full items-center py-9 gap-4">
+        <Center className="w-14 h-14 rounded-full bg-error-50 border border-error-200">
+          <TimerOff size={24} color={palette.error} strokeWidth={2} />
         </Center>
         <VStack space="xs" className="items-center">
           <Heading size="lg" className="text-center">
@@ -36,7 +36,7 @@ export function SessionExpiredView({
             <AppButton
               title="Yenidən başla"
               variant="primary"
-              leftIcon={<RotateCcw size={15} color={palette.white} />}
+              leftIcon={<RotateCcw size={15} color={palette.onPrimary} />}
               onPress={onRetryCategory}
             />
           ) : null}

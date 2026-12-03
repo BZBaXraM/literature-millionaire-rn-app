@@ -31,7 +31,7 @@ const progressStyle = tva({
 });
 
 const progressTrackStyle = tva({
-  base: 'h-full rounded-full bg-primary-500',
+  base: 'h-full rounded-full bg-secondary-500',
 });
 
 export type ProgressProps = Omit<ComponentProps<typeof UIProgress>, 'context'> &

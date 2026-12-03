@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Terminal } from 'lucide-react-native';
+import { Phone, UserRound } from 'lucide-react-native';
 import { validateDevLoginDetails } from '@domain/rules/formatting';
 import { AppButton } from '@shared/components/AppButton';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import {
-  Center,
+  Box,
   FormControl,
   FormControlLabel,
   FormControlLabelText,
@@ -37,15 +37,10 @@ export function DevLoginForm({ onSubmit }: DevLoginFormProps) {
 
   return (
     <VStack space="md" testID="dev-login-form">
-      <VStack space="xs" className="items-center">
-        <Center className="w-11 h-11 rounded-2xl bg-background-100 border border-outline-200 mb-1">
-          <Terminal size={20} color={palette.textSecondary} />
-        </Center>
-        <Heading size="md" className="text-center">
-          Lokal test girişi (Dev)
-        </Heading>
-        <Text size="xs" muted className="text-center">
-          Yalnız inkişaf mühitində (`Game:RequireQrLogin = false`) istifadə olunur.
+      <VStack space="xs">
+        <Heading size="md">Lokal test girişi (Dev)</Heading>
+        <Text size="xs" muted>
+          Yalnız inkişaf mühitində test üçün istifadə olunur.
         </Text>
       </VStack>
 
@@ -62,6 +57,9 @@ export function DevLoginForm({ onSubmit }: DevLoginFormProps) {
             placeholderTextColor={palette.textMuted}
             maxLength={120}
           />
+          <Box className="pr-4">
+            <UserRound size={17} color={palette.textMuted} strokeWidth={1.8} />
+          </Box>
         </Input>
       </FormControl>
 
@@ -79,11 +77,14 @@ export function DevLoginForm({ onSubmit }: DevLoginFormProps) {
             keyboardType="phone-pad"
             maxLength={24}
           />
+          <Box className="pr-4">
+            <Phone size={17} color={palette.textMuted} strokeWidth={1.8} />
+          </Box>
         </Input>
       </FormControl>
 
       {error ? (
-        <Text size="sm" bold className="text-error-600 text-center">
+        <Text size="sm" semibold className="text-error-600 text-center">
           {error}
         </Text>
       ) : null}

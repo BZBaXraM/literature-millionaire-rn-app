@@ -9,10 +9,10 @@ export function useResolvedColorScheme(): 'light' | 'dark' {
   if (preference === 'light' || preference === 'dark') {
     return preference;
   }
-  return systemScheme === 'dark' ? 'dark' : 'light';
+  return systemScheme === 'light' ? 'light' : 'dark';
 }
 
 export function useAppPalette(): AppPalette {
   const resolved = useResolvedColorScheme();
-  return resolved === 'dark' ? darkPalette : lightPalette;
+  return resolved === 'light' ? lightPalette : darkPalette;
 }

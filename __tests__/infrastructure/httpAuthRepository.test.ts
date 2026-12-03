@@ -19,48 +19,6 @@ function makeAxiosError(status: number, data?: unknown): AxiosError {
 }
 
 describe('httpAuthRepository', () => {
-  it('pollQrLogin returns expired on 404 and rethrows 500 errors', async () => {
-    const client = {
-      get: jest
-        .fn()
-        .mockRejectedValueOnce(makeAxiosError(404, { code: 'LOGIN_NOT_FOUND' }))
-        .mockRejectedValueOnce(makeAxiosError(500)),
-      post: jest.fn(),
-      delete: jest.fn(),
-    } as unknown as AxiosInstance;
-
-    const repo = createHttpAuthRepository(client);
-    await expect(repo.pollQrLogin('CODE1', 'sec')).resolves.toEqual({ status: 'expired' });
-    await expect(repo.pollQrLogin('CODE1', 'sec')).rejects.toThrow();
-  });
-
-  it('pollQrLogin returns confirmed identity and pending status properly', async () => {
-    const client = {
-      get: jest
-        .fn()
-        .mockResolvedValueOnce({ data: { status: 'pending' } })
-        .mockResolvedValueOnce({
-          data: {
-            status: 'confirmed',
-            fullName: 'Elvin Qasımov',
-            phoneNumber: '+994501234567',
-            signInTicket: 'tkt-1',
-          },
-        }),
-      post: jest.fn(),
-      delete: jest.fn(),
-    } as unknown as AxiosInstance;
-
-    const repo = createHttpAuthRepository(client);
-    await expect(repo.pollQrLogin('C1', 'S1')).resolves.toEqual({ status: 'pending' });
-    await expect(repo.pollQrLogin('C1', 'S1')).resolves.toEqual({
-      status: 'confirmed',
-      fullName: 'Elvin Qasımov',
-      phoneNumber: '+994501234567',
-      signInTicket: 'tkt-1',
-    });
-  });
-
   it('startEmailLogin maps 429 into EmailLoginError with retryAfterSeconds', async () => {
     const client = {
       get: jest.fn(),
@@ -71,7 +29,6 @@ describe('httpAuthRepository', () => {
           retryAfterSeconds: 42,
         }),
       ),
-      delete: jest.fn(),
     } as unknown as AxiosInstance;
 
     const repo = createHttpAuthRepository(client);
@@ -86,43 +43,31 @@ describe('httpAuthRepository', () => {
     }
   });
 
-  it('throws ZodError when API returns broken contract on startQrLogin', async () => {
+  it('throws ZodError when API returns broken contract on startEmailLogin', async () => {
     const client = {
       get: jest.fn(),
       post: jest.fn().mockResolvedValueOnce({ data: { invalid: true } }),
-      delete: jest.fn(),
     } as unknown as AxiosInstance;
 
     const repo = createHttpAuthRepository(client);
-    await expect(repo.startQrLogin()).rejects.toThrow();
+    await expect(repo.startEmailLogin('Aysel', 'a@b.az')).rejects.toThrow();
   });
 
-  it('swallows network errors on endQrLogin and getEmailLoginEnabled', async () => {
+  it('returns false on network error for getEmailLoginEnabled', async () => {
     const client = {
       get: jest.fn().mockRejectedValueOnce(new Error('offline')),
       post: jest.fn(),
-      delete: jest.fn().mockRejectedValueOnce(new Error('offline')),
     } as unknown as AxiosInstance;
 
     const repo = createHttpAuthRepository(client);
-    await expect(repo.endQrLogin()).resolves.toBeUndefined();
     await expect(repo.getEmailLoginEnabled()).resolves.toBe(false);
   });
 
-  it('supports happy paths for startQrLogin, getEmailLoginEnabled, startEmailLogin, and verifyEmailLogin', async () => {
+  it('supports happy paths for getEmailLoginEnabled, startEmailLogin, and verifyEmailLogin', async () => {
     const client = {
       get: jest.fn().mockResolvedValueOnce({ data: { enabled: true } }),
       post: jest
         .fn()
-        .mockResolvedValueOnce({
-          data: {
-            code: 'XYZ',
-            pollSecret: 'sec',
-            expiresAtUtc: '2026-12-01T12:05:00Z',
-            secondsToLive: 300,
-            appConfirmUrl: null,
-          },
-        })
         .mockResolvedValueOnce({
           data: {
             loginId: 'l-1',
@@ -139,18 +84,10 @@ describe('httpAuthRepository', () => {
           },
         })
         .mockRejectedValueOnce(makeAxiosError(429, undefined)),
-      delete: jest.fn().mockResolvedValueOnce({}),
     } as unknown as AxiosInstance;
 
     const repo = createHttpAuthRepository(client);
     expect(await repo.getEmailLoginEnabled()).toBe(true);
-    expect(await repo.startQrLogin()).toEqual({
-      code: 'XYZ',
-      pollSecret: 'sec',
-      expiresAtUtc: '2026-12-01T12:05:00Z',
-      secondsToLive: 300,
-      appConfirmUrl: null,
-    });
     expect(await repo.startEmailLogin('Aysel', 'a@b.az')).toEqual({
       loginId: 'l-1',
       email: 'a@b.az',

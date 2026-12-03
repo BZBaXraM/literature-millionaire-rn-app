@@ -14,9 +14,9 @@ interface BrandMarkProps {
 }
 
 const SIZE_MAP: Record<BrandMarkSize, { box: string; img: number }> = {
-  sm: { box: 'w-9 h-9 rounded-xl', img: 22 },
-  md: { box: 'w-12 h-12 rounded-2xl', img: 30 },
-  lg: { box: 'w-16 h-16 rounded-3xl', img: 42 },
+  sm: { box: 'w-10 h-10 rounded-full', img: 22 },
+  md: { box: 'w-12 h-12 rounded-full', img: 28 },
+  lg: { box: 'w-16 h-16 rounded-full', img: 38 },
 };
 
 export function BrandMark({ size = 'md', framed = true, testID = 'brand-mark' }: BrandMarkProps) {
@@ -37,7 +37,7 @@ export function BrandMark({ size = 'md', framed = true, testID = 'brand-mark' }:
   return (
     <StyledView
       testID={testID}
-      className={`${cfg.box} bg-primary-50 border border-primary-200 items-center justify-center`}
+      className={`${cfg.box} bg-background-100 border border-outline-200 items-center justify-center`}
     >
       <Image
         source={BRAND_MARK_SOURCE}

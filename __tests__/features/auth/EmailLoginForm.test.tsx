@@ -6,9 +6,6 @@ import { EmailLoginForm } from '@features/auth/components/EmailLoginForm';
 
 function createAuthRepo(overrides: Partial<AuthRepository> = {}): AuthRepository {
   return {
-    startQrLogin: jest.fn(),
-    pollQrLogin: jest.fn(),
-    endQrLogin: jest.fn(),
     getEmailLoginEnabled: jest.fn().mockResolvedValue(true),
     startEmailLogin: jest.fn().mockResolvedValue({
       loginId: 'login-1',

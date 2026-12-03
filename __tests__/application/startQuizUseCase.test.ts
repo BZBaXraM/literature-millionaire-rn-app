@@ -45,9 +45,9 @@ describe('startQuizUseCase', () => {
       {
         campaignId: 5,
         identity: {
-          method: 'qrlog',
+          method: 'email',
           fullName: 'Leyla Əliyeva',
-          phoneNumber: '+994501234567',
+          email: 'leyla@mail.az',
           signInTicket: 'ticket-abc',
         },
       },

@@ -1,0 +1,61 @@
+import React, { type ReactNode } from 'react';
+import { HStack, Pressable, Text } from '@shared/ui';
+
+export interface ActionTileItem {
+  id: string;
+  label?: string;
+  icon: ReactNode;
+  primary?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+  testID?: string;
+  accessibilityLabel?: string;
+}
+
+interface ActionTileRowProps {
+  items: readonly ActionTileItem[];
+  compact?: boolean;
+  testID?: string;
+}
+
+/**
+ * 3-tile rounded-square action strip (two matte dark tiles + one crisp high-contrast CTA tile).
+ */
+export function ActionTileRow({ items, compact = false, testID }: ActionTileRowProps) {
+  return (
+    <HStack space="sm" className="w-full" testID={testID}>
+      {items.map((item) => {
+        const isPrimary = Boolean(item.primary);
+        const isDisabled = Boolean(item.disabled);
+        return (
+          <Pressable
+            key={item.id}
+            testID={item.testID}
+            accessibilityRole="button"
+            accessibilityLabel={item.accessibilityLabel ?? item.label ?? item.id}
+            accessibilityState={{ disabled: isDisabled }}
+            disabled={isDisabled}
+            onPress={item.onPress}
+            className={`flex-1 items-center justify-center rounded-[20px] ${
+              compact ? 'h-[62px] px-3' : 'h-[78px] px-3 gap-2'
+            } ${
+              isPrimary ? 'bg-primary-600' : 'bg-background-0 border border-outline-100'
+            } ${isDisabled ? 'opacity-45' : 'active:opacity-80'}`}
+          >
+            {item.icon}
+            {item.label ? (
+              <Text
+                size="xs"
+                semibold
+                className={isPrimary ? 'text-typography-0' : 'text-typography-900'}
+                numberOfLines={1}
+              >
+                {item.label}
+              </Text>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </HStack>
+  );
+}

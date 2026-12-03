@@ -16,11 +16,11 @@ const UIFormControl = createFormControl({
 });
 
 const formControlStyle = tva({
-  base: 'flex-col gap-1.5',
+  base: 'flex-col gap-2',
 });
 
 const formControlLabelTextStyle = tva({
-  base: 'text-xs font-bold uppercase tracking-wider text-typography-500',
+  base: 'text-[13px] font-medium text-typography-600 pl-0.5',
 });
 
 const formControlHelperTextStyle = tva({
@@ -28,7 +28,7 @@ const formControlHelperTextStyle = tva({
 });
 
 const formControlErrorTextStyle = tva({
-  base: 'text-xs font-semibold text-error-600',
+  base: 'text-xs font-medium text-error-600',
 });
 
 export function FormControl({

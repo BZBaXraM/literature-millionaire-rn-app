@@ -18,18 +18,18 @@ const UIInput = createInput({
 });
 
 const inputStyle = tva({
-  base: 'flex-row items-center rounded-2xl border bg-background-50 border-outline-200 overflow-hidden',
+  base: 'flex-row items-center rounded-[18px] bg-background-100 border border-outline-100 overflow-hidden',
   variants: {
     size: {
-      sm: 'min-h-[42px]',
-      md: 'min-h-[48px]',
-      lg: 'min-h-[54px]',
+      sm: 'min-h-[44px]',
+      md: 'min-h-[54px]',
+      lg: 'min-h-[60px]',
     },
     isInvalid: {
       true: 'border-error-500',
     },
     isDisabled: {
-      true: 'opacity-60',
+      true: 'opacity-50',
     },
   },
   defaultVariants: {
@@ -38,12 +38,12 @@ const inputStyle = tva({
 });
 
 const inputFieldStyle = tva({
-  base: 'flex-1 text-typography-900 font-medium px-4 py-3',
+  base: 'flex-1 text-typography-950 font-normal px-4 py-3.5',
   parentVariants: {
     size: {
       sm: 'text-sm py-2.5',
-      md: 'text-base py-3',
-      lg: 'text-lg py-3.5',
+      md: 'text-[15px] py-3.5',
+      lg: 'text-lg py-4',
     },
   },
 });

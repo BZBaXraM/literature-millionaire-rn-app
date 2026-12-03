@@ -7,20 +7,12 @@ import { useGameStore } from '@application/stores/useGameStore';
 import { formatRank } from '@domain/rules/formatting';
 import { useLeaderboardQuery } from '@features/leaderboard/hooks/useLeaderboardQuery';
 import { useContainer } from '@infrastructure/di/container';
-import { AppButton } from '@shared/components/AppButton';
+import { ActionTileRow } from '@shared/components/ActionTileRow';
+import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
+import { SegmentedPill } from '@shared/components/SegmentedPill';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import {
-  Badge,
-  BadgeText,
-  Card,
-  Center,
-  Heading,
-  HStack,
-  Pressable,
-  Text,
-  VStack,
-} from '@shared/ui';
+import { Card, Heading, HStack, Text, VStack } from '@shared/ui';
 import { AnswerReviewList } from '../components/AnswerReviewList';
 import { ScoreRing } from '../components/ScoreRing';
 import { TopFivePreview } from '../components/TopFivePreview';
@@ -30,7 +22,7 @@ type ResultTab = 'answers' | 'top';
 export function GameResultScreen() {
   const router = useRouter();
   const palette = useAppPalette();
-  const { authRepo, secureStorage } = useContainer();
+  const { secureStorage } = useContainer();
   const result = useGameStore((s) => s.result);
   const resetGame = useGameStore((s) => s.reset);
   const signOut = useAuthStore((s) => s.signOut);
@@ -47,7 +39,7 @@ export function GameResultScreen() {
   }
 
   const handleGoHome = () => {
-    void signOut(secureStorage, authRepo);
+    void signOut(secureStorage);
     resetGame();
     router.replace('/');
   };
@@ -60,163 +52,151 @@ export function GameResultScreen() {
     });
   };
 
+  const tabOptions: { id: ResultTab; label: string }[] = [
+    ...(result.review.length > 0 ? [{ id: 'answers' as const, label: 'Cavablarım' }] : []),
+    { id: 'top', label: 'İlk beşlik' },
+  ];
+
   return (
-    <SafeScreen className="px-4">
+    <SafeScreen className="px-5">
       <ScrollView
-        contentContainerStyle={{ paddingTop: 12, paddingBottom: 32, gap: 16 }}
+        contentContainerStyle={{ paddingTop: 14, paddingBottom: 36, gap: 18 }}
         showsVerticalScrollIndicator={false}
       >
-        <Card variant="elevated" size="lg" className="items-center py-6 gap-4">
-          <Badge action="primary" variant="outline" size="md" className="self-center">
-            <BadgeText>{result.quizMode.title}</BadgeText>
-          </Badge>
+        {/* Signature Aura Mesh Result Hero */}
+        <AuraMeshCard variant="hero" className="items-center gap-4 py-7">
+          <HStack
+            className="rounded-full px-3.5 py-1.5 self-center"
+            style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}
+          >
+            <Text size="xs" semibold style={{ color: '#FFFFFF' }}>
+              {result.quizMode.title}
+            </Text>
+          </HStack>
 
           <ScoreRing
             correct={result.correctAnswers}
             total={result.totalQuestions}
             passed={result.passed}
+            onAura
           />
 
           <VStack space="xs" className="items-center px-2">
-            <Heading size="lg" className="text-center text-typography-950">
+            <Heading
+              size="lg"
+              className="text-center font-medium"
+              style={{ color: '#FFFFFF' }}
+            >
               {result.passed ? 'Təbriklər! Keçid balını topladınız' : 'Yarış tamamlandı'}
             </Heading>
-            <Text size="sm" muted className="text-center">
+            <Text size="xs" className="text-center" style={{ color: 'rgba(255,255,255,0.82)' }}>
               {result.pointsEarned} / {result.maxPoints} xal · Keçid: {result.passingScore} düzgün
             </Text>
           </VStack>
+        </AuraMeshCard>
 
-          <HStack space="sm" className="w-full pt-1">
-            <VStack className="flex-1 rounded-2xl bg-background-50 border border-outline-200 p-3 items-center gap-0.5">
-              <Text size="2xs" bold className="uppercase tracking-wider text-typography-400">
-                Xal
-              </Text>
-              <Text
-                size="md"
-                bold
-                className="text-typography-950"
-                style={{ fontVariant: ['tabular-nums'] }}
-              >
-                {result.pointsEarned}/{result.maxPoints}
-              </Text>
-            </VStack>
+        {/* Action Strip */}
+        <ActionTileRow
+          items={[
+            {
+              id: 'home',
+              testID: 'result-home-btn',
+              label: 'Ana səhifə',
+              icon: <Home size={19} color={palette.text} strokeWidth={1.9} />,
+              onPress: handleGoHome,
+            },
+            ...(campaignId
+              ? [
+                  {
+                    id: 'leaderboard',
+                    testID: 'result-leaderboard-btn',
+                    label: 'Tam lider cədvəli',
+                    primary: true,
+                    icon: <Trophy size={19} color={palette.onPrimary} strokeWidth={2} />,
+                    onPress: handleFullLeaderboard,
+                  },
+                ]
+              : []),
+          ]}
+        />
 
-            <VStack className="flex-1 rounded-2xl bg-background-50 border border-outline-200 p-3 items-center gap-0.5">
-              <Text size="2xs" bold className="uppercase tracking-wider text-typography-400">
-                Keçid
-              </Text>
-              <Text
-                size="md"
-                bold
-                className={result.passed ? 'text-success-600' : 'text-typography-950'}
-              >
-                {result.passingScore} düzgün
-              </Text>
-            </VStack>
-
-            {result.leaderboardPosition !== null ? (
-              <VStack className="flex-1 rounded-2xl bg-primary-50 border border-primary-200 p-3 items-center gap-0.5">
-                <Text size="2xs" bold className="uppercase tracking-wider text-primary-600">
-                  Reytinq
-                </Text>
-                <Text size="md" bold className="text-primary-700">
-                  {formatRank(result.leaderboardPosition)}
-                </Text>
-              </VStack>
-            ) : null}
-          </HStack>
-
-          {result.passed && result.rewardTitle ? (
-            <HStack
-              space="md"
-              className="w-full items-center rounded-2xl bg-secondary-50 border border-secondary-100 p-3.5"
+        {/* 2-Column Bento Stat Grid */}
+        <HStack space="sm">
+          <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+            <Text size="xs" muted>
+              Xal
+            </Text>
+            <Text
+              className="text-2xl font-normal text-typography-950"
+              style={{ fontVariant: ['tabular-nums'] }}
             >
-              <Center className="w-10 h-10 rounded-xl bg-background-0 border border-secondary-100">
-                <Award size={20} color={palette.secondary} strokeWidth={2.2} />
-              </Center>
-              <VStack className="flex-1">
-                <Text size="2xs" bold className="uppercase tracking-widest text-secondary-600">
-                  Mükafat
-                </Text>
-                <Text size="sm" bold className="text-typography-950">
-                  {result.rewardTitle}
-                </Text>
-              </VStack>
-              <CheckCircle2 size={18} color={palette.success} />
-            </HStack>
-          ) : null}
-        </Card>
+              {result.pointsEarned}/{result.maxPoints}
+            </Text>
+          </Card>
 
-        <VStack space="sm">
-          {campaignId ? (
-            <AppButton
-              testID="result-leaderboard-btn"
-              title="Tam lider cədvəli"
-              variant="primary"
-              leftIcon={<Trophy size={16} color={palette.white} />}
-              onPress={handleFullLeaderboard}
-            />
-          ) : null}
-          <AppButton
-            testID="result-home-btn"
-            title="Ana səhifə"
-            variant="secondary"
-            leftIcon={<Home size={16} color={palette.text} />}
-            onPress={handleGoHome}
-          />
-        </VStack>
-
-        <Card variant="elevated" size="lg" className="gap-4">
-          <HStack className="bg-background-100 rounded-2xl p-1 gap-1 border border-outline-100">
-            {result.review.length > 0 ? (
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: tab === 'answers' }}
-                onPress={() => setTab('answers')}
-                className={`flex-1 py-2.5 rounded-xl items-center ${
-                  tab === 'answers' ? 'bg-background-0 shadow-xs' : ''
-                }`}
-              >
-                <Text
-                  size="sm"
-                  bold={tab === 'answers'}
-                  semibold={tab !== 'answers'}
-                  className={tab === 'answers' ? 'text-primary-600' : 'text-typography-600'}
-                >
-                  Cavablarım
-                </Text>
-              </Pressable>
-            ) : null}
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === 'top' }}
-              onPress={() => setTab('top')}
-              className={`flex-1 py-2.5 rounded-xl items-center ${
-                tab === 'top' ? 'bg-background-0 shadow-xs' : ''
+          <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+            <Text size="xs" muted>
+              Keçid
+            </Text>
+            <Text
+              className={`text-2xl font-normal ${
+                result.passed ? 'text-success-600' : 'text-typography-950'
               }`}
             >
-              <Text
-                size="sm"
-                bold={tab === 'top'}
-                semibold={tab !== 'top'}
-                className={tab === 'top' ? 'text-primary-600' : 'text-typography-600'}
-              >
-                İlk beşlik
-              </Text>
-            </Pressable>
-          </HStack>
+              {result.passingScore} düzgün
+            </Text>
+          </Card>
+        </HStack>
 
-          {tab === 'answers' && result.review.length > 0 ? (
-            <AnswerReviewList items={result.review} />
-          ) : (
-            <TopFivePreview
-              data={topFive.data}
-              isLoading={topFive.isLoading}
-              isError={topFive.isError}
-              onRetry={() => void topFive.refetch()}
-            />
-          )}
-        </Card>
+        {result.leaderboardPosition !== null || (result.passed && result.rewardTitle) ? (
+          <HStack space="sm">
+            {result.leaderboardPosition !== null ? (
+              <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+                <Text size="xs" muted>
+                  Reytinq
+                </Text>
+                <Text className="text-2xl font-normal text-secondary-400">
+                  {formatRank(result.leaderboardPosition)}
+                </Text>
+              </Card>
+            ) : null}
+
+            {result.passed && result.rewardTitle ? (
+              <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+                <HStack space="xs" className="items-center">
+                  <Award size={14} color={palette.accent} />
+                  <Text size="xs" muted>
+                    Mükafat
+                  </Text>
+                  <CheckCircle2 size={13} color={palette.success} />
+                </HStack>
+                <Text size="sm" semibold className="text-typography-950" numberOfLines={2}>
+                  {result.rewardTitle}
+                </Text>
+              </Card>
+            ) : null}
+          </HStack>
+        ) : null}
+
+        {/* Review & Top 5 */}
+        <VStack space="md">
+          {tabOptions.length > 1 ? (
+            <SegmentedPill options={tabOptions} value={tab} onChange={setTab} />
+          ) : null}
+
+          <Card variant="elevated" size="lg">
+            {tab === 'answers' && result.review.length > 0 ? (
+              <AnswerReviewList items={result.review} />
+            ) : (
+              <TopFivePreview
+                data={topFive.data}
+                isLoading={topFive.isLoading}
+                isError={topFive.isError}
+                onRetry={() => void topFive.refetch()}
+              />
+            )}
+          </Card>
+        </VStack>
       </ScrollView>
     </SafeScreen>
   );

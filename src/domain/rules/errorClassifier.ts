@@ -88,13 +88,13 @@ export function mapGameStartFailure(
 
   if (normalizedCode === 'SIGN_IN_EXPIRED') {
     return new GameStartError(
-      'Girişin vaxtı bitib. Yenidən daxil olun: QRLog ilə təsdiqləyin və ya email kodunu yenidən istəyin.',
+      'Girişin vaxtı bitib. Yenidən daxil olmaq üçün email kodunu təkrar istəyin.',
       normalizedCode,
     );
   }
   if (normalizedCode === 'SIGN_IN_REQUIRED') {
     return new GameStartError(
-      'Yarışa QRLog və ya email ilə daxil olmaq lazımdır.',
+      'Yarışa email ilə daxil olmaq lazımdır.',
       normalizedCode,
     );
   }

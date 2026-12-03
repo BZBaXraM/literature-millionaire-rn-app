@@ -1,27 +1,22 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, RefreshControl } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AlertCircle, ArrowLeft, Home, RefreshCw, Trophy, UserPlus } from 'lucide-react-native';
+import { AlertCircle, Home, RefreshCw, Trophy, UserPlus } from 'lucide-react-native';
 import { useGameStore } from '@application/stores/useGameStore';
+import { formatDuration } from '@domain/rules/formatting';
+import { ActionTileRow } from '@shared/components/ActionTileRow';
 import { AppButton } from '@shared/components/AppButton';
 import { SafeScreen } from '@shared/components/SafeScreen';
+import { SegmentedPill } from '@shared/components/SegmentedPill';
+import { TopNavBar } from '@shared/components/TopNavBar';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import {
-  Badge,
-  BadgeText,
-  Box,
-  Card,
-  Center,
-  Heading,
-  HStack,
-  Pressable,
-  Spinner,
-  Text,
-  VStack,
-} from '@shared/ui';
+import { Box, Card, Center, Heading, HStack, Pressable, Spinner, Text, VStack } from '@shared/ui';
 import { LeaderboardRow } from '../components/LeaderboardRow';
 import { Podium } from '../components/Podium';
+import { ScoreBarChart } from '../components/ScoreBarChart';
 import { useLeaderboardQuery } from '../hooks/useLeaderboardQuery';
+
+type ViewMode = 'chart' | 'podium';
 
 function parseCampaignId(raw: string | string[] | undefined): number | null {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -36,34 +31,55 @@ export function LeaderboardScreen() {
   const params = useLocalSearchParams<{ campaignId?: string }>();
   const campaignId = parseCampaignId(params.campaignId);
   const resetGame = useGameStore((s) => s.reset);
+  const [viewMode, setViewMode] = useState<ViewMode>('chart');
 
   const { data, isLoading, isRefetching, isError, refetch } = useLeaderboardQuery(
     campaignId,
     'all',
   );
 
+  const stats = useMemo(() => {
+    const entries = data?.entries ?? [];
+    if (entries.length === 0) {
+      return null;
+    }
+    const topScore = entries[0]!.pointsEarned;
+    const maxPoints = entries[0]!.maxPoints;
+    const avgScore =
+      entries.reduce((sum, e) => sum + e.pointsEarned, 0) / entries.length;
+    const fastest = Math.min(...entries.map((e) => e.durationSeconds));
+    return {
+      count: entries.length,
+      topScore,
+      maxPoints,
+      avgScore: avgScore.toFixed(1),
+      fastest: formatDuration(fastest),
+    };
+  }, [data]);
+
   const headerBar = (
-    <HStack space="md" className="items-center py-1">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Geri"
-        onPress={() => router.back()}
-        className="w-10 h-10 rounded-full bg-background-0 border border-outline-200 items-center justify-center"
-      >
-        <ArrowLeft size={18} color={palette.text} strokeWidth={2.2} />
-      </Pressable>
-      <Heading size="lg" className="flex-1 text-typography-950">
-        Lider cədvəli
-      </Heading>
-    </HStack>
+    <TopNavBar
+      title={data?.quizMode.title ?? 'Lider cədvəli'}
+      onBack={() => router.back()}
+      rightSlot={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Yenilə"
+          onPress={() => void refetch()}
+          className="w-11 h-11 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
+        >
+          <RefreshCw size={17} color={palette.text} strokeWidth={1.9} />
+        </Pressable>
+      }
+    />
   );
 
   if (campaignId === null) {
     return (
-      <SafeScreen className="px-4">
+      <SafeScreen className="px-5">
         {headerBar}
         <Card className="items-center py-10 px-6 gap-4 mt-4">
-          <Center className="w-12 h-12 rounded-2xl bg-error-50 border border-error-200">
+          <Center className="w-12 h-12 rounded-full bg-error-50 border border-error-200">
             <AlertCircle size={22} color={palette.error} />
           </Center>
           <Heading size="md" className="text-center">
@@ -77,11 +93,11 @@ export function LeaderboardScreen() {
 
   if (isLoading) {
     return (
-      <SafeScreen className="px-4">
+      <SafeScreen className="px-5">
         {headerBar}
-        <Card className="items-center py-10 gap-3 mt-4">
+        <Card className="items-center py-12 gap-3 mt-4">
           <Spinner size="large" />
-          <Heading size="md" className="text-center">
+          <Heading size="sm" className="text-center">
             Lider cədvəli yüklənir…
           </Heading>
         </Card>
@@ -91,10 +107,10 @@ export function LeaderboardScreen() {
 
   if (isError || !data) {
     return (
-      <SafeScreen className="px-4">
+      <SafeScreen className="px-5">
         {headerBar}
         <Card className="items-center py-10 px-6 gap-4 mt-4">
-          <Center className="w-12 h-12 rounded-2xl bg-error-50 border border-error-200">
+          <Center className="w-12 h-12 rounded-full bg-error-50 border border-error-200">
             <AlertCircle size={22} color={palette.error} />
           </Center>
           <Heading size="md" className="text-center">
@@ -103,7 +119,7 @@ export function LeaderboardScreen() {
           <AppButton
             title="Yenidən yoxla"
             variant="primary"
-            leftIcon={<RefreshCw size={15} color={palette.white} />}
+            leftIcon={<RefreshCw size={15} color={palette.onPrimary} />}
             onPress={() => void refetch()}
           />
         </Card>
@@ -115,63 +131,140 @@ export function LeaderboardScreen() {
     <VStack space="md" className="pt-1 pb-4">
       {headerBar}
 
-      <Card variant="elevated" size="lg" className="items-center gap-3">
-        <Badge action="primary" variant="outline" size="md" className="self-center">
-          <Trophy size={13} color={palette.primary} />
-          <BadgeText>{data.quizMode.title}</BadgeText>
-        </Badge>
-        <Text size="xs" muted>
-          {data.entries.length} iştirakçı
-        </Text>
-        <Podium entries={data.entries} />
-      </Card>
+      {data.entries.length > 0 ? (
+        <>
+          <SegmentedPill
+            value={viewMode}
+            onChange={setViewMode}
+            options={[
+              { id: 'chart', label: 'Analitika' },
+              { id: 'podium', label: 'İlk üçlük' },
+            ]}
+          />
 
-      <HStack space="sm">
-        <AppButton
-          title="Növbəti iştirakçı"
-          variant="primary"
-          size="md"
-          leftIcon={<UserPlus size={15} color={palette.white} />}
-          onPress={() => {
-            resetGame();
-            router.push({
-              pathname: '/auth',
-              params: { campaignId: String(campaignId) },
-            });
-          }}
-          className="flex-1"
-        />
-        <AppButton
-          title="Ana səhifə"
-          variant="secondary"
-          size="md"
-          leftIcon={<Home size={15} color={palette.text} />}
-          onPress={() => router.replace('/')}
-          className="flex-1"
-        />
-      </HStack>
+          {viewMode === 'chart' ? (
+            <ScoreBarChart entries={data.entries} />
+          ) : (
+            <Podium entries={data.entries} />
+          )}
+
+          {stats ? (
+            <VStack space="sm">
+              <HStack space="sm">
+                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+                  <Text size="xs" muted>
+                    İştirakçılar
+                  </Text>
+                  <Text
+                    className="text-2xl font-normal text-typography-950"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {stats.count}
+                  </Text>
+                </Card>
+
+                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+                  <Text size="xs" muted>
+                    Ən yüksək xal
+                  </Text>
+                  <Text
+                    className="text-2xl font-normal text-typography-950"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {stats.topScore}/{stats.maxPoints}
+                  </Text>
+                </Card>
+              </HStack>
+
+              <HStack space="sm">
+                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+                  <Text size="xs" muted>
+                    Orta nəticə
+                  </Text>
+                  <Text
+                    className="text-2xl font-normal text-typography-950"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {stats.avgScore}
+                  </Text>
+                </Card>
+
+                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+                  <Text size="xs" muted>
+                    Ən sürətli
+                  </Text>
+                  <Text
+                    className="text-2xl font-normal text-typography-950"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {stats.fastest}
+                  </Text>
+                </Card>
+              </HStack>
+            </VStack>
+          ) : null}
+        </>
+      ) : null}
+
+      <ActionTileRow
+        items={[
+          {
+            id: 'home',
+            label: 'Ana səhifə',
+            icon: <Home size={18} color={palette.text} strokeWidth={1.9} />,
+            onPress: () => router.replace('/'),
+          },
+          {
+            id: 'next-player',
+            label: 'Növbəti iştirakçı',
+            primary: true,
+            icon: <UserPlus size={18} color={palette.onPrimary} strokeWidth={2} />,
+            onPress: () => {
+              resetGame();
+              router.push({
+                pathname: '/auth',
+                params: { campaignId: String(campaignId) },
+              });
+            },
+          },
+        ]}
+      />
+
+      {data.entries.length > 0 ? (
+        <HStack className="items-center justify-between pt-1">
+          <Heading size="md" className="text-typography-950 font-medium">
+            Bütün iştirakçılar
+          </Heading>
+          <Text size="xs" muted>
+            {data.entries.length} nəticə
+          </Text>
+        </HStack>
+      ) : null}
     </VStack>
   );
 
   return (
-    <SafeScreen className="px-4">
+    <SafeScreen className="px-5">
       <FlatList
         data={data.entries}
         keyExtractor={(item) => `${item.rank}-${item.completedAtUtc}`}
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: 36 }}
         ItemSeparatorComponent={() => <Box className="h-2.5" />}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => void refetch()}
-            tintColor={palette.primary}
+            tintColor={palette.text}
           />
         }
         renderItem={({ item }) => <LeaderboardRow entry={item} />}
         ListEmptyComponent={
-          <Card className="items-center py-10 gap-2">
+          <Card className="items-center py-12 gap-3">
+            <Center className="w-12 h-12 rounded-full bg-background-100">
+              <Trophy size={22} color={palette.textMuted} />
+            </Center>
             <Heading size="md" className="text-center">
               Hələ tamamlanmış nəticə yoxdur
             </Heading>

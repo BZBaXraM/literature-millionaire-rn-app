@@ -8,60 +8,49 @@ import {
   Mail,
   MonitorSmartphone,
   Moon,
-  Palette,
   Phone,
   ShieldCheck,
   Smartphone,
   Sun,
+  UserRound,
 } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { type ThemePreference, useThemeStore } from '@application/stores/useThemeStore';
 import { useContainer } from '@infrastructure/di/container';
 import { AppButton } from '@shared/components/AppButton';
-import { BrandMark } from '@shared/components/BrandMark';
+import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
+import { SegmentedPill } from '@shared/components/SegmentedPill';
+import { TopNavBar } from '@shared/components/TopNavBar';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import {
   Avatar,
   AvatarFallbackText,
-  Badge,
-  BadgeText,
   Card,
   Center,
   Divider,
   Heading,
   HStack,
-  Pressable,
   Text,
   VStack,
 } from '@shared/ui';
 import { getInitials } from '@shared/utils/initials';
 
-const THEME_OPTIONS: { id: ThemePreference; label: string }[] = [
-  { id: 'system', label: 'Sistem' },
-  { id: 'light', label: 'Açıq' },
-  { id: 'dark', label: 'Tünd' },
-];
-
 export function ProfileScreen() {
   const router = useRouter();
   const palette = useAppPalette();
-  const { authRepo, secureStorage } = useContainer();
+  const { secureStorage } = useContainer();
   const identity = useAuthStore((s) => s.identity);
   const signOut = useAuthStore((s) => s.signOut);
   const themePreference = useThemeStore((s) => s.preference);
   const setThemePreference = useThemeStore((s) => s.setPreference);
 
   const handleSignOut = () => {
-    void signOut(secureStorage, authRepo);
+    void signOut(secureStorage);
   };
 
   const methodLabel =
-    identity?.method === 'qrlog'
-      ? 'QRLog hesabı'
-      : identity?.method === 'email'
-        ? 'Email təsdiqi'
-        : 'Dev profili';
+    identity?.method === 'email' ? 'Email təsdiqi' : 'Dev profili';
 
   const themeDescription =
     themePreference === 'system'
@@ -71,66 +60,92 @@ export function ProfileScreen() {
         : 'Açıq mövzu aktivdir';
 
   return (
-    <SafeScreen edges={['top']} className="px-4">
+    <SafeScreen edges={['top']} className="px-5">
+      <TopNavBar
+        title="Profil"
+        leftSlot={
+          <Center className="w-11 h-11 rounded-full bg-background-0 border border-outline-100">
+            <UserRound size={18} color={palette.text} strokeWidth={1.9} />
+          </Center>
+        }
+      />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 12, paddingBottom: 32, gap: 16 }}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 118, gap: 18 }}
       >
-        <VStack space="xs">
-          <Text size="xs" bold className="uppercase tracking-widest text-primary-600">
-            Hesab
-          </Text>
-          <Heading size="2xl" className="text-typography-950">
-            Profil
-          </Heading>
-        </VStack>
-
         {identity ? (
-          <Card variant="elevated" size="lg" className="gap-5" testID="profile-signed-in-card">
-            <HStack space="md" className="items-center">
-              <Avatar size="lg">
-                <AvatarFallbackText>{getInitials(identity.fullName)}</AvatarFallbackText>
-              </Avatar>
-              <VStack className="flex-1 gap-1">
-                <Heading size="md" className="text-typography-950" numberOfLines={1}>
-                  {identity.fullName}
-                </Heading>
-                <Badge action="success" variant="outline" size="sm">
-                  <CheckCircle2 size={12} color={palette.success} />
-                  <BadgeText>{methodLabel}</BadgeText>
-                </Badge>
-              </VStack>
-            </HStack>
+          <VStack space="md" testID="profile-signed-in-card">
+            <AuraMeshCard variant="hero" className="items-center justify-center min-h-[176px]">
+              <VStack space="sm" className="items-center">
+                <Avatar
+                  size="lg"
+                  style={{
+                    backgroundColor: 'rgba(255,255,255,0.22)',
+                    borderColor: 'rgba(255,255,255,0.38)',
+                  }}
+                >
+                  <AvatarFallbackText style={{ color: '#FFFFFF' }}>
+                    {getInitials(identity.fullName)}
+                  </AvatarFallbackText>
+                </Avatar>
 
-            <VStack className="rounded-2xl bg-background-50 border border-outline-200 overflow-hidden">
-              <HStack space="md" className="items-center px-4 py-3.5">
-                {identity.method === 'email' ? (
-                  <Mail size={16} color={palette.textMuted} />
-                ) : (
-                  <Phone size={16} color={palette.textMuted} />
-                )}
-                <VStack className="flex-1">
-                  <Text size="2xs" bold className="uppercase tracking-wider text-typography-400">
+                <Text
+                  className="text-2xl font-medium text-center tracking-tight"
+                  style={{ color: '#FFFFFF' }}
+                  numberOfLines={1}
+                >
+                  {identity.fullName}
+                </Text>
+
+                <HStack
+                  space="xs"
+                  className="items-center rounded-full px-3.5 py-1.5"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.22)' }}
+                >
+                  <CheckCircle2 size={13} color="#FFFFFF" />
+                  <Text size="xs" semibold style={{ color: '#FFFFFF' }}>
+                    {methodLabel}
+                  </Text>
+                </HStack>
+              </VStack>
+            </AuraMeshCard>
+
+            <Card variant="elevated" size="md" className="gap-0 p-0 overflow-hidden">
+              <HStack space="md" className="items-center px-4 py-4">
+                <Center className="w-10 h-10 rounded-full bg-background-100">
+                  {identity.method === 'email' ? (
+                    <Mail size={17} color={palette.textSecondary} />
+                  ) : (
+                    <Phone size={17} color={palette.textSecondary} />
+                  )}
+                </Center>
+                <VStack className="flex-1 gap-0.5">
+                  <Text size="xs" muted>
                     {identity.method === 'email' ? 'Email ünvanı' : 'Telefon nömrəsi'}
                   </Text>
-                  <Text size="sm" semibold className="text-typography-900">
+                  <Text size="md" semibold className="text-typography-950">
                     {identity.method === 'email' ? identity.email : identity.phoneNumber}
                   </Text>
                 </VStack>
               </HStack>
+
               <Divider />
-              <HStack space="md" className="items-center px-4 py-3.5">
-                <ShieldCheck size={16} color={palette.success} />
-                <VStack className="flex-1">
-                  <Text size="2xs" bold className="uppercase tracking-wider text-typography-400">
+
+              <HStack space="md" className="items-center px-4 py-4">
+                <Center className="w-10 h-10 rounded-full bg-success-50">
+                  <ShieldCheck size={17} color={palette.success} />
+                </Center>
+                <VStack className="flex-1 gap-0.5">
+                  <Text size="xs" muted>
                     Sessiya statusu
                   </Text>
-                  <Text size="sm" semibold className="text-typography-900">
+                  <Text size="sm" semibold className="text-typography-950">
                     Yarışlara qoşulmaq üçün hazırdır
                   </Text>
                 </VStack>
               </HStack>
-            </VStack>
+            </Card>
 
             <AppButton
               testID="profile-sign-out-btn"
@@ -139,93 +154,100 @@ export function ProfileScreen() {
               leftIcon={<LogOut size={16} color={palette.error} />}
               onPress={handleSignOut}
             />
-          </Card>
+          </VStack>
         ) : (
-          <Card variant="elevated" size="lg" className="items-center py-8 gap-4" testID="profile-guest-card">
-            <BrandMark size="lg" />
-            <VStack space="xs" className="items-center px-2">
-              <Heading size="lg" className="text-center">
-                Hesaba daxil olun
-              </Heading>
-              <Text size="sm" muted className="text-center">
-                QRLog və ya email ilə təsdiq edin — nəticələriniz lider cədvəlində qeydə alınsın.
-              </Text>
-            </VStack>
+          <VStack space="md" testID="profile-guest-card">
+            <AuraMeshCard variant="hero" className="items-center justify-center min-h-[176px]">
+              <VStack space="sm" className="items-center px-2">
+                <Text
+                  className="text-[26px] leading-8 font-normal text-center tracking-tight"
+                  style={{ color: '#FFFFFF' }}
+                >
+                  Hesaba daxil olun
+                </Text>
+                <Text
+                  size="xs"
+                  className="text-center leading-5"
+                  style={{ color: 'rgba(255,255,255,0.85)' }}
+                >
+                  Email ilə təsdiq edin — nəticələriniz lider cədvəlində qeydə alınsın.
+                </Text>
+              </VStack>
+            </AuraMeshCard>
+
             <AppButton
               testID="profile-sign-in-btn"
               title="Daxil ol"
               variant="primary"
-              leftIcon={<LogIn size={16} color={palette.white} />}
+              size="lg"
+              leftIcon={<LogIn size={17} color={palette.onPrimary} />}
               onPress={() => router.push('/auth')}
-              className="w-full mt-1"
             />
-          </Card>
+          </VStack>
         )}
 
-        <Card variant="elevated" size="md" className="gap-4">
-          <Text size="xs" bold className="uppercase tracking-wider text-typography-400">
-            Görünüş və tətbiq
-          </Text>
-
-          <VStack space="sm">
-            <HStack space="md" className="items-center">
-              <Center className="w-9 h-9 rounded-xl bg-primary-50">
-                <Palette size={17} color={palette.primary} />
-              </Center>
-              <VStack className="flex-1">
-                <Text size="sm" semibold className="text-typography-900">
-                  Görünüş mövzusu
-                </Text>
-                <Text size="xs" muted>
-                  {themeDescription}
-                </Text>
-              </VStack>
-            </HStack>
-
-            <HStack className="bg-background-100 rounded-2xl p-1 gap-1 border border-outline-100">
-              {THEME_OPTIONS.map((option) => {
-                const active = themePreference === option.id;
-                const iconColor = active ? palette.primary : palette.textSecondary;
-                return (
-                  <Pressable
-                    key={option.id}
-                    testID={`theme-option-${option.id}`}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => void setThemePreference(option.id, secureStorage)}
-                    className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl ${
-                      active ? 'bg-background-0 shadow-xs' : ''
-                    }`}
-                  >
-                    {option.id === 'system' ? (
-                      <MonitorSmartphone size={14} color={iconColor} strokeWidth={2.2} />
-                    ) : option.id === 'light' ? (
-                      <Sun size={14} color={iconColor} strokeWidth={2.2} />
-                    ) : (
-                      <Moon size={14} color={iconColor} strokeWidth={2.2} />
-                    )}
-                    <Text
-                      size="xs"
-                      bold={active}
-                      semibold={!active}
-                      className={active ? 'text-primary-600' : 'text-typography-600'}
-                    >
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </HStack>
+        <Card variant="elevated" size="lg" className="gap-4">
+          <VStack space="xs">
+            <Heading size="sm" className="text-typography-950 font-medium">
+              Görünüş mövzusu
+            </Heading>
+            <Text size="xs" muted>
+              {themeDescription}
+            </Text>
           </VStack>
+
+          <SegmentedPill<ThemePreference>
+            value={themePreference}
+            onChange={(pref) => void setThemePreference(pref, secureStorage)}
+            surface="inset"
+            options={[
+              {
+                id: 'dark',
+                label: 'Tünd',
+                testID: 'theme-option-dark',
+                icon: (active) => (
+                  <Moon
+                    size={14}
+                    color={active ? palette.onPrimary : palette.textSecondary}
+                    strokeWidth={2}
+                  />
+                ),
+              },
+              {
+                id: 'light',
+                label: 'Açıq',
+                testID: 'theme-option-light',
+                icon: (active) => (
+                  <Sun
+                    size={14}
+                    color={active ? palette.onPrimary : palette.textSecondary}
+                    strokeWidth={2}
+                  />
+                ),
+              },
+              {
+                id: 'system',
+                label: 'Sistem',
+                testID: 'theme-option-system',
+                icon: (active) => (
+                  <MonitorSmartphone
+                    size={14}
+                    color={active ? palette.onPrimary : palette.textSecondary}
+                    strokeWidth={2}
+                  />
+                ),
+              },
+            ]}
+          />
 
           <Divider />
 
-          <HStack space="md" className="items-center py-1">
-            <Center className="w-9 h-9 rounded-xl bg-secondary-50">
-              <Smartphone size={17} color={palette.secondary} />
+          <HStack space="md" className="items-center">
+            <Center className="w-10 h-10 rounded-full bg-background-100">
+              <Smartphone size={17} color={palette.textSecondary} />
             </Center>
             <VStack className="flex-1">
-              <Text size="sm" semibold className="text-typography-900">
+              <Text size="sm" semibold className="text-typography-950">
                 Kitabxana 2.0 Mobil
               </Text>
               <Text size="xs" muted>

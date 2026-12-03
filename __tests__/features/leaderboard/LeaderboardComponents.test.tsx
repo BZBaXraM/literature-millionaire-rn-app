@@ -1,8 +1,9 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import type { LeaderboardEntry } from '@domain/models/leaderboard';
 import { LeaderboardRow } from '@features/leaderboard/components/LeaderboardRow';
 import { Podium } from '@features/leaderboard/components/Podium';
+import { ScoreBarChart } from '@features/leaderboard/components/ScoreBarChart';
 
 const entries: LeaderboardEntry[] = [
   {
@@ -65,5 +66,28 @@ describe('Leaderboard UI components', () => {
       expect(rendered.getByText(entry.displayName)).toBeTruthy();
       expect(rendered.getByText(`${entry.pointsEarned}/${entry.maxPoints} xal`)).toBeTruthy();
     }
+  });
+
+  it('ScoreBarChart renders bars, switches active tooltip on bar tap, and invokes selector', async () => {
+    const empty = await render(<ScoreBarChart entries={[]} />);
+    expect(empty.queryByTestId('score-bar-chart')).toBeNull();
+
+    const onPressSelector = jest.fn();
+    const { getByTestId, getByText } = await render(
+      <ScoreBarChart
+        entries={entries}
+        selectorLabel="Ədəbiyyat"
+        onPressSelector={onPressSelector}
+      />,
+    );
+
+    expect(getByTestId('score-bar-chart')).toBeTruthy();
+    expect(getByText('20 xal')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('chart-bar-1'));
+    expect(getByText('18 xal')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('chart-campaign-selector'));
+    expect(onPressSelector).toHaveBeenCalledTimes(1);
   });
 });

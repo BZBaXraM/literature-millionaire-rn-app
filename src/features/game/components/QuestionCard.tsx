@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import {
   ANSWER_OPTIONS,
   type AnswerOption,
@@ -29,10 +29,10 @@ export function QuestionCard({
 
   return (
     <VStack space="lg">
-      <Card variant="elevated" size="lg" className="gap-3.5">
+      <Card variant="elevated" size="lg" className="gap-4">
         <HStack space="sm" className="items-center justify-between flex-wrap">
           {question.category ? (
-            <Badge action="muted" variant="outline" size="sm">
+            <Badge action="muted" variant="solid" size="sm">
               <BadgeText>{question.category}</BadgeText>
             </Badge>
           ) : (
@@ -44,12 +44,12 @@ export function QuestionCard({
         </HStack>
 
         {hasImage ? (
-          <Box className="rounded-2xl overflow-hidden bg-background-100 border border-outline-100">
+          <Box className="rounded-[18px] overflow-hidden bg-background-100">
             <AppImage
               relativeUrl={question.imageUrl}
               alt={question.imageAltText ?? question.text}
               contentFit="contain"
-              style={{ width: '100%', height: 190 }}
+              style={{ width: '100%', height: 196 }}
             />
           </Box>
         ) : null}
@@ -57,7 +57,7 @@ export function QuestionCard({
         <Heading
           testID="question-text"
           size={isLongText ? 'md' : 'lg'}
-          className="text-typography-950 leading-7"
+          className="text-typography-950 font-medium leading-7"
         >
           {question.text}
         </Heading>
@@ -76,23 +76,21 @@ export function QuestionCard({
               accessibilityState={{ disabled, selected: isSelected }}
               disabled={disabled}
               onPress={() => onSelect(letter)}
-              className={`min-h-[62px] rounded-2xl px-4 py-3.5 flex-row items-center gap-3.5 border ${
+              className={`min-h-[64px] rounded-[20px] px-4 py-3.5 flex-row items-center gap-3.5 ${
                 isSelected
-                  ? 'bg-primary-50 border-primary-500 border-2'
-                  : 'bg-background-0 border-outline-200'
-              } ${isDimmed ? 'opacity-45' : 'opacity-100'} active:scale-[0.99]`}
+                  ? 'bg-primary-600'
+                  : 'bg-background-0 border border-outline-100'
+              } ${isDimmed ? 'opacity-40' : 'opacity-100'} active:opacity-85`}
             >
               <Center
-                className={`w-9 h-9 rounded-xl ${
-                  isSelected
-                    ? 'bg-primary-600'
-                    : 'bg-background-100 border border-outline-200'
+                className={`w-10 h-10 rounded-full ${
+                  isSelected ? 'bg-background-50' : 'bg-background-100'
                 }`}
               >
                 <Text
                   size="sm"
-                  bold
-                  className={isSelected ? 'text-typography-0' : 'text-typography-700'}
+                  semibold
+                  className={isSelected ? 'text-typography-950' : 'text-typography-700'}
                 >
                   {letter}
                 </Text>
@@ -100,16 +98,21 @@ export function QuestionCard({
 
               <Text
                 size="md"
-                semibold
+                semibold={isSelected}
                 className={`flex-1 leading-6 ${
-                  isSelected ? 'text-primary-700' : 'text-typography-900'
+                  isSelected ? 'text-typography-0' : 'text-typography-950'
                 }`}
               >
                 {optionText(question, letter)}
               </Text>
 
               {isSelected ? (
-                <CheckCircle2 size={20} color={palette.primary} strokeWidth={2.4} />
+                <Center
+                  className="w-7 h-7 rounded-full"
+                  style={{ backgroundColor: 'rgba(13,13,15,0.12)' }}
+                >
+                  <Check size={15} color={palette.onPrimary} strokeWidth={2.5} />
+                </Center>
               ) : null}
             </Pressable>
           );

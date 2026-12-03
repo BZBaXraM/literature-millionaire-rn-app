@@ -28,14 +28,14 @@ export function AnswerReviewList({ items }: AnswerReviewListProps) {
           <Box
             key={item.questionNumber}
             testID={`review-item-${item.questionNumber}`}
-            className="flex-row rounded-2xl bg-background-50 border border-outline-200 overflow-hidden"
+            className="flex-row rounded-[18px] bg-background-100 overflow-hidden"
           >
             <Box
-              className={`w-1.5 ${item.isCorrect ? 'bg-success-500' : 'bg-error-500'}`}
+              className={`w-1 ${item.isCorrect ? 'bg-success-500' : 'bg-error-500'}`}
             />
             <VStack space="xs" className="flex-1 p-3.5">
               <HStack className="items-center justify-between gap-2">
-                <Text size="2xs" bold className="uppercase tracking-widest text-typography-400">
+                <Text size="xs" muted>
                   Sual {item.questionNumber}
                 </Text>
                 <Badge
@@ -47,7 +47,7 @@ export function AnswerReviewList({ items }: AnswerReviewListProps) {
                 </Badge>
               </HStack>
 
-              <Text size="sm" bold className="text-typography-950 leading-5">
+              <Text size="sm" semibold className="text-typography-950 leading-5">
                 {item.text}
               </Text>
 
@@ -58,14 +58,14 @@ export function AnswerReviewList({ items }: AnswerReviewListProps) {
                   </Text>
                   <Text
                     size="xs"
-                    bold
+                    semibold
                     className={item.isCorrect ? 'text-success-600' : 'text-error-600'}
                   >
                     {item.selectedOption}) {item.selectedAnswer}
                   </Text>
                 </Text>
               ) : (
-                <Text size="xs" bold className="text-error-600">
+                <Text size="xs" semibold className="text-error-600">
                   Cavab seçilmədi (vaxt bitdi)
                 </Text>
               )}
@@ -75,14 +75,14 @@ export function AnswerReviewList({ items }: AnswerReviewListProps) {
                   <Text size="xs" muted>
                     Düzgün cavab:{' '}
                   </Text>
-                  <Text size="xs" bold className="text-success-600">
+                  <Text size="xs" semibold className="text-success-600">
                     {item.correctOption}) {item.correctAnswer}
                   </Text>
                 </Text>
               ) : null}
 
               {item.explanation ? (
-                <Box className="mt-1 rounded-xl bg-background-0 border border-outline-100 px-3 py-2">
+                <Box className="mt-1 rounded-[12px] bg-background-0 px-3 py-2.5">
                   <Text size="xs" className="text-typography-600 leading-5">
                     {item.explanation}
                   </Text>

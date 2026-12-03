@@ -12,6 +12,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
+  backgroundColor: '#0D0D0F',
   userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: 'az.qrlog.kitabxana',
@@ -29,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: 'az.qrlog.kitabxana',
     adaptiveIcon: {
-      backgroundColor: '#F6F4FF',
+      backgroundColor: '#0D0D0F',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',

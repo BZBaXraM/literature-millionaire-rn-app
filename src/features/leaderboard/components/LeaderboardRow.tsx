@@ -18,14 +18,10 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
     <HStack
       testID={`leaderboard-row-${entry.rank}`}
       space="md"
-      className={`items-center rounded-2xl px-3.5 py-3 border ${
-        isFirst
-          ? 'bg-primary-50 border-primary-200'
-          : 'bg-background-0 border-outline-200'
-      }`}
+      className="items-center rounded-[20px] px-4 py-3.5 bg-background-0"
     >
       <Center
-        className={`w-9 h-9 rounded-xl ${
+        className={`w-11 h-11 rounded-full ${
           isFirst
             ? 'bg-primary-600'
             : isTopThree
@@ -35,21 +31,22 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
       >
         <Text
           size="sm"
-          bold
+          semibold
           className={
             isFirst
               ? 'text-typography-0'
               : isTopThree
-                ? 'text-secondary-600'
+                ? 'text-secondary-400'
                 : 'text-typography-600'
           }
+          style={{ fontVariant: ['tabular-nums'] }}
         >
           {entry.rank}
         </Text>
       </Center>
 
       <VStack className="flex-1 gap-0.5">
-        <Text size="sm" bold className="text-typography-950" numberOfLines={1}>
+        <Text size="md" semibold className="text-typography-950" numberOfLines={1}>
           {entry.displayName}
         </Text>
         <HStack space="xs" className="items-center">
@@ -68,8 +65,8 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
 
       <Text
         size="sm"
-        bold
-        className={isFirst ? 'text-primary-600' : 'text-typography-900'}
+        semibold
+        className={isFirst ? 'text-secondary-400' : 'text-typography-900'}
         style={{ fontVariant: ['tabular-nums'] }}
       >
         {entry.pointsEarned}/{entry.maxPoints} xal

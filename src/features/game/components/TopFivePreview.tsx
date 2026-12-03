@@ -25,7 +25,7 @@ export function TopFivePreview({ data, isLoading, isError, onRetry }: TopFivePre
   if (isError) {
     return (
       <Center className="py-6 gap-3">
-        <Text size="sm" bold className="text-error-600 text-center">
+        <Text size="sm" semibold className="text-error-600 text-center">
           Lider cədvəlini yükləmək mümkün olmadı
         </Text>
         <AppButton title="Yenidən yoxla" variant="secondary" size="sm" onPress={onRetry} />
@@ -49,20 +49,16 @@ export function TopFivePreview({ data, isLoading, isError, onRetry }: TopFivePre
           <HStack
             key={entry.rank}
             space="sm"
-            className={`items-center rounded-2xl px-3.5 py-3 border ${
-              isFirst
-                ? 'bg-primary-50 border-primary-200'
-                : 'bg-background-50 border-outline-200'
-            }`}
+            className="items-center rounded-[18px] px-3.5 py-3 bg-background-100"
           >
             <Center
-              className={`w-8 h-8 rounded-full ${
+              className={`w-9 h-9 rounded-full ${
                 isFirst ? 'bg-primary-600' : 'bg-background-200'
               }`}
             >
               <Text
                 size="xs"
-                bold
+                semibold
                 className={isFirst ? 'text-typography-0' : 'text-typography-700'}
               >
                 {entry.rank}
@@ -72,7 +68,7 @@ export function TopFivePreview({ data, isLoading, isError, onRetry }: TopFivePre
             <Text
               size="sm"
               semibold
-              className="flex-1 text-typography-900"
+              className="flex-1 text-typography-950"
               numberOfLines={1}
             >
               {entry.displayName}
@@ -81,8 +77,8 @@ export function TopFivePreview({ data, isLoading, isError, onRetry }: TopFivePre
             <Box className="items-end">
               <Text
                 size="sm"
-                bold
-                className="text-primary-600"
+                semibold
+                className={isFirst ? 'text-secondary-400' : 'text-typography-900'}
                 style={{ fontVariant: ['tabular-nums'] }}
               >
                 {entry.pointsEarned}/{entry.maxPoints} xal

@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import type { SignInIdentity } from '@domain/models/auth';
-import type { AuthRepository } from '@domain/ports/authRepository';
 import type { SecureStoragePort } from '@domain/ports/secureStorage';
 
 export const AUTH_IDENTITY_STORAGE_KEY = 'kitabxana_signin_identity_v1';
@@ -17,7 +16,7 @@ export interface AuthState {
   hydrate: (storage: SecureStoragePort) => Promise<void>;
   setIdentity: (identity: SignInIdentity, storage: SecureStoragePort) => Promise<void>;
   setLastEmail: (fullName: string, email: string) => void;
-  signOut: (storage: SecureStoragePort, authRepo: AuthRepository) => Promise<void>;
+  signOut: (storage: SecureStoragePort) => Promise<void>;
   resetForTests: () => void;
 }
 
@@ -27,19 +26,6 @@ function parseStoredIdentity(raw: string | null): SignInIdentity | null {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
     const record = parsed as Record<string, unknown>;
-    if (
-      record.method === 'qrlog' &&
-      typeof record.fullName === 'string' &&
-      typeof record.phoneNumber === 'string' &&
-      typeof record.signInTicket === 'string'
-    ) {
-      return {
-        method: 'qrlog',
-        fullName: record.fullName,
-        phoneNumber: record.phoneNumber,
-        signInTicket: record.signInTicket,
-      };
-    }
     if (
       record.method === 'email' &&
       typeof record.fullName === 'string' &&
@@ -112,14 +98,13 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ lastEmail: { fullName, email } });
   },
 
-  signOut: async (storage, authRepo) => {
+  signOut: async (storage) => {
     set({ identity: null });
     try {
       await storage.deleteItem(AUTH_IDENTITY_STORAGE_KEY);
     } catch {
       // Ignore secure-store cleanup failures; in-memory state is already cleared.
     }
-    await authRepo.endQrLogin();
   },
 
   resetForTests: () => {

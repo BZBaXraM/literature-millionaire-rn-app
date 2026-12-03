@@ -1,22 +1,34 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView } from 'react-native';
+import { FlatList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AlertCircle, BookOpenCheck, LogIn, Moon, RefreshCw, Sparkles, Sun } from 'lucide-react-native';
+import {
+  AlertCircle,
+  BookOpenCheck,
+  ChevronDown,
+  LogIn,
+  Moon,
+  Play,
+  RefreshCw,
+  Sparkles,
+  Sun,
+  Trophy,
+  UserRound,
+} from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
 import { useThemeStore } from '@application/stores/useThemeStore';
 import type { CampaignSummary } from '@domain/models/campaign';
 import { CampaignLoadError, getCampaignErrorCopy } from '@domain/rules/errorClassifier';
+import { formatDateRange } from '@domain/rules/formatting';
 import { useContainer } from '@infrastructure/di/container';
+import { ActionTileRow } from '@shared/components/ActionTileRow';
 import { AppButton } from '@shared/components/AppButton';
-import { BrandMark } from '@shared/components/BrandMark';
+import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import {
   Avatar,
   AvatarFallbackText,
-  Badge,
-  BadgeText,
   Box,
   Card,
   Center,
@@ -42,6 +54,7 @@ export function CampaignListScreen() {
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
 
   const [filter, setFilter] = useState<FilterMode>('all');
+  const [featuredIndex, setFeaturedIndex] = useState(0);
   const { data, isLoading, isRefetching, error, refetch } = useAvailableCampaigns();
 
   const campaigns = useMemo(() => data ?? [], [data]);
@@ -59,6 +72,23 @@ export function CampaignListScreen() {
     if (filter === 'live') return campaigns.filter((c) => !c.quizMode.isPreview);
     return campaigns;
   }, [campaigns, filter]);
+
+  const featuredCampaign =
+    campaigns.length > 0 ? campaigns[featuredIndex % campaigns.length]! : null;
+
+  const handleCycleFeatured = () => {
+    if (campaigns.length <= 1) return;
+    setFeaturedIndex((prev) => (prev + 1) % campaigns.length);
+  };
+
+  const handleCycleFilter = () => {
+    const order: FilterMode[] = ['all'];
+    if (hasLive) order.push('live');
+    if (hasPreview) order.push('preview');
+    if (order.length <= 1) return;
+    const idx = order.indexOf(filter);
+    setFilter(order[(idx + 1) % order.length]!);
+  };
 
   const handlePlay = (campaign: CampaignSummary) => {
     clearStartError();
@@ -82,153 +112,197 @@ export function CampaignListScreen() {
         ? getCampaignErrorCopy('unexpected')
         : null;
 
-  const filterChips: { id: FilterMode; label: string }[] = [
-    { id: 'all', label: `Hamısı (${campaigns.length})` },
-    ...(hasLive ? [{ id: 'live' as const, label: 'Aktiv' }] : []),
-    ...(hasPreview ? [{ id: 'preview' as const, label: 'Sınaq' }] : []),
-  ];
+  const filterLabel =
+    filter === 'all' ? 'Hamısı' : filter === 'live' ? 'Aktiv' : 'Sınaq';
 
   const listHeader = (
-    <VStack space="lg" className="pt-2 pb-4">
+    <VStack space="lg" className="pt-2 pb-5">
+      {/* Top greeting header — Avatar + Welcome back / Name + circular utility button */}
       <HStack className="items-center justify-between">
-        <HStack space="sm" className="items-center">
-          <BrandMark size="sm" />
-          <VStack>
-            <Text size="xs" bold className="uppercase tracking-widest text-primary-600">
-              Kitabxana 2.0
-            </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Profilə keç"
+          onPress={() => router.push('/(tabs)/profile')}
+          className="flex-row items-center gap-3 flex-1 pr-3"
+        >
+          <Avatar size="md">
+            <AvatarFallbackText>
+              {identity ? getInitials(identity.fullName) : 'K2'}
+            </AvatarFallbackText>
+          </Avatar>
+          <VStack className="flex-1">
             <Text size="xs" muted>
-              Mobil bilik studiyası
+              Xoş gəldiniz,
+            </Text>
+            <Text size="md" semibold className="text-typography-950" numberOfLines={1}>
+              {identity ? identity.fullName : 'Kitabxana 2.0'}
             </Text>
           </VStack>
-        </HStack>
+        </Pressable>
 
-        <HStack space="sm" className="items-center">
-          <Pressable
-            testID="home-theme-toggle-btn"
-            accessibilityRole="button"
-            accessibilityLabel={palette.mode === 'dark' ? 'Açıq mövzuya keç' : 'Tünd mövzuya keç'}
-            onPress={() => void toggleTheme(palette.mode, secureStorage)}
-            className="w-9 h-9 rounded-full bg-background-0 border border-outline-200 items-center justify-center"
-          >
-            {palette.mode === 'dark' ? (
-              <Sun size={16} color={palette.warning} strokeWidth={2.3} />
-            ) : (
-              <Moon size={16} color={palette.textSecondary} strokeWidth={2.3} />
-            )}
-          </Pressable>
-
-          {identity ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Profilə keç"
-              onPress={() => router.push('/(tabs)/profile')}
-              className="flex-row items-center gap-2 bg-background-0 border border-outline-200 rounded-full pl-1.5 pr-3 py-1"
-            >
-              <Avatar size="xs">
-                <AvatarFallbackText>{getInitials(identity.fullName)}</AvatarFallbackText>
-              </Avatar>
-              <Text size="xs" bold className="text-typography-900 max-w-[100px]" numberOfLines={1}>
-                {identity.fullName}
-              </Text>
-            </Pressable>
+        <Pressable
+          testID="home-theme-toggle-btn"
+          accessibilityRole="button"
+          accessibilityLabel={palette.mode === 'dark' ? 'Açıq mövzuya keç' : 'Tünd mövzuya keç'}
+          onPress={() => void toggleTheme(palette.mode, secureStorage)}
+          className="w-11 h-11 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
+        >
+          {palette.mode === 'dark' ? (
+            <Sun size={18} color={palette.text} strokeWidth={1.9} />
           ) : (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/auth')}
-              className="flex-row items-center gap-1.5 bg-primary-50 border border-primary-200 rounded-full px-3.5 py-2"
-            >
-              <LogIn size={14} color={palette.primary} strokeWidth={2.4} />
-              <Text size="xs" bold className="text-primary-600">
-                Daxil ol
-              </Text>
-            </Pressable>
+            <Moon size={18} color={palette.text} strokeWidth={1.9} />
           )}
-        </HStack>
+        </Pressable>
       </HStack>
 
-      <VStack space="xs">
-        <Heading size="2xl" className="text-typography-950">
-          Bilik yarışları
-        </Heading>
-        <Text size="sm" muted>
-          {campaigns.length > 0
-            ? `${campaigns.length} aktiv mövzu — kateqoriya seçin və dərhal başlayın`
-            : 'Oxu · Tanı · Cavablandır'}
-        </Text>
-      </VStack>
-
-      {campaigns.length > 0 ? (
-        <Card
-          variant="filled"
-          size="sm"
-          className="bg-primary-50 border border-primary-200 px-4 py-3.5"
-        >
-          <HStack space="md" className="items-center">
-            <Center className="w-10 h-10 rounded-2xl bg-background-0 border border-primary-200">
-              <Sparkles size={18} color={palette.primary} strokeWidth={2.2} />
-            </Center>
-            <VStack className="flex-1">
-              <Text size="xs" bold className="text-primary-700">
-                Günün seçimi
-              </Text>
-              <Text size="sm" muted numberOfLines={1}>
-                Hər yarışda vaxt limiti və lider cədvəli aktivdir
-              </Text>
-            </VStack>
-            <Badge action="secondary" variant="outline" size="sm">
-              <BadgeText>{campaigns.length} mövzu</BadgeText>
-            </Badge>
-          </HStack>
-        </Card>
-      ) : null}
-
-      {filterChips.length > 1 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8 }}
-        >
-          {filterChips.map((chip) => {
-            const active = filter === chip.id;
-            return (
+      {/* Signature Iridescent Aura Hero Card */}
+      {featuredCampaign ? (
+        <VStack space="md">
+          <AuraMeshCard variant="card" testID="home-aura-card" className="min-h-[192px] justify-between">
+            <HStack className="items-center justify-between">
               <Pressable
-                key={chip.id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                onPress={() => setFilter(chip.id)}
-                className={`px-4 py-2 rounded-full border ${
-                  active
-                    ? 'bg-primary-600 border-primary-600'
-                    : 'bg-background-0 border-outline-200'
-                }`}
+                testID="home-campaign-switcher"
+                accessibilityRole="button"
+                accessibilityLabel="Seçilmiş yarışı dəyiş"
+                onPress={handleCycleFeatured}
+                className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 active:opacity-80"
+                style={{ backgroundColor: '#F5F5F7' }}
               >
                 <Text
                   size="xs"
-                  bold
-                  className={active ? 'text-typography-0' : 'text-typography-600'}
+                  semibold
+                  style={{ color: '#0D0D0F' }}
+                  numberOfLines={1}
                 >
-                  {chip.label}
+                  {featuredCampaign.quizMode.isPreview ? 'Sınaq yarışı' : 'Aktiv yarış'}
+                  {campaigns.length > 1
+                    ? ` · ${(featuredIndex % campaigns.length) + 1}/${campaigns.length}`
+                    : ''}
                 </Text>
+                {campaigns.length > 1 ? (
+                  <ChevronDown size={14} color="#0D0D0F" strokeWidth={2.2} />
+                ) : null}
               </Pressable>
-            );
-          })}
-        </ScrollView>
+
+              {/* Translucent dual-ring mark */}
+              <HStack className="items-center">
+                <Box
+                  className="w-6 h-6 rounded-full"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.45)' }}
+                />
+                <Box
+                  className="w-6 h-6 rounded-full -ml-2.5"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.28)' }}
+                />
+              </HStack>
+            </HStack>
+
+            <VStack space="xs" className="mt-10">
+              <Text size="xs" style={{ color: 'rgba(255,255,255,0.82)' }} numberOfLines={1}>
+                {featuredCampaign.book
+                  ? `${featuredCampaign.book.title} · ${featuredCampaign.book.author}`
+                  : formatDateRange(featuredCampaign.startDate, featuredCampaign.endDate)}
+              </Text>
+              <HStack className="items-end justify-between gap-2">
+                <VStack className="flex-1">
+                  <Text
+                    className="text-[28px] leading-9 font-medium tracking-tight"
+                    style={{ color: '#FFFFFF' }}
+                    numberOfLines={1}
+                  >
+                    {featuredCampaign.quizMode.title}
+                  </Text>
+                  <Text
+                    size="xs"
+                    style={{ color: 'rgba(255,255,255,0.78)', fontVariant: ['tabular-nums'] }}
+                  >
+                    {featuredCampaign.questionCount} sual · Keçid: {featuredCampaign.passingScore} düzgün
+                  </Text>
+                </VStack>
+                <Center
+                  className="w-9 h-9 rounded-full"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
+                >
+                  <Sparkles size={16} color="#FFFFFF" strokeWidth={1.9} />
+                </Center>
+              </HStack>
+            </VStack>
+          </AuraMeshCard>
+
+          {/* 3-Tile Action Strip: Dark | Dark | Crisp White CTA */}
+          <ActionTileRow
+            testID="home-action-row"
+            items={[
+              {
+                id: 'leaderboard',
+                label: 'Reytinq',
+                icon: <Trophy size={19} color={palette.text} strokeWidth={1.8} />,
+                onPress: () => handleLeaderboard(featuredCampaign),
+                testID: 'home-action-leaderboard',
+              },
+              {
+                id: 'account',
+                label: identity ? 'Profil' : 'Daxil ol',
+                icon: identity ? (
+                  <UserRound size={19} color={palette.text} strokeWidth={1.8} />
+                ) : (
+                  <LogIn size={19} color={palette.text} strokeWidth={1.8} />
+                ),
+                onPress: () => router.push(identity ? '/(tabs)/profile' : '/auth'),
+                testID: 'home-action-account',
+              },
+              {
+                id: 'play',
+                label: 'Başla',
+                primary: true,
+                icon: <Play size={19} color={palette.onPrimary} strokeWidth={2} />,
+                onPress: () => handlePlay(featuredCampaign),
+                testID: 'home-action-play',
+              },
+            ]}
+          />
+        </VStack>
+      ) : null}
+
+      {/* Section header */}
+      {campaigns.length > 0 ? (
+        <HStack className="items-center justify-between pt-1">
+          <Heading size="lg" className="text-typography-950 font-medium">
+            Bütün yarışlar
+          </Heading>
+
+          {hasLive && hasPreview ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleCycleFilter}
+              className="flex-row items-center gap-1 py-1 px-2"
+            >
+              <Text size="xs" muted>
+                {filterLabel} ({filteredCampaigns.length})
+              </Text>
+              <ChevronDown size={13} color={palette.textMuted} />
+            </Pressable>
+          ) : (
+            <Text size="xs" muted>
+              {campaigns.length} mövzu
+            </Text>
+          )}
+        </HStack>
       ) : null}
     </VStack>
   );
 
   if (isLoading) {
     return (
-      <SafeScreen edges={['top']} className="px-4">
+      <SafeScreen edges={['top']} className="px-5">
         {listHeader}
-        <Card className="items-center py-10 gap-3">
+        <Card className="items-center py-12 gap-3">
           <Spinner size="large" />
-          <Heading size="md" className="text-center">
-            Kateqoriyalar yüklənir…
+          <Heading size="sm" className="text-center">
+            Yarışlar yüklənir…
           </Heading>
-          <Text size="sm" muted className="text-center">
-            Aktiv bilik yarışları serverdən alınır
+          <Text size="xs" muted className="text-center">
+            Aktiv bilik kateqoriyaları serverdən alınır
           </Text>
         </Card>
       </SafeScreen>
@@ -237,10 +311,10 @@ export function CampaignListScreen() {
 
   if (errorCopy) {
     return (
-      <SafeScreen edges={['top']} className="px-4">
+      <SafeScreen edges={['top']} className="px-5">
         {listHeader}
-        <Card className="items-center py-8 px-6 gap-3">
-          <Center className="w-12 h-12 rounded-2xl bg-error-50 border border-error-200">
+        <Card className="items-center py-10 px-6 gap-3">
+          <Center className="w-12 h-12 rounded-full bg-error-50 border border-error-200">
             <AlertCircle size={22} color={palette.error} />
           </Center>
           <Heading size="md" className="text-center">
@@ -252,7 +326,7 @@ export function CampaignListScreen() {
           <AppButton
             title="Yenidən yoxla"
             variant="primary"
-            leftIcon={<RefreshCw size={16} color={palette.white} />}
+            leftIcon={<RefreshCw size={15} color={palette.onPrimary} />}
             onPress={() => void refetch()}
             className="mt-2 min-w-[180px]"
           />
@@ -262,19 +336,19 @@ export function CampaignListScreen() {
   }
 
   return (
-    <SafeScreen edges={['top']} className="px-4">
+    <SafeScreen edges={['top']} className="px-5">
       <FlatList
         data={filteredCampaigns}
         keyExtractor={(item) => String(item.campaignId)}
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 28 }}
-        ItemSeparatorComponent={() => <Box className="h-3.5" />}
+        contentContainerStyle={{ paddingBottom: 118 }}
+        ItemSeparatorComponent={() => <Box className="h-2.5" />}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => void refetch()}
-            tintColor={palette.primary}
+            tintColor={palette.text}
           />
         }
         renderItem={({ item, index }) => (
@@ -286,8 +360,8 @@ export function CampaignListScreen() {
           />
         )}
         ListEmptyComponent={
-          <Card className="items-center py-10 px-6 gap-3">
-            <Center className="w-12 h-12 rounded-2xl bg-background-100">
+          <Card className="items-center py-12 px-6 gap-3">
+            <Center className="w-12 h-12 rounded-full bg-background-100">
               <BookOpenCheck size={22} color={palette.textMuted} />
             </Center>
             <Heading size="md" className="text-center">

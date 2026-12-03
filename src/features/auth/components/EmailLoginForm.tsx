@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { KeyRound, Mail, Send } from 'lucide-react-native';
+import { KeyRound, Mail, Send, UserRound } from 'lucide-react-native';
 import {
   requestEmailCodeUseCase,
   verifyEmailCodeUseCase,
@@ -11,7 +11,7 @@ import { sanitizeOtpCode } from '@domain/rules/formatting';
 import { AppButton } from '@shared/components/AppButton';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import {
-  Center,
+  Box,
   FormControl,
   FormControlLabel,
   FormControlLabelText,
@@ -102,15 +102,10 @@ export function EmailLoginForm({
     <VStack space="md" testID="email-login-form">
       {step.kind === 'details' ? (
         <>
-          <VStack space="xs" className="items-center">
-            <Center className="w-11 h-11 rounded-2xl bg-secondary-50 border border-secondary-100 mb-1">
-              <Mail size={21} color={palette.secondary} strokeWidth={2.2} />
-            </Center>
-            <Heading size="md" className="text-center">
-              Email ilə daxil olun
-            </Heading>
-            <Text size="sm" muted className="text-center">
-              Adınızı və email ünvanınızı yazın — ünvana 6 rəqəmli təsdiq kodu göndərəcəyik.
+          <VStack space="xs">
+            <Heading size="md">Email ilə daxil olun</Heading>
+            <Text size="xs" muted>
+              Adınızı və email ünvanınızı yazın — 6 rəqəmli təsdiq kodu göndərəcəyik.
             </Text>
           </VStack>
 
@@ -130,6 +125,9 @@ export function EmailLoginForm({
                 maxLength={120}
                 editable={!busy}
               />
+              <Box className="pr-4">
+                <UserRound size={17} color={palette.textMuted} strokeWidth={1.8} />
+              </Box>
             </Input>
           </FormControl>
 
@@ -152,6 +150,9 @@ export function EmailLoginForm({
                 maxLength={254}
                 editable={!busy}
               />
+              <Box className="pr-4">
+                <Mail size={17} color={palette.textMuted} strokeWidth={1.8} />
+              </Box>
             </Input>
           </FormControl>
 
@@ -159,26 +160,21 @@ export function EmailLoginForm({
             testID="email-send-btn"
             title={busy ? 'Göndərilir…' : 'Kod göndər'}
             variant="primary"
-            leftIcon={<Send size={15} color={palette.white} />}
+            leftIcon={<Send size={15} color={palette.onPrimary} />}
             loading={busy}
             onPress={() => void handleSend()}
           />
         </>
       ) : (
         <>
-          <VStack space="xs" className="items-center">
-            <Center className="w-11 h-11 rounded-2xl bg-primary-50 border border-primary-200 mb-1">
-              <KeyRound size={21} color={palette.primary} strokeWidth={2.2} />
-            </Center>
-            <Heading size="md" className="text-center">
-              Kodu daxil edin
-            </Heading>
-            <Text size="sm" muted className="text-center">
+          <VStack space="xs">
+            <Heading size="md">Kodu daxil edin</Heading>
+            <Text size="xs" muted className="leading-5">
               6 rəqəmli kodu{' '}
-              <Text size="sm" bold className="text-typography-900">
+              <Text size="xs" semibold className="text-typography-950">
                 {step.email}
               </Text>{' '}
-              ünvanına göndərdik. Məktub görünmürsə, «Spam» qovluğuna da baxın.
+              ünvanına göndərdik. Məktub görünmürsə, «Spam» qovluğuna baxın.
             </Text>
           </VStack>
 
@@ -198,8 +194,11 @@ export function EmailLoginForm({
                 autoComplete="one-time-code"
                 maxLength={6}
                 editable={!busy}
-                className="text-center text-2xl font-extrabold tracking-[10px]"
+                className="text-center text-2xl font-semibold tracking-[10px]"
               />
+              <Box className="pr-4">
+                <KeyRound size={17} color={palette.textMuted} strokeWidth={1.8} />
+              </Box>
             </Input>
           </FormControl>
 
@@ -239,7 +238,7 @@ export function EmailLoginForm({
       )}
 
       {error ? (
-        <Text testID="email-error-text" size="sm" bold className="text-error-600 text-center">
+        <Text testID="email-error-text" size="sm" semibold className="text-error-600 text-center">
           {error}
         </Text>
       ) : null}

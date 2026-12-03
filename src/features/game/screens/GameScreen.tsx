@@ -26,7 +26,7 @@ const QUESTION_INPUT_GUARD_MS = 400;
 export function GameScreen() {
   const router = useRouter();
   const palette = useAppPalette();
-  const { authRepo, gameRepo, haptics, secureStorage } = useContainer();
+  const { gameRepo, haptics, secureStorage } = useContainer();
 
   const status = useGameStore((s) => s.status);
   const campaignId = useGameStore((s) => s.campaignId);
@@ -126,7 +126,7 @@ export function GameScreen() {
           onPress: () => {
             clearTimers();
             resetGame();
-            void signOut(secureStorage, authRepo);
+            void signOut(secureStorage);
             router.replace('/');
           },
         },
@@ -174,7 +174,7 @@ export function GameScreen() {
   const locked = phase !== 'open' || timer.isExpired;
 
   return (
-    <SafeScreen className="px-4 pt-2">
+    <SafeScreen className="px-5 pt-2">
       <GameStageHeader
         quizTitle={quizMode?.title ?? 'Bilik yarışı'}
         questionNumber={questionNumber}
@@ -186,7 +186,7 @@ export function GameScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={{ paddingTop: 10, paddingBottom: 32, gap: 16 }}
+        contentContainerStyle={{ paddingTop: 12, paddingBottom: 32, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <QuestionCard
@@ -201,7 +201,7 @@ export function GameScreen() {
             {timedOut ? (
               <Clock size={18} color={palette.warning} />
             ) : (
-              <CheckCircle2 size={18} color={palette.primary} />
+              <CheckCircle2 size={18} color={palette.accent} />
             )}
             <AlertText>
               {timedOut

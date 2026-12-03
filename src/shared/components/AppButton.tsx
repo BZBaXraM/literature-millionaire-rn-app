@@ -25,8 +25,8 @@ const VARIANT_MAP: Record<
 > = {
   primary: { action: 'primary', variant: 'solid' },
   brand: { action: 'primary', variant: 'solid' },
-  secondary: { action: 'secondary', variant: 'outline' },
-  ghost: { action: 'secondary', variant: 'solid' },
+  secondary: { action: 'secondary', variant: 'solid' },
+  ghost: { action: 'default', variant: 'link' },
   danger: { action: 'negative', variant: 'outline' },
 };
 
@@ -47,7 +47,7 @@ export function AppButton({
   const mapped = VARIANT_MAP[variant];
   const spinnerColor =
     variant === 'primary' || variant === 'brand'
-      ? palette.white
+      ? palette.onPrimary
       : variant === 'danger'
         ? palette.error
         : palette.text;

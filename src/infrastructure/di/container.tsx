@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { AuthRepository } from '@domain/ports/authRepository';
-import type { BrowserAuthPort } from '@domain/ports/browserAuth';
 import type { CampaignRepository } from '@domain/ports/campaignRepository';
 import type { GameRepository } from '@domain/ports/gameRepository';
 import type { HapticsPort } from '@domain/ports/haptics';
@@ -12,7 +11,6 @@ import { createHttpAuthRepository } from '../http/httpAuthRepository';
 import { createHttpCampaignRepository } from '../http/httpCampaignRepository';
 import { createHttpGameRepository } from '../http/httpGameRepository';
 import { createHttpLeaderboardRepository } from '../http/httpLeaderboardRepository';
-import { createExpoBrowserAuth } from '../native/expoBrowserAuth';
 import { createExpoHapticsAdapter } from '../native/expoHapticsAdapter';
 import { createExpoSecureStorage } from '../native/expoSecureStorage';
 
@@ -25,7 +23,6 @@ export interface AppContainer {
   leaderboardRepo: LeaderboardRepository;
   secureStorage: SecureStoragePort;
   haptics: HapticsPort;
-  browserAuth: BrowserAuthPort;
 }
 
 export function createDefaultContainer(): AppContainer {
@@ -42,7 +39,6 @@ export function createDefaultContainer(): AppContainer {
     leaderboardRepo: createHttpLeaderboardRepository(client),
     secureStorage: createExpoSecureStorage(),
     haptics: createExpoHapticsAdapter(),
-    browserAuth: createExpoBrowserAuth(),
   };
 }
 

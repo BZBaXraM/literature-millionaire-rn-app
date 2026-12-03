@@ -17,10 +17,10 @@ const UIAlert = createAlert({
 });
 
 const alertStyle = tva({
-  base: 'rounded-2xl px-4 py-3 flex-row items-center gap-3 border',
+  base: 'rounded-[18px] px-4 py-3.5 flex-row items-center gap-3 border',
   variants: {
     action: {
-      info: 'bg-primary-50 border-primary-200',
+      info: 'bg-secondary-50 border-secondary-100',
       success: 'bg-success-50 border-success-200',
       error: 'bg-error-50 border-error-200',
       warning: 'bg-warning-50 border-warning-200',
@@ -33,10 +33,10 @@ const alertStyle = tva({
 });
 
 const alertTextStyle = tva({
-  base: 'flex-1 text-sm font-semibold leading-5',
+  base: 'flex-1 text-sm font-medium leading-5',
   parentVariants: {
     action: {
-      info: 'text-primary-700',
+      info: 'text-typography-900',
       success: 'text-success-600',
       error: 'text-error-600',
       warning: 'text-warning-600',

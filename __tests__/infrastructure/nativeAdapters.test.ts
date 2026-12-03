@@ -1,13 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
 import {
   FALLBACK_API_BASE_URL,
   getApiBaseUrl,
   getApiBaseUrls,
   getAssetsBaseUrl,
 } from '@infrastructure/config/env';
-import { createExpoBrowserAuth } from '@infrastructure/native/expoBrowserAuth';
 import { createExpoHapticsAdapter } from '@infrastructure/native/expoHapticsAdapter';
 import { createExpoSecureStorage } from '@infrastructure/native/expoSecureStorage';
 
@@ -33,12 +31,6 @@ describe('infrastructure native adapters & env', () => {
 
     (Haptics.impactAsync as jest.Mock).mockRejectedValueOnce(new Error('unsupported'));
     await expect(haptics.selection()).resolves.toBeUndefined();
-  });
-
-  it('opens QRLog appConfirmUrl via expo-web-browser', async () => {
-    const browserAuth = createExpoBrowserAuth();
-    await browserAuth.openConfirmUrl('https://qrlog.example.az/confirm');
-    expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith('https://qrlog.example.az/confirm');
   });
 
   it('resolves API and asset base URLs from env or platform defaults', () => {

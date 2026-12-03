@@ -21,11 +21,11 @@ function parseStoredPreference(raw: string | null): ThemePreference {
   if (raw === 'light' || raw === 'dark' || raw === 'system') {
     return raw;
   }
-  return 'system';
+  return 'dark';
 }
 
 export const useThemeStore = create<ThemeState>((set) => ({
-  preference: 'system',
+  preference: 'dark',
   hydrated: false,
 
   hydrate: async (storage) => {
@@ -33,7 +33,7 @@ export const useThemeStore = create<ThemeState>((set) => ({
       const raw = await storage.getItem(THEME_PREFERENCE_STORAGE_KEY);
       set({ preference: parseStoredPreference(raw), hydrated: true });
     } catch {
-      set({ preference: 'system', hydrated: true });
+      set({ preference: 'dark', hydrated: true });
     }
   },
 
@@ -57,6 +57,6 @@ export const useThemeStore = create<ThemeState>((set) => ({
   },
 
   resetForTests: () => {
-    set({ preference: 'system', hydrated: false });
+    set({ preference: 'dark', hydrated: false });
   },
 }));

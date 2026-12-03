@@ -7,16 +7,24 @@ interface ScoreRingProps {
   correct: number;
   total: number;
   passed: boolean;
+  onAura?: boolean;
 }
 
-export function ScoreRing({ correct, total, passed }: ScoreRingProps) {
+export function ScoreRing({ correct, total, passed, onAura = false }: ScoreRingProps) {
   const palette = useAppPalette();
-  const size = 156;
-  const strokeWidth = 11;
+  const size = 152;
+  const strokeWidth = 9;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const ratio = total > 0 ? Math.max(0, Math.min(1, correct / total)) : 0;
   const strokeDashoffset = circumference * (1 - ratio);
+
+  const trackColor = onAura ? 'rgba(255,255,255,0.22)' : palette.border;
+  const activeColor = onAura
+    ? '#FFFFFF'
+    : passed
+      ? palette.success
+      : palette.accent;
 
   return (
     <Center
@@ -28,7 +36,7 @@ export function ScoreRing({ correct, total, passed }: ScoreRingProps) {
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={palette.border}
+          stroke={trackColor}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -36,7 +44,7 @@ export function ScoreRing({ correct, total, passed }: ScoreRingProps) {
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={passed ? palette.success : palette.primary}
+          stroke={activeColor}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={`${circumference} ${circumference}`}
@@ -48,13 +56,26 @@ export function ScoreRing({ correct, total, passed }: ScoreRingProps) {
       </Svg>
       <Box className="items-center">
         <Text
-          className="text-typography-950 text-4xl font-extrabold"
-          style={{ fontVariant: ['tabular-nums'] }}
+          className={onAura ? 'text-4xl font-normal' : 'text-typography-950 text-4xl font-normal'}
+          style={[
+            { fontVariant: ['tabular-nums'] },
+            onAura ? { color: '#FFFFFF' } : undefined,
+          ]}
         >
           {correct}
-          <Text className="text-typography-400 text-lg font-bold"> / {total}</Text>
+          <Text
+            className={onAura ? 'text-lg font-normal' : 'text-typography-500 text-lg font-normal'}
+            style={onAura ? { color: 'rgba(255,255,255,0.72)' } : undefined}
+          >
+            {' '}/ {total}
+          </Text>
         </Text>
-        <Text size="2xs" bold className="uppercase tracking-widest text-typography-400 mt-0.5">
+        <Text
+          size="2xs"
+          semibold
+          className={onAura ? 'uppercase tracking-widest mt-1' : 'uppercase tracking-widest text-typography-500 mt-1'}
+          style={onAura ? { color: 'rgba(255,255,255,0.82)' } : undefined}
+        >
           DÜZGÜN CAVAB
         </Text>
       </Box>

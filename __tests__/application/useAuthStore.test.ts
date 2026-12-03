@@ -1,5 +1,4 @@
 import { AUTH_IDENTITY_STORAGE_KEY, useAuthStore } from '@application/stores/useAuthStore';
-import type { AuthRepository } from '@domain/ports/authRepository';
 import type { SecureStoragePort } from '@domain/ports/secureStorage';
 
 function createMemoryStorage(): SecureStoragePort & { map: Map<string, string> } {
@@ -25,7 +24,6 @@ describe('useAuthStore', () => {
 
   it('persists, hydrates, and signs out identity through SecureStoragePort', async () => {
     const storage = createMemoryStorage();
-    const authRepo = { endQrLogin: jest.fn().mockResolvedValue(undefined) } as unknown as AuthRepository;
 
     await useAuthStore.getState().setIdentity(
       {
@@ -53,10 +51,9 @@ describe('useAuthStore', () => {
       signInTicket: 'ticket-email-1',
     });
 
-    await useAuthStore.getState().signOut(storage, authRepo);
+    await useAuthStore.getState().signOut(storage);
     expect(useAuthStore.getState().identity).toBeNull();
     expect(storage.map.has(AUTH_IDENTITY_STORAGE_KEY)).toBe(false);
-    expect(authRepo.endQrLogin).toHaveBeenCalledTimes(1);
   });
 
   it('handles corrupted storage JSON gracefully during hydration', async () => {

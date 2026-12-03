@@ -22,25 +22,25 @@ const UIButton = createButton({
 });
 
 const buttonStyle = tva({
-  base: 'flex-row items-center justify-center rounded-2xl gap-2 active:opacity-85',
+  base: 'flex-row items-center justify-center rounded-[20px] gap-2 active:opacity-80',
   variants: {
     action: {
-      primary: 'bg-primary-600 border border-primary-600',
-      secondary: 'bg-background-100 border border-outline-200',
-      positive: 'bg-success-600 border border-success-600',
+      primary: 'bg-primary-600',
+      secondary: 'bg-background-100',
+      positive: 'bg-success-600',
       negative: 'bg-error-50 border border-error-200',
       default: 'bg-transparent',
     },
     variant: {
       solid: '',
-      outline: 'bg-background-0 border border-outline-300',
+      outline: 'bg-background-100 border border-outline-200',
       link: 'bg-transparent border-0 px-0',
     },
     size: {
-      xs: 'min-h-[36px] px-3 py-2 rounded-xl',
-      sm: 'min-h-[42px] px-4 py-2.5 rounded-xl',
-      md: 'min-h-[48px] px-5 py-3 rounded-2xl',
-      lg: 'min-h-[54px] px-6 py-3.5 rounded-2xl',
+      xs: 'min-h-[38px] px-3.5 py-2 rounded-[14px]',
+      sm: 'min-h-[44px] px-4 py-2.5 rounded-[16px]',
+      md: 'min-h-[52px] px-5 py-3 rounded-[20px]',
+      lg: 'min-h-[58px] px-6 py-4 rounded-[22px]',
     },
   },
   compoundVariants: [
@@ -52,7 +52,7 @@ const buttonStyle = tva({
     {
       action: 'secondary',
       variant: 'outline',
-      class: 'bg-background-0 border-outline-200',
+      class: 'bg-background-100 border-outline-100',
     },
     {
       action: 'negative',
@@ -68,7 +68,7 @@ const buttonStyle = tva({
 });
 
 const buttonTextStyle = tva({
-  base: 'font-bold tracking-tight',
+  base: 'font-semibold tracking-tight',
   parentVariants: {
     action: {
       primary: 'text-typography-0',
@@ -80,7 +80,7 @@ const buttonTextStyle = tva({
     variant: {
       solid: '',
       outline: 'text-typography-900',
-      link: 'text-primary-600',
+      link: 'text-typography-700',
     },
     size: {
       xs: 'text-xs',
@@ -93,7 +93,7 @@ const buttonTextStyle = tva({
     {
       action: 'primary',
       variant: 'outline',
-      class: 'text-primary-600',
+      class: 'text-typography-900',
     },
     {
       action: 'negative',
@@ -126,7 +126,7 @@ export function Button({
         action,
         variant,
         size,
-        class: `${inactive ? 'opacity-50' : ''} ${className ?? ''}`.trim(),
+        class: `${inactive ? 'opacity-45' : ''} ${className ?? ''}`.trim(),
       })}
       context={{ action, variant, size }}
       {...props}

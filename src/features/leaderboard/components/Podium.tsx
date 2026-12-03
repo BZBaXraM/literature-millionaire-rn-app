@@ -2,7 +2,7 @@ import React from 'react';
 import { Crown } from 'lucide-react-native';
 import type { LeaderboardEntry } from '@domain/models/leaderboard';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import { Avatar, AvatarFallbackText, Badge, BadgeText, HStack, Text, VStack } from '@shared/ui';
+import { Avatar, AvatarFallbackText, HStack, Text, VStack } from '@shared/ui';
 import { getInitials } from '@shared/utils/initials';
 
 interface PodiumProps {
@@ -23,46 +23,43 @@ export function Podium({ entries }: PodiumProps) {
   return (
     <HStack
       space="sm"
-      className="items-end justify-center pt-2 w-full"
+      className="items-end justify-center pt-1 w-full"
       testID="leaderboard-podium"
     >
       {columns.map((entry) => {
         const isFirst = entry.rank === 1;
-        const badgeAction =
-          entry.rank === 1 ? 'primary' : entry.rank === 2 ? 'secondary' : 'muted';
-
         return (
           <VStack
             key={entry.rank}
-            className={`flex-1 items-center rounded-2xl border px-2.5 ${
+            className={`flex-1 items-center rounded-[22px] px-2.5 ${
               isFirst
-                ? 'bg-primary-50 border-primary-200 py-4'
-                : 'bg-background-50 border-outline-200 py-3'
+                ? 'bg-background-100 border border-outline-200 py-4'
+                : 'bg-background-0 py-3'
             }`}
             space="xs"
           >
             {isFirst ? (
-              <Crown size={18} color={palette.primary} strokeWidth={2.3} />
-            ) : null}
+              <Crown size={17} color={palette.accent} strokeWidth={2} />
+            ) : (
+              <Text size="2xs" semibold muted>
+                #{entry.rank}
+              </Text>
+            )}
 
             <Avatar
               size={isFirst ? 'md' : 'sm'}
-              className={isFirst ? 'bg-primary-600' : 'bg-background-200'}
+              className={isFirst ? 'bg-primary-600 border-0' : 'bg-background-100'}
             >
               <AvatarFallbackText
-                className={isFirst ? 'text-typography-0' : 'text-typography-700'}
+                className={isFirst ? 'text-typography-0' : 'text-typography-900'}
               >
                 {getInitials(entry.displayName)}
               </AvatarFallbackText>
             </Avatar>
 
-            <Badge action={badgeAction} variant="outline" size="sm" className="self-center">
-              <BadgeText>#{entry.rank}</BadgeText>
-            </Badge>
-
             <Text
               size="xs"
-              bold
+              semibold
               className="text-typography-950 text-center"
               numberOfLines={1}
             >
@@ -71,8 +68,8 @@ export function Podium({ entries }: PodiumProps) {
 
             <Text
               size="xs"
-              bold
-              className={isFirst ? 'text-primary-600' : 'text-typography-600'}
+              semibold
+              className={isFirst ? 'text-secondary-400' : 'text-typography-600'}
               style={{ fontVariant: ['tabular-nums'] }}
             >
               {entry.pointsEarned} xal

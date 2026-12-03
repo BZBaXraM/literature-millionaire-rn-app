@@ -128,21 +128,6 @@ export const LeaderboardSchema = z.object({
   quizMode: QuizModeRefSchema,
 });
 
-export const QrLoginStartedSchema = z.object({
-  code: z.string().min(1),
-  pollSecret: z.string().min(1),
-  expiresAtUtc: z.string(),
-  secondsToLive: z.number(),
-  appConfirmUrl: z.string().nullable().optional(),
-});
-
-export const QrLoginPollResponseSchema = z.object({
-  status: z.string(),
-  fullName: z.string().nullable().optional(),
-  phoneNumber: z.string().nullable().optional(),
-  signInTicket: z.string().nullable().optional(),
-});
-
 export const EmailLoginStatusSchema = z.object({
   enabled: z.boolean(),
 });

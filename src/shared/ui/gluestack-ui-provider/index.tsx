@@ -12,13 +12,13 @@ interface GluestackUIProviderProps extends ViewProps {
 }
 
 export function GluestackUIProvider({
-  mode = 'system',
+  mode = 'dark',
   children,
   style,
   ...props
 }: GluestackUIProviderProps) {
   const systemScheme = useColorScheme();
-  const resolvedMode = mode === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : mode;
+  const resolvedMode = mode === 'system' ? (systemScheme === 'light' ? 'light' : 'dark') : mode;
 
   useEffect(() => {
     if (typeof Appearance.setColorScheme === 'function') {

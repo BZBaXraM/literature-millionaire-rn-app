@@ -1,34 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AlertCircle, ArrowLeft, Play, Trophy } from 'lucide-react-native';
+import { AlertCircle, Check, Play, Sparkles, Trophy, X } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
 import { startQuizUseCase } from '@application/useCases/startQuizUseCase';
 import type { SignInIdentity } from '@domain/models/auth';
 import { useAvailableCampaigns } from '@features/campaigns/hooks/useAvailableCampaigns';
 import { useContainer } from '@infrastructure/di/container';
+import { ActionTileRow } from '@shared/components/ActionTileRow';
 import { AppButton } from '@shared/components/AppButton';
-import { BrandMark } from '@shared/components/BrandMark';
+import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
+import { SegmentedPill } from '@shared/components/SegmentedPill';
+import { TopNavBar } from '@shared/components/TopNavBar';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import {
-  Alert,
-  AlertText,
-  Box,
-  Card,
-  Heading,
-  HStack,
-  Pressable,
-  Text,
-  VStack,
-} from '@shared/ui';
+import { Alert, AlertText, Card, HStack, Spinner, Text, VStack } from '@shared/ui';
 import { DevLoginForm } from '../components/DevLoginForm';
 import { EmailLoginForm } from '../components/EmailLoginForm';
-import { QrLoginSection } from '../components/QrLoginSection';
 import { SignedInSummaryCard } from '../components/SignedInSummaryCard';
 
-type AuthTab = 'qrlog' | 'email' | 'dev';
+type AuthTab = 'email' | 'dev';
 
 function parseCampaignId(raw: string | string[] | undefined): number | null {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -58,14 +50,14 @@ export function AuthScreen() {
   const selectedCampaign =
     campaignId !== null ? campaigns?.find((c) => c.campaignId === campaignId) ?? null : null;
 
-  const [emailEnabled, setEmailEnabled] = useState(false);
-  const [tab, setTab] = useState<AuthTab>('qrlog');
+  const [emailStatus, setEmailStatus] = useState<'checking' | 'enabled' | 'disabled'>('checking');
+  const [tab, setTab] = useState<AuthTab>('email');
 
   useEffect(() => {
     const controller = new AbortController();
     void authRepo.getEmailLoginEnabled(controller.signal).then((enabled) => {
       if (!controller.signal.aborted) {
-        setEmailEnabled(enabled);
+        setEmailStatus(enabled ? 'enabled' : 'disabled');
       }
     });
     return () => controller.abort();
@@ -78,7 +70,7 @@ export function AuthScreen() {
 
   const handleSignOut = async () => {
     clearStartError();
-    await signOut(secureStorage, authRepo);
+    await signOut(secureStorage);
   };
 
   const handleStartQuiz = async () => {
@@ -93,62 +85,56 @@ export function AuthScreen() {
     if (ok) {
       router.replace('/game');
     } else if (useGameStore.getState().errorCode === 'SIGN_IN_EXPIRED') {
-      await signOut(secureStorage, authRepo);
+      await signOut(secureStorage);
     }
   };
 
   const tabs: { id: AuthTab; label: string }[] = [
-    { id: 'qrlog', label: 'QRLog ilə' },
-    ...(emailEnabled ? [{ id: 'email' as const, label: 'Email ilə' }] : []),
+    { id: 'email', label: 'Email' },
     ...(__DEV__ ? [{ id: 'dev' as const, label: 'Dev' }] : []),
   ];
 
   const isStarting = gameStatus === 'starting';
 
   return (
-    <SafeScreen keyboardAvoiding className="px-4">
+    <SafeScreen keyboardAvoiding className="px-5">
+      <TopNavBar
+        title={selectedCampaign ? 'Yarışa giriş' : 'Hesab'}
+        onBack={() => router.back()}
+      />
+
       <ScrollView
-        contentContainerStyle={{ paddingTop: 10, paddingBottom: 32, gap: 16 }}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 32, gap: 18 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <HStack space="md" className="items-center">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Geri"
-            onPress={() => router.back()}
-            className="w-10 h-10 rounded-full bg-background-0 border border-outline-200 items-center justify-center"
-          >
-            <ArrowLeft size={18} color={palette.text} strokeWidth={2.2} />
-          </Pressable>
-          <VStack className="flex-1">
-            <Text size="xs" muted>
-              {selectedCampaign ? 'Yarışa giriş' : 'Hesab'}
-            </Text>
-            <Heading size="md" numberOfLines={1}>
+        <AuraMeshCard variant="hero" className="items-center justify-center min-h-[158px]">
+          <VStack space="sm" className="items-center">
+            <Text
+              className="text-[28px] leading-9 font-normal text-center tracking-tight"
+              style={{ color: '#FFFFFF' }}
+              numberOfLines={2}
+            >
               {selectedCampaign ? selectedCampaign.quizMode.title : 'Daxil ol'}
-            </Heading>
-          </VStack>
-          <BrandMark size="sm" />
-        </HStack>
+            </Text>
 
-        {selectedCampaign ? (
-          <Card
-            variant="filled"
-            size="md"
-            className="bg-primary-50 border border-primary-200 gap-1"
-          >
-            <Text size="2xs" bold className="uppercase tracking-widest text-primary-600">
-              Seçilmiş kateqoriya
-            </Text>
-            <Heading size="md" className="text-typography-950">
-              {selectedCampaign.quizMode.title}
-            </Heading>
-            <Text size="xs" muted>
-              {selectedCampaign.questionCount} sual · Keçid balı: {selectedCampaign.passingScore}
-              {selectedCampaign.rewardTitle ? ` · ${selectedCampaign.rewardTitle}` : ''}
-            </Text>
-          </Card>
+            <HStack
+              space="xs"
+              className="items-center rounded-full px-4 py-2"
+              style={{ backgroundColor: 'rgba(255,255,255,0.22)' }}
+            >
+              <Sparkles size={13} color="#FFFFFF" strokeWidth={2} />
+              <Text size="xs" semibold style={{ color: '#FFFFFF' }}>
+                {selectedCampaign
+                  ? `${selectedCampaign.questionCount} sual · Keçid: ${selectedCampaign.passingScore}`
+                  : 'Kitabxana 2.0 hesabı'}
+              </Text>
+            </HStack>
+          </VStack>
+        </AuraMeshCard>
+
+        {!identity && tabs.length > 1 ? (
+          <SegmentedPill options={tabs} value={tab} onChange={setTab} />
         ) : null}
 
         <Card variant="elevated" size="lg">
@@ -157,58 +143,31 @@ export function AuthScreen() {
               identity={identity}
               onSignOut={() => void handleSignOut()}
             />
+          ) : tab === 'dev' && __DEV__ ? (
+            <DevLoginForm
+              onSubmit={(devIdentity) =>
+                void handleSignedIn({ method: 'dev', ...devIdentity })
+              }
+            />
           ) : (
-            <VStack space="lg">
-              {tabs.length > 1 ? (
-                <HStack className="bg-background-100 rounded-2xl p-1 gap-1 border border-outline-100">
-                  {tabs.map((item) => {
-                    const active = tab === item.id;
-                    return (
-                      <Pressable
-                        key={item.id}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: active }}
-                        onPress={() => setTab(item.id)}
-                        className={`flex-1 py-2.5 rounded-xl items-center ${
-                          active ? 'bg-background-0 shadow-xs' : ''
-                        }`}
-                      >
-                        <Text
-                          size="xs"
-                          bold={active}
-                          semibold={!active}
-                          className={active ? 'text-primary-600' : 'text-typography-600'}
-                        >
-                          {item.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </HStack>
+            <VStack space="md">
+              {emailStatus === 'disabled' ? (
+                <Alert action="warning">
+                  <AlertCircle size={18} color={palette.warning} />
+                  <AlertText>
+                    Email ilə giriş hazırda serverdə aktiv deyil. Bir az sonra yenidən yoxlayın.
+                  </AlertText>
+                </Alert>
               ) : null}
 
-              {tab === 'email' && emailEnabled ? (
-                <EmailLoginForm
-                  authRepo={authRepo}
-                  initialName={lastEmail.fullName}
-                  initialEmail={lastEmail.email}
-                  onVerified={(verified) =>
-                    void handleSignedIn({ method: 'email', ...verified })
-                  }
-                />
-              ) : tab === 'dev' && __DEV__ ? (
-                <DevLoginForm
-                  onSubmit={(devIdentity) =>
-                    void handleSignedIn({ method: 'dev', ...devIdentity })
-                  }
-                />
-              ) : (
-                <QrLoginSection
-                  onConfirmed={(qrIdentity) =>
-                    void handleSignedIn({ method: 'qrlog', ...qrIdentity })
-                  }
-                />
-              )}
+              <EmailLoginForm
+                authRepo={authRepo}
+                initialName={lastEmail.fullName}
+                initialEmail={lastEmail.email}
+                onVerified={(verified) =>
+                  void handleSignedIn({ method: 'email', ...verified })
+                }
+              />
             </VStack>
           )}
         </Card>
@@ -236,21 +195,47 @@ export function AuthScreen() {
         ) : null}
 
         {identity ? (
-          <Box>
-            <AppButton
-              testID="start-quiz-btn"
-              title={campaignId !== null ? 'Yarışa başla' : 'Kateqoriyalara qayıt'}
-              variant="primary"
-              size="lg"
-              loading={isStarting}
-              leftIcon={
-                campaignId !== null ? (
-                  <Play size={16} color={palette.white} fill={palette.white} />
-                ) : undefined
-              }
-              onPress={() => void handleStartQuiz()}
-            />
-          </Box>
+          <ActionTileRow
+            compact
+            items={[
+              {
+                id: 'cancel',
+                accessibilityLabel: 'Geri qayıt',
+                icon: <X size={20} color={palette.text} strokeWidth={1.9} />,
+                onPress: () => router.back(),
+              },
+              ...(campaignId !== null
+                ? [
+                    {
+                      id: 'leaderboard',
+                      accessibilityLabel: 'Lider cədvəli',
+                      icon: <Trophy size={19} color={palette.text} strokeWidth={1.9} />,
+                      onPress: () =>
+                        router.push({
+                          pathname: '/leaderboard/[campaignId]',
+                          params: { campaignId: String(campaignId) },
+                        }),
+                    },
+                  ]
+                : []),
+              {
+                id: 'start',
+                testID: 'start-quiz-btn',
+                primary: true,
+                disabled: isStarting,
+                accessibilityLabel:
+                  campaignId !== null ? 'Yarışa başla' : 'Kateqoriyalara qayıt',
+                icon: isStarting ? (
+                  <Spinner color={palette.onPrimary} size="small" />
+                ) : campaignId !== null ? (
+                  <Play size={20} color={palette.onPrimary} fill={palette.onPrimary} />
+                ) : (
+                  <Check size={20} color={palette.onPrimary} strokeWidth={2.3} />
+                ),
+                onPress: () => void handleStartQuiz(),
+              },
+            ]}
+          />
         ) : null}
       </ScrollView>
     </SafeScreen>

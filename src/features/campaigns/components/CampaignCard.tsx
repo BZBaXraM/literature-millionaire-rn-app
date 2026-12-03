@@ -1,8 +1,7 @@
 import React from 'react';
-import { Award, Calendar, CheckCircle2, HelpCircle, Play, Trophy } from 'lucide-react-native';
+import { Award, Play, Trophy } from 'lucide-react-native';
 import type { CampaignSummary } from '@domain/models/campaign';
 import { formatDateRange } from '@domain/rules/formatting';
-import { AppButton } from '@shared/components/AppButton';
 import { AppImage } from '@shared/components/AppImage';
 import {
   bookCategories,
@@ -10,7 +9,7 @@ import {
   getCategoryTheme,
 } from '@shared/theme/categoryThemes';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import { Badge, BadgeText, Box, Card, Center, Divider, Heading, HStack, Text, VStack } from '@shared/ui';
+import { Badge, BadgeText, Box, Center, HStack, Pressable, Text, VStack } from '@shared/ui';
 
 interface CampaignCardProps {
   campaign: CampaignSummary;
@@ -19,6 +18,10 @@ interface CampaignCardProps {
   onLeaderboard: (campaign: CampaignSummary) => void;
 }
 
+/**
+ * Minimal obsidian list row inspired by modern fintech transaction rows:
+ * circular icon badge on left, clean two-line typography in center, crisp actions on right.
+ */
 export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: CampaignCardProps) {
   const palette = useAppPalette();
   const theme = getCategoryTheme(campaign.quizMode.slug, index);
@@ -27,25 +30,29 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
   const showBook = bookCategories.has(campaign.quizMode.slug) && campaign.book !== null;
 
   return (
-    <Card
+    <VStack
       testID={`campaign-card-${campaign.campaignId}`}
-      variant="elevated"
-      size="lg"
-      className="gap-4"
+      space="sm"
+      className="py-3.5 px-4 rounded-[22px] bg-background-0"
     >
-      <HStack space="md" className="items-start">
+      <HStack space="md" className="items-center">
         <Center
-          className="w-12 h-12 rounded-2xl"
+          className="w-12 h-12 rounded-full"
           style={{ backgroundColor: iconBg }}
         >
-          <IconComponent size={22} color={theme.accent} strokeWidth={2.2} />
+          <IconComponent size={20} color={theme.accent} strokeWidth={1.9} />
         </Center>
 
-        <VStack className="flex-1 gap-1">
-          <HStack space="sm" className="items-center flex-wrap">
-            <Heading size="md" className="flex-shrink text-typography-950" numberOfLines={2}>
+        <VStack className="flex-1 gap-0.5">
+          <HStack space="xs" className="items-center flex-wrap">
+            <Text
+              size="md"
+              semibold
+              className="text-typography-950 flex-shrink"
+              numberOfLines={1}
+            >
               {campaign.quizMode.title}
-            </Heading>
+            </Text>
             {campaign.quizMode.isPreview ? (
               <Badge action="warning" variant="outline" size="sm">
                 <BadgeText>Sınaq</BadgeText>
@@ -53,93 +60,79 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
             ) : null}
           </HStack>
 
-          <HStack space="xs" className="items-center">
-            <Calendar size={12} color={palette.textMuted} />
-            <Text size="xs" muted>
-              {formatDateRange(campaign.startDate, campaign.endDate)}
-            </Text>
-          </HStack>
+          <Text size="xs" muted numberOfLines={1}>
+            {campaign.questionCount} sual · Keçid {campaign.passingScore} ·{' '}
+            {formatDateRange(campaign.startDate, campaign.endDate)}
+          </Text>
         </VStack>
+
+        <HStack space="xs" className="items-center">
+          <Pressable
+            testID={`campaign-leaderboard-${campaign.campaignId}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${campaign.quizMode.title} lider cədvəli`}
+            onPress={() => onLeaderboard(campaign)}
+            className="w-10 h-10 rounded-full bg-background-100 items-center justify-center active:opacity-75"
+          >
+            <Trophy size={16} color={palette.textSecondary} strokeWidth={1.9} />
+          </Pressable>
+
+          <Pressable
+            testID={`campaign-play-${campaign.campaignId}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${campaign.quizMode.title} oyna`}
+            onPress={() => onPlay(campaign)}
+            className="h-10 px-4 rounded-full bg-primary-600 flex-row items-center justify-center gap-1.5 active:opacity-80"
+          >
+            <Play size={13} color={palette.onPrimary} fill={palette.onPrimary} />
+            <Text size="xs" semibold className="text-typography-0">
+              Oyna
+            </Text>
+          </Pressable>
+        </HStack>
       </HStack>
 
-      {campaign.quizMode.description ? (
-        <Text size="sm" className="text-typography-600 leading-5">
-          {campaign.quizMode.description}
-        </Text>
-      ) : null}
-
       {showBook && campaign.book ? (
-        <Box className="flex-row items-center gap-3.5 p-3 rounded-2xl bg-background-50 border border-outline-200">
+        <HStack
+          space="sm"
+          className="items-center rounded-[16px] bg-background-100 px-3 py-2.5"
+        >
           <AppImage
             relativeUrl={campaign.book.coverImageUrl}
             alt={campaign.book.title}
             contentFit="cover"
-            style={{ width: 52, height: 74, borderRadius: 10 }}
-            fallbackStyle={{ width: 52, height: 74 }}
+            style={{ width: 38, height: 52, borderRadius: 8 }}
+            fallbackStyle={{ width: 38, height: 52 }}
             fallbackLabel={campaign.book.title}
           />
           <VStack className="flex-1 gap-0.5">
-            <Text size="2xs" bold className="uppercase tracking-widest text-primary-600">
+            <Text size="2xs" semibold className="text-secondary-400">
               Ayın kitabı
             </Text>
-            <Text size="md" bold className="text-typography-900" numberOfLines={2}>
+            <Text size="sm" semibold className="text-typography-950" numberOfLines={1}>
               {campaign.book.title}
             </Text>
             <Text size="xs" muted numberOfLines={1}>
               {campaign.book.author}
             </Text>
           </VStack>
-        </Box>
+        </HStack>
       ) : null}
 
-      <VStack space="sm">
-        <HStack space="sm" className="flex-wrap">
-          <Badge action="muted" variant="outline" size="md">
-            <HelpCircle size={12} color={palette.textSecondary} />
-            <BadgeText>{campaign.questionCount} sual</BadgeText>
-          </Badge>
-
-          <Badge action="muted" variant="outline" size="md">
-            <CheckCircle2 size={12} color={palette.textSecondary} />
-            <BadgeText>Keçid: {campaign.passingScore}</BadgeText>
-          </Badge>
+      {campaign.rewardTitle ? (
+        <HStack space="xs" className="items-center px-1">
+          <Award size={13} color={palette.accent} strokeWidth={2} />
+          <Text size="xs" className="text-typography-600 flex-1" numberOfLines={1}>
+            {campaign.rewardTitle}
+          </Text>
         </HStack>
-
-        {campaign.rewardTitle ? (
-          <HStack
-            space="sm"
-            className="items-center px-3 py-2 rounded-xl bg-secondary-50 border border-secondary-100"
-          >
-            <Award size={15} color={palette.secondary} strokeWidth={2.2} />
-            <Text size="xs" semibold className="flex-1 text-secondary-600" numberOfLines={1}>
-              {campaign.rewardTitle}
-            </Text>
-          </HStack>
-        ) : null}
-      </VStack>
-
-      <Divider />
-
-      <HStack space="sm" className="items-center">
-        <AppButton
-          testID={`campaign-play-${campaign.campaignId}`}
-          title="Oyna"
-          variant="primary"
-          size="md"
-          leftIcon={<Play size={15} color={palette.white} fill={palette.white} />}
-          onPress={() => onPlay(campaign)}
-          className="flex-[1.3]"
-        />
-        <AppButton
-          testID={`campaign-leaderboard-${campaign.campaignId}`}
-          title="Lider cədvəli"
-          variant="secondary"
-          size="md"
-          leftIcon={<Trophy size={15} color={palette.text} />}
-          onPress={() => onLeaderboard(campaign)}
-          className="flex-1"
-        />
-      </HStack>
-    </Card>
+      ) : campaign.quizMode.description ? (
+        <Box className="px-1">
+          <Text size="xs" muted numberOfLines={2}>
+            {campaign.quizMode.description}
+          </Text>
+        </Box>
+      ) : null}
+    </VStack>
   );
 }

@@ -29,7 +29,7 @@ export async function startQuizUseCase(
   };
 
   if (params.identity) {
-    if (params.identity.method === 'qrlog' || params.identity.method === 'email') {
+    if (params.identity.method === 'email') {
       input.signInTicket = params.identity.signInTicket;
     } else {
       input.fullName = params.identity.fullName.trim();

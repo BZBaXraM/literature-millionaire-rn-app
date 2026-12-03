@@ -1,10 +1,5 @@
 import { isAxiosError, type AxiosInstance } from 'axios';
-import type {
-  EmailLoginStarted,
-  EmailLoginVerified,
-  QrLoginPollResult,
-  QrLoginStarted,
-} from '@domain/models/auth';
+import type { EmailLoginStarted, EmailLoginVerified } from '@domain/models/auth';
 import type { AuthRepository } from '@domain/ports/authRepository';
 import { EmailLoginError } from '@domain/rules/errorClassifier';
 import {
@@ -12,8 +7,6 @@ import {
   EmailLoginStatusSchema,
   EmailLoginVerifiedSchema,
   ProblemDetailsSchema,
-  QrLoginPollResponseSchema,
-  QrLoginStartedSchema,
 } from './schemas';
 
 function toEmailLoginError(err: unknown): EmailLoginError {
@@ -44,62 +37,6 @@ function toEmailLoginError(err: unknown): EmailLoginError {
 
 export function createHttpAuthRepository(client: AxiosInstance): AuthRepository {
   return {
-    async startQrLogin(signal?: AbortSignal): Promise<QrLoginStarted> {
-      const { data } = await client.post<unknown>('/api/qrlog-login/start', null, { signal });
-      const parsed = QrLoginStartedSchema.parse(data);
-      return {
-        code: parsed.code,
-        pollSecret: parsed.pollSecret,
-        expiresAtUtc: parsed.expiresAtUtc,
-        secondsToLive: parsed.secondsToLive,
-        appConfirmUrl: parsed.appConfirmUrl ?? null,
-      };
-    },
-
-    async pollQrLogin(
-      code: string,
-      pollSecret: string,
-      signal?: AbortSignal,
-    ): Promise<QrLoginPollResult> {
-      try {
-        const { data } = await client.get<unknown>(
-          `/api/qrlog-login/${encodeURIComponent(code)}`,
-          {
-            params: { secret: pollSecret },
-            signal,
-          },
-        );
-        const parsed = QrLoginPollResponseSchema.parse(data);
-        if (
-          parsed.status === 'confirmed' &&
-          parsed.fullName &&
-          parsed.phoneNumber &&
-          parsed.signInTicket
-        ) {
-          return {
-            status: 'confirmed',
-            fullName: parsed.fullName,
-            phoneNumber: parsed.phoneNumber,
-            signInTicket: parsed.signInTicket,
-          };
-        }
-        return { status: 'pending' };
-      } catch (err) {
-        if (isAxiosError(err) && err.response?.status === 404) {
-          return { status: 'expired' };
-        }
-        throw err;
-      }
-    },
-
-    async endQrLogin(signal?: AbortSignal): Promise<void> {
-      try {
-        await client.delete('/api/qrlog-login/pending', { signal });
-      } catch {
-        // Network errors during sign-out cleanup are intentionally ignored.
-      }
-    },
-
     async getEmailLoginEnabled(signal?: AbortSignal): Promise<boolean> {
       try {
         const { data } = await client.get<unknown>('/api/email-login', { signal });
