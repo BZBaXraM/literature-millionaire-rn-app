@@ -1,5 +1,6 @@
 import React from 'react';
-import { Clock, X } from 'lucide-react-native';
+import { Clock, Radio, X } from 'lucide-react-native';
+import type { TimerHubConnectionState } from '@domain/ports/gameTimerHub';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import {
   Badge,
@@ -19,6 +20,7 @@ interface GameStageHeaderProps {
   remainingSeconds: number;
   progress: number;
   isUrgent: boolean;
+  connectionState?: TimerHubConnectionState;
   onRequestQuit: () => void;
 }
 
@@ -29,6 +31,7 @@ export function GameStageHeader({
   remainingSeconds,
   progress,
   isUrgent,
+  connectionState,
   onRequestQuit,
 }: GameStageHeaderProps) {
   const palette = useAppPalette();
@@ -48,9 +51,14 @@ export function GameStageHeader({
         </Pressable>
 
         <VStack className="flex-1 items-center px-2">
-          <Text size="xs" muted numberOfLines={1}>
-            {quizTitle}
-          </Text>
+          <HStack space="xs" className="items-center">
+            <Text size="xs" muted numberOfLines={1}>
+              {quizTitle}
+            </Text>
+            {connectionState === 'live' ? (
+              <Radio size={11} color={palette.secondary} strokeWidth={2.3} />
+            ) : null}
+          </HStack>
           <Text size="sm" semibold className="text-typography-950">
             Sual {questionNumber} / {totalQuestions}
           </Text>

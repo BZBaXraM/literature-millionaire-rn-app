@@ -69,6 +69,8 @@ export interface QuizResult {
   maxPoints: number;
   quizMode: QuizModeRef;
   review: QuizAnswerReview[];
+  coinsAwarded?: number;
+  coinBalance?: number;
 }
 
 export interface AnswerResult {

@@ -35,10 +35,11 @@ export function AuthScreen() {
   const params = useLocalSearchParams<{ campaignId?: string }>();
   const campaignId = parseCampaignId(params.campaignId);
 
-  const { authRepo, gameRepo, secureStorage } = useContainer();
+  const { authRepo, gameRepo, shopRepo, secureStorage } = useContainer();
   const identity = useAuthStore((s) => s.identity);
   const lastEmail = useAuthStore((s) => s.lastEmail);
   const setIdentity = useAuthStore((s) => s.setIdentity);
+  const setCoinBalance = useAuthStore((s) => s.setCoinBalance);
   const signOut = useAuthStore((s) => s.signOut);
 
   const gameStatus = useGameStore((s) => s.status);
@@ -65,11 +66,26 @@ export function AuthScreen() {
 
   const handleSignedIn = async (next: SignInIdentity) => {
     clearStartError();
-    await setIdentity(next, secureStorage);
+    let enriched: SignInIdentity = next;
+    try {
+      const session = await shopRepo.createPlayerSession(
+        next.method === 'email'
+          ? { signInTicket: next.signInTicket }
+          : { fullName: next.fullName, phoneNumber: next.phoneNumber },
+      );
+      enriched = { ...next, playerToken: session.playerToken };
+      setCoinBalance(session.coinBalance);
+    } catch {
+      // Keep base sign-in identity even if player-session endpoint is temporarily unreachable.
+    }
+    await setIdentity(enriched, secureStorage);
   };
 
   const handleSignOut = async () => {
     clearStartError();
+    if (identity?.playerToken) {
+      void shopRepo.revokePlayerSession(identity.playerToken);
+    }
     await signOut(secureStorage);
   };
 

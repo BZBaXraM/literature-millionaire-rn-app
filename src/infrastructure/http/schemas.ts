@@ -37,6 +37,9 @@ export const CampaignSummarySchema = z.object({
   imageQuestionsPerQuiz: z.number(),
   quizMode: QuizModeSchema,
   book: CampaignBookSchema.nullable(),
+  rewardCoins: z.number().optional(),
+  coinsPerPoint: z.number().optional(),
+  maxRewardCoins: z.number().optional(),
 });
 
 export const CampaignListSchema = z.array(CampaignSummarySchema);
@@ -97,6 +100,8 @@ export const QuizResultSchema = z.object({
   maxPoints: z.number(),
   quizMode: QuizModeRefSchema,
   review: z.array(QuizAnswerReviewSchema),
+  coinsAwarded: z.number().optional(),
+  coinBalance: z.number().optional(),
 });
 
 export const AnswerResultSchema = z.object({
@@ -153,3 +158,77 @@ export const ProblemDetailsSchema = z
     attemptsLeft: z.number().optional(),
   })
   .passthrough();
+
+export const PlayerSessionSchema = z.object({
+  playerToken: z.string().min(1),
+  expiresAtUtc: z.string(),
+  participantId: z.number(),
+  fullName: z.string(),
+  maskedContact: z.string().nullable().optional().transform((v) => v ?? null),
+  coinBalance: z.number(),
+});
+
+export const CoinTransactionSchema = z.object({
+  id: z.number(),
+  amount: z.number(),
+  balanceAfter: z.number(),
+  kind: z.string(),
+  description: z.string(),
+  createdAtUtc: z.string(),
+});
+
+export const WalletSummarySchema = z.object({
+  participantId: z.number(),
+  fullName: z.string(),
+  coinBalance: z.number(),
+  recentTransactions: z.array(CoinTransactionSchema),
+});
+
+export const ShopProductSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  description: z.string(),
+  category: z.string(),
+  priceCoins: z.number(),
+  stockQuantity: z.number().nullable(),
+  inStock: z.boolean(),
+  imageUrl: z.string().nullable().optional().transform((v) => v ?? null),
+  requiresSize: z.boolean(),
+  availableSizes: z.array(z.string()),
+  displayOrder: z.number(),
+});
+
+export const ShopProductListSchema = z.array(ShopProductSchema);
+
+export const ShopOrderSchema = z.object({
+  id: z.number(),
+  orderCode: z.string(),
+  productId: z.number(),
+  productName: z.string(),
+  productImageUrl: z.string().nullable().optional().transform((v) => v ?? null),
+  quantity: z.number(),
+  unitPriceCoins: z.number(),
+  totalCoins: z.number(),
+  selectedSize: z.string().nullable().optional().transform((v) => v ?? null),
+  note: z.string().nullable().optional().transform((v) => v ?? null),
+  status: z.enum(['pending', 'fulfilled', 'cancelled']),
+  createdAtUtc: z.string(),
+  resolvedAtUtc: z.string().nullable().optional().transform((v) => v ?? null),
+});
+
+export const ShopOrderListSchema = z.array(ShopOrderSchema);
+
+export const CreateShopOrderResultSchema = z.object({
+  order: ShopOrderSchema,
+  coinBalance: z.number(),
+});
+
+export const LibraryBookSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  author: z.string(),
+  description: z.string(),
+  coverImageUrl: z.string(),
+});
+
+export const LibraryBookListSchema = z.array(LibraryBookSchema);

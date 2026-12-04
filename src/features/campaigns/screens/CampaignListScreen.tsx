@@ -1,18 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, RefreshControl } from 'react-native';
+import { FlatList, Platform, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   AlertCircle,
+  BookOpen,
   BookOpenCheck,
   ChevronDown,
-  LogIn,
+  Coins,
   Moon,
   Play,
   RefreshCw,
-  Sparkles,
+  ShoppingBag,
   Sun,
   Trophy,
-  UserRound,
 } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
@@ -20,6 +20,10 @@ import { useThemeStore } from '@application/stores/useThemeStore';
 import type { CampaignSummary } from '@domain/models/campaign';
 import { CampaignLoadError, getCampaignErrorCopy } from '@domain/rules/errorClassifier';
 import { formatDateRange } from '@domain/rules/formatting';
+import { BookCover3D } from '@features/books/components/BookCover3D';
+import { BookShelfCarousel } from '@features/books/components/BookShelfCarousel';
+import { DailyQuoteCard } from '@features/books/components/DailyQuoteCard';
+import { useActiveBooks } from '@features/books/hooks/useActiveBooks';
 import { useContainer } from '@infrastructure/di/container';
 import { ActionTileRow } from '@shared/components/ActionTileRow';
 import { AppButton } from '@shared/components/AppButton';
@@ -45,19 +49,24 @@ import { useAvailableCampaigns } from '../hooks/useAvailableCampaigns';
 
 type FilterMode = 'all' | 'live' | 'preview';
 
+const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
+
 export function CampaignListScreen() {
   const router = useRouter();
   const palette = useAppPalette();
   const { secureStorage } = useContainer();
   const identity = useAuthStore((s) => s.identity);
+  const coinBalance = useAuthStore((s) => s.coinBalance);
   const clearStartError = useGameStore((s) => s.clearStartError);
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
 
   const [filter, setFilter] = useState<FilterMode>('all');
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const { data, isLoading, isRefetching, error, refetch } = useAvailableCampaigns();
+  const { data: activeBooks, refetch: refetchBooks } = useActiveBooks();
 
   const campaigns = useMemo(() => data ?? [], [data]);
+  const books = useMemo(() => activeBooks ?? [], [activeBooks]);
   const hasPreview = useMemo(
     () => campaigns.some((c) => c.quizMode.isPreview),
     [campaigns],
@@ -105,6 +114,13 @@ export function CampaignListScreen() {
     });
   };
 
+  const handleOpenBook = (bookId: number) => {
+    router.push({
+      pathname: '/book/[bookId]',
+      params: { bookId: String(bookId) },
+    });
+  };
+
   const errorCopy =
     error instanceof CampaignLoadError
       ? getCampaignErrorCopy(error.kind)
@@ -117,145 +133,213 @@ export function CampaignListScreen() {
 
   const listHeader = (
     <VStack space="lg" className="pt-2 pb-5">
-      {/* Top greeting header — Avatar + Welcome back / Name + circular utility button */}
-      <HStack className="items-center justify-between">
+      {/* Editorial Greeting Header + Gilded Coin Pill + Theme Toggle */}
+      <HStack className="items-center justify-between gap-2">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Profilə keç"
           onPress={() => router.push('/(tabs)/profile')}
-          className="flex-row items-center gap-3 flex-1 pr-3"
+          className="flex-row items-center gap-3 flex-1 pr-2"
         >
-          <Avatar size="md">
-            <AvatarFallbackText>
+          <Avatar
+            size="md"
+            style={{
+              backgroundColor: palette.accentSoft,
+              borderColor: palette.accent,
+              borderWidth: 1,
+            }}
+          >
+            <AvatarFallbackText style={{ color: palette.accent }}>
               {identity ? getInitials(identity.fullName) : 'K2'}
             </AvatarFallbackText>
           </Avatar>
           <VStack className="flex-1">
-            <Text size="xs" muted>
-              Xoş gəldiniz,
+            <Text size="2xs" semibold style={{ color: palette.accent, letterSpacing: 1.1 }}>
+              KİTABXANA 2.0
             </Text>
-            <Text size="md" semibold className="text-typography-950" numberOfLines={1}>
-              {identity ? identity.fullName : 'Kitabxana 2.0'}
+            <Text
+              size="md"
+              semibold
+              className="text-typography-950"
+              style={{ fontFamily: SERIF_FONT }}
+              numberOfLines={1}
+            >
+              {identity ? identity.fullName : 'Xoş gəldiniz, Oxucu'}
             </Text>
           </VStack>
         </Pressable>
 
-        <Pressable
-          testID="home-theme-toggle-btn"
-          accessibilityRole="button"
-          accessibilityLabel={palette.mode === 'dark' ? 'Açıq mövzuya keç' : 'Tünd mövzuya keç'}
-          onPress={() => void toggleTheme(palette.mode, secureStorage)}
-          className="w-11 h-11 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
-        >
-          {palette.mode === 'dark' ? (
-            <Sun size={18} color={palette.text} strokeWidth={1.9} />
-          ) : (
-            <Moon size={18} color={palette.text} strokeWidth={1.9} />
-          )}
-        </Pressable>
+        <HStack space="xs" className="items-center">
+          <Pressable
+            testID="home-coin-pill"
+            accessibilityRole="button"
+            accessibilityLabel="Koin mağazasına keç"
+            onPress={() => router.push('/(tabs)/shop')}
+            className="flex-row items-center gap-1.5 rounded-full px-3 py-2 border active:opacity-80"
+            style={{
+              backgroundColor: palette.accentSoft,
+              borderColor: palette.accent,
+            }}
+          >
+            <Coins size={14} color={palette.accent} strokeWidth={2.2} />
+            <Text
+              size="xs"
+              semibold
+              style={{ color: palette.accent, fontVariant: ['tabular-nums'] }}
+            >
+              {coinBalance !== null ? `${coinBalance}` : 'Mağaza'}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            testID="home-theme-toggle-btn"
+            accessibilityRole="button"
+            accessibilityLabel={palette.mode === 'dark' ? 'Krem Perqament mövzusu' : 'Gecə Kitabxanası mövzusu'}
+            onPress={() => void toggleTheme(palette.mode, secureStorage)}
+            className="w-10 h-10 rounded-full bg-background-0 border border-outline-200 items-center justify-center active:opacity-75"
+          >
+            {palette.mode === 'dark' ? (
+              <Sun size={17} color={palette.accent} strokeWidth={1.9} />
+            ) : (
+              <Moon size={17} color={palette.primary} strokeWidth={1.9} />
+            )}
+          </Pressable>
+        </HStack>
       </HStack>
 
-      {/* Signature Iridescent Aura Hero Card */}
+      {/* Editorial Featured Literary Hero Card */}
       {featuredCampaign ? (
         <VStack space="md">
-          <AuraMeshCard variant="card" testID="home-aura-card" className="min-h-[192px] justify-between">
-            <HStack className="items-center justify-between">
+          <AuraMeshCard variant="card" testID="home-aura-card" className="min-h-[214px] justify-between">
+            <HStack className="items-center justify-between gap-2">
               <Pressable
                 testID="home-campaign-switcher"
                 accessibilityRole="button"
                 accessibilityLabel="Seçilmiş yarışı dəyiş"
                 onPress={handleCycleFeatured}
-                className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 active:opacity-80"
-                style={{ backgroundColor: '#F5F5F7' }}
+                className="flex-row items-center gap-1.5 rounded-full px-3.5 py-1.5 active:opacity-80"
+                style={{ backgroundColor: 'rgba(246, 242, 233, 0.94)' }}
               >
                 <Text
                   size="xs"
                   semibold
-                  style={{ color: '#0D0D0F' }}
+                  style={{ color: '#142621' }}
                   numberOfLines={1}
                 >
-                  {featuredCampaign.quizMode.isPreview ? 'Sınaq yarışı' : 'Aktiv yarış'}
+                  {featuredCampaign.quizMode.isPreview ? 'Sınaq yarışı' : 'Seçilmiş yarış'}
                   {campaigns.length > 1
                     ? ` · ${(featuredIndex % campaigns.length) + 1}/${campaigns.length}`
                     : ''}
                 </Text>
                 {campaigns.length > 1 ? (
-                  <ChevronDown size={14} color="#0D0D0F" strokeWidth={2.2} />
+                  <ChevronDown size={13} color="#142621" strokeWidth={2.2} />
                 ) : null}
               </Pressable>
 
-              {/* Translucent dual-ring mark */}
-              <HStack className="items-center">
-                <Box
-                  className="w-6 h-6 rounded-full"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.45)' }}
-                />
-                <Box
-                  className="w-6 h-6 rounded-full -ml-2.5"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.28)' }}
-                />
-              </HStack>
+              {(featuredCampaign.maxRewardCoins ?? 0) > 0 ? (
+                <HStack
+                  space="xs"
+                  className="items-center rounded-full px-3 py-1.5"
+                  style={{
+                    backgroundColor: 'rgba(240, 194, 107, 0.2)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(240, 194, 107, 0.45)',
+                  }}
+                >
+                  <Coins size={13} color="#F3CF82" strokeWidth={2.2} />
+                  <Text size="xs" semibold style={{ color: '#F3CF82' }}>
+                    +{featuredCampaign.maxRewardCoins} koin
+                  </Text>
+                </HStack>
+              ) : null}
             </HStack>
 
-            <VStack space="xs" className="mt-10">
-              <Text size="xs" style={{ color: 'rgba(255,255,255,0.82)' }} numberOfLines={1}>
-                {featuredCampaign.book
-                  ? `${featuredCampaign.book.title} · ${featuredCampaign.book.author}`
-                  : formatDateRange(featuredCampaign.startDate, featuredCampaign.endDate)}
-              </Text>
-              <HStack className="items-end justify-between gap-2">
-                <VStack className="flex-1">
-                  <Text
-                    className="text-[28px] leading-9 font-medium tracking-tight"
-                    style={{ color: '#FFFFFF' }}
-                    numberOfLines={1}
-                  >
-                    {featuredCampaign.quizMode.title}
-                  </Text>
-                  <Text
-                    size="xs"
-                    style={{ color: 'rgba(255,255,255,0.78)', fontVariant: ['tabular-nums'] }}
-                  >
-                    {featuredCampaign.questionCount} sual · Keçid: {featuredCampaign.passingScore} düzgün
-                  </Text>
-                </VStack>
-                <Center
-                  className="w-9 h-9 rounded-full"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
+            <HStack space="md" className="items-end mt-5">
+              <VStack space="xs" className="flex-1">
+                <Text
+                  size="2xs"
+                  semibold
+                  style={{ color: '#F3CF82', letterSpacing: 1.2 }}
+                  numberOfLines={1}
                 >
-                  <Sparkles size={16} color="#FFFFFF" strokeWidth={1.9} />
-                </Center>
-              </HStack>
-            </VStack>
+                  {featuredCampaign.book
+                    ? featuredCampaign.book.author.toUpperCase()
+                    : formatDateRange(featuredCampaign.startDate, featuredCampaign.endDate)}
+                </Text>
+                <Text
+                  className="text-[24px] leading-7"
+                  style={{ color: '#F6F2E9', fontFamily: SERIF_FONT, fontWeight: '600' }}
+                  numberOfLines={2}
+                >
+                  {featuredCampaign.book ? featuredCampaign.book.title : featuredCampaign.quizMode.title}
+                </Text>
+                <Text
+                  size="xs"
+                  style={{ color: 'rgba(246, 242, 233, 0.8)' }}
+                  numberOfLines={2}
+                >
+                  {featuredCampaign.book
+                    ? featuredCampaign.quizMode.title
+                    : featuredCampaign.quizMode.description}
+                </Text>
+                <Text
+                  size="2xs"
+                  style={{ color: 'rgba(243, 207, 130, 0.88)', fontVariant: ['tabular-nums'], marginTop: 4 }}
+                >
+                  {featuredCampaign.questionCount} sual · Keçid: {featuredCampaign.passingScore} düzgün
+                </Text>
+              </VStack>
+
+              {featuredCampaign.book ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${featuredCampaign.book.title} haqqında`}
+                  onPress={() => handleOpenBook(featuredCampaign.book!.id)}
+                  className="active:opacity-90"
+                >
+                  <BookCover3D
+                    coverImageUrl={featuredCampaign.book.coverImageUrl}
+                    title={featuredCampaign.book.title}
+                    author={featuredCampaign.book.author}
+                    width={86}
+                    height={124}
+                    showRibbon
+                  />
+                </Pressable>
+              ) : null}
+            </HStack>
           </AuraMeshCard>
 
-          {/* 3-Tile Action Strip: Dark | Dark | Crisp White CTA */}
+          {/* 3-Tile Action Strip */}
           <ActionTileRow
             testID="home-action-row"
             items={[
               {
                 id: 'leaderboard',
                 label: 'Reytinq',
-                icon: <Trophy size={19} color={palette.text} strokeWidth={1.8} />,
+                icon: <Trophy size={18} color={palette.accent} strokeWidth={1.9} />,
                 onPress: () => handleLeaderboard(featuredCampaign),
                 testID: 'home-action-leaderboard',
               },
               {
-                id: 'account',
-                label: identity ? 'Profil' : 'Daxil ol',
-                icon: identity ? (
-                  <UserRound size={19} color={palette.text} strokeWidth={1.8} />
+                id: 'shop',
+                label: featuredCampaign.book ? 'Kitab' : 'Mağaza',
+                icon: featuredCampaign.book ? (
+                  <BookOpen size={18} color={palette.text} strokeWidth={1.9} />
                 ) : (
-                  <LogIn size={19} color={palette.text} strokeWidth={1.8} />
+                  <ShoppingBag size={18} color={palette.accent} strokeWidth={1.9} />
                 ),
-                onPress: () => router.push(identity ? '/(tabs)/profile' : '/auth'),
+                onPress: () =>
+                  featuredCampaign.book
+                    ? handleOpenBook(featuredCampaign.book.id)
+                    : router.push('/(tabs)/shop'),
                 testID: 'home-action-account',
               },
               {
                 id: 'play',
                 label: 'Başla',
                 primary: true,
-                icon: <Play size={19} color={palette.onPrimary} strokeWidth={2} />,
+                icon: <Play size={18} color={palette.onPrimary} fill={palette.onPrimary} />,
                 onPress: () => handlePlay(featuredCampaign),
                 testID: 'home-action-play',
               },
@@ -264,11 +348,21 @@ export function CampaignListScreen() {
         </VStack>
       ) : null}
 
+      {/* Daily Azerbaijani Literary Quote */}
+      <DailyQuoteCard />
+
+      {/* Horizontal Book Shelf */}
+      <BookShelfCarousel books={books} onSelectBook={(b) => handleOpenBook(b.id)} />
+
       {/* Section header */}
       {campaigns.length > 0 ? (
         <HStack className="items-center justify-between pt-1">
-          <Heading size="lg" className="text-typography-950 font-medium">
-            Bütün yarışlar
+          <Heading
+            size="lg"
+            className="text-typography-950"
+            style={{ fontFamily: SERIF_FONT }}
+          >
+            Bilik yarışları
           </Heading>
 
           {hasLive && hasPreview ? (
@@ -342,13 +436,16 @@ export function CampaignListScreen() {
         keyExtractor={(item) => String(item.campaignId)}
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 118 }}
-        ItemSeparatorComponent={() => <Box className="h-2.5" />}
+        contentContainerStyle={{ paddingBottom: 124 }}
+        ItemSeparatorComponent={() => <Box className="h-3" />}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => void refetch()}
-            tintColor={palette.text}
+            onRefresh={() => {
+              void refetch();
+              void refetchBooks();
+            }}
+            tintColor={palette.accent}
           />
         }
         renderItem={({ item, index }) => (

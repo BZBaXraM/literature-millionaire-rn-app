@@ -4,11 +4,13 @@ export type SignInIdentity =
       fullName: string;
       email: string;
       signInTicket: string;
+      playerToken?: string | null;
     }
   | {
       method: 'dev';
       fullName: string;
       phoneNumber: string;
+      playerToken?: string | null;
     };
 
 export interface EmailLoginStarted {

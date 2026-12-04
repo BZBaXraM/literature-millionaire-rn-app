@@ -11,14 +11,37 @@ import { useAppPalette } from '@shared/theme/useAppPalette';
 import { GluestackUIProvider } from '@shared/ui';
 
 function AppHydrator() {
-  const { secureStorage } = useContainer();
+  const { secureStorage, shopRepo } = useContainer();
   const hydrateAuth = useAuthStore((s) => s.hydrate);
   const hydrateTheme = useThemeStore((s) => s.hydrate);
+  const identity = useAuthStore((s) => s.identity);
+  const setCoinBalance = useAuthStore((s) => s.setCoinBalance);
 
   useEffect(() => {
     void hydrateAuth(secureStorage);
     void hydrateTheme(secureStorage);
   }, [hydrateAuth, hydrateTheme, secureStorage]);
+
+  useEffect(() => {
+    if (!identity) return;
+    const auth = identity.playerToken
+      ? { playerToken: identity.playerToken }
+      : identity.method === 'email'
+        ? { signInTicket: identity.signInTicket }
+        : null;
+    if (!auth) return;
+
+    const controller = new AbortController();
+    void shopRepo
+      .getWallet(auth, controller.signal)
+      .then((w) => {
+        if (!controller.signal.aborted) setCoinBalance(w.coinBalance);
+      })
+      .catch(() => {
+        // Offline or expired session; handled gracefully on Shop screen.
+      });
+    return () => controller.abort();
+  }, [identity, setCoinBalance, shopRepo]);
 
   return null;
 }
@@ -39,6 +62,7 @@ function AppNavigator() {
       <Stack.Screen name="game/index" options={{ gestureEnabled: false }} />
       <Stack.Screen name="game/result" options={{ gestureEnabled: false }} />
       <Stack.Screen name="leaderboard/[campaignId]" />
+      <Stack.Screen name="book/[bookId]" />
     </Stack>
   );
 }

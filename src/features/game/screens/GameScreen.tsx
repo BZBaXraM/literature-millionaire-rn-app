@@ -26,9 +26,10 @@ const QUESTION_INPUT_GUARD_MS = 400;
 export function GameScreen() {
   const router = useRouter();
   const palette = useAppPalette();
-  const { gameRepo, haptics, secureStorage } = useContainer();
+  const { gameRepo, gameTimerHub, haptics, secureStorage } = useContainer();
 
   const status = useGameStore((s) => s.status);
+  const sessionId = useGameStore((s) => s.sessionId);
   const campaignId = useGameStore((s) => s.campaignId);
   const quizMode = useGameStore((s) => s.quizMode);
   const questionNumber = useGameStore((s) => s.questionNumber);
@@ -68,8 +69,6 @@ export function GameScreen() {
     questionShownAtRef.current = Date.now();
   }, [question?.id]);
 
-  const timer = useQuestionTimer(deadlineMs, secondsPerQuestion, status === 'playing');
-
   const scheduleAdvance = useCallback(
     (result: AnswerResult) => {
       clearTimers();
@@ -93,6 +92,31 @@ export function GameScreen() {
     },
     [gameRepo, haptics, scheduleAdvance],
   );
+
+  const timer = useQuestionTimer(deadlineMs, secondsPerQuestion, status === 'playing', {
+    sessionId,
+    questionId: question?.id ?? null,
+    timerHub: gameTimerHub,
+    onServerExpired: (expiredQuestionId) => {
+      if (status !== 'playing' || !question || question.id !== expiredQuestionId || phase !== 'open') {
+        return;
+      }
+      void triggerTimeout(0);
+    },
+  });
+
+  // Subtle haptic heartbeat on the final 3 seconds.
+  const lastHapticSecRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (status !== 'playing' || phase !== 'open') {
+      lastHapticSecRef.current = null;
+      return;
+    }
+    if (timer.remainingSeconds <= 3 && timer.remainingSeconds > 0 && lastHapticSecRef.current !== timer.remainingSeconds) {
+      lastHapticSecRef.current = timer.remainingSeconds;
+      haptics.selection();
+    }
+  }, [status, phase, timer.remainingSeconds, haptics]);
 
   useEffect(() => {
     if (status !== 'playing' || !question || phase !== 'open') {
@@ -182,6 +206,7 @@ export function GameScreen() {
         remainingSeconds={timer.remainingSeconds}
         progress={timer.progress}
         isUrgent={timer.isUrgent}
+        connectionState={timer.connectionState}
         onRequestQuit={handleQuit}
       />
 

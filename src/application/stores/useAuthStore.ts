@@ -13,8 +13,10 @@ export interface AuthState {
   identity: SignInIdentity | null;
   hydrated: boolean;
   lastEmail: LastEmailInput;
+  coinBalance: number | null;
   hydrate: (storage: SecureStoragePort) => Promise<void>;
   setIdentity: (identity: SignInIdentity, storage: SecureStoragePort) => Promise<void>;
+  setCoinBalance: (balance: number | null) => void;
   setLastEmail: (fullName: string, email: string) => void;
   signOut: (storage: SecureStoragePort) => Promise<void>;
   resetForTests: () => void;
@@ -37,6 +39,7 @@ function parseStoredIdentity(raw: string | null): SignInIdentity | null {
         fullName: record.fullName,
         email: record.email,
         signInTicket: record.signInTicket,
+        ...(typeof record.playerToken === 'string' ? { playerToken: record.playerToken } : {}),
       };
     }
     if (
@@ -48,6 +51,7 @@ function parseStoredIdentity(raw: string | null): SignInIdentity | null {
         method: 'dev',
         fullName: record.fullName,
         phoneNumber: record.phoneNumber,
+        ...(typeof record.playerToken === 'string' ? { playerToken: record.playerToken } : {}),
       };
     }
     return null;
@@ -60,6 +64,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   identity: null,
   hydrated: false,
   lastEmail: { fullName: '', email: '' },
+  coinBalance: null,
 
   hydrate: async (storage) => {
     try {
@@ -94,12 +99,16 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
+  setCoinBalance: (coinBalance) => {
+    set({ coinBalance });
+  },
+
   setLastEmail: (fullName, email) => {
     set({ lastEmail: { fullName, email } });
   },
 
   signOut: async (storage) => {
-    set({ identity: null });
+    set({ identity: null, coinBalance: null });
     try {
       await storage.deleteItem(AUTH_IDENTITY_STORAGE_KEY);
     } catch {
@@ -112,6 +121,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       identity: null,
       hydrated: false,
       lastEmail: { fullName: '', email: '' },
+      coinBalance: null,
     });
   },
 }));

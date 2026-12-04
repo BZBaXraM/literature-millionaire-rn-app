@@ -1,14 +1,14 @@
 import React, { type ComponentProps } from 'react';
 import type { Tabs } from 'expo-router';
-import { BarChart2, LayoutGrid, UserRound } from 'lucide-react-native';
+import { BookOpen, ShoppingBag, Trophy, UserRound } from 'lucide-react-native';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import { Box, HStack, Pressable } from '@shared/ui';
+import { Box, HStack, Pressable, Text } from '@shared/ui';
 
 type TabBarRenderer = NonNullable<ComponentProps<typeof Tabs>['tabBar']>;
 export type FloatingTabBarProps = Parameters<TabBarRenderer>[0];
 
 /**
- * Floating matte charcoal pill bottom dock with solid off-white active icon circle.
+ * Floating editorial library pill dock with 4 labeled sections and gilded active indicator.
  */
 export function FloatingTabBar({
   state,
@@ -22,16 +22,16 @@ export function FloatingTabBar({
   return (
     <Box
       pointerEvents="box-none"
-      className="absolute left-0 right-0 bottom-0 items-center px-5"
+      className="absolute left-0 right-0 bottom-0 items-center px-4"
       style={{ paddingBottom: Math.max(insets.bottom, 12) }}
     >
       <HStack
         testID="floating-tab-bar"
-        className="w-full max-w-[340px] h-[66px] rounded-full bg-background-0 border border-outline-200 px-2.5 items-center justify-between"
+        className="w-full max-w-[380px] h-[68px] rounded-full bg-background-0 border border-outline-200 px-2 items-center justify-between"
         style={{
           shadowColor: '#000000',
           shadowOffset: { width: 0, height: 10 },
-          shadowOpacity: 0.35,
+          shadowOpacity: palette.mode === 'dark' ? 0.42 : 0.14,
           shadowRadius: 20,
           elevation: 12,
         }}
@@ -62,12 +62,15 @@ export function FloatingTabBar({
 
           const renderIcon = () => {
             if (route.name === 'index') {
-              return <LayoutGrid size={21} color={iconColor} strokeWidth={1.9} />;
+              return <BookOpen size={19} color={iconColor} strokeWidth={1.9} />;
+            }
+            if (route.name === 'shop') {
+              return <ShoppingBag size={19} color={iconColor} strokeWidth={1.9} />;
             }
             if (route.name === 'analytics') {
-              return <BarChart2 size={21} color={iconColor} strokeWidth={1.9} />;
+              return <Trophy size={19} color={iconColor} strokeWidth={1.9} />;
             }
-            return <UserRound size={21} color={iconColor} strokeWidth={1.9} />;
+            return <UserRound size={19} color={iconColor} strokeWidth={1.9} />;
           };
 
           return (
@@ -78,11 +81,23 @@ export function FloatingTabBar({
               accessibilityLabel={label}
               accessibilityState={{ selected: isFocused }}
               onPress={onPress}
-              className={`will-change-pressable w-[52px] h-[52px] rounded-full items-center justify-center ${
+              className={`will-change-pressable flex-1 h-[54px] rounded-full items-center justify-center gap-0.5 ${
                 isFocused ? 'bg-primary-600' : 'bg-transparent active:opacity-70'
               }`}
             >
               {renderIcon()}
+              <Text
+                size="2xs"
+                semibold={isFocused}
+                style={{
+                  color: isFocused ? palette.onPrimary : palette.textMuted,
+                  fontSize: 10,
+                  lineHeight: 12,
+                }}
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
             </Pressable>
           );
         })}

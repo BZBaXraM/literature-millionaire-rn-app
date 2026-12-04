@@ -13,7 +13,13 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Yarışlar',
+          title: 'Kəşf et',
+        }}
+      />
+      <Tabs.Screen
+        name="shop"
+        options={{
+          title: 'Mağaza',
         }}
       />
       <Tabs.Screen

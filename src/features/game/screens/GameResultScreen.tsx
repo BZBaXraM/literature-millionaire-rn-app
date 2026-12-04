@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
-import { Award, CheckCircle2, Home, Trophy } from 'lucide-react-native';
+import { Award, CheckCircle2, Coins, Home, ShoppingBag, Trophy } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { useGameStore } from '@application/stores/useGameStore';
 import { formatRank } from '@domain/rules/formatting';
 import { useLeaderboardQuery } from '@features/leaderboard/hooks/useLeaderboardQuery';
-import { useContainer } from '@infrastructure/di/container';
 import { ActionTileRow } from '@shared/components/ActionTileRow';
 import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
 import { SegmentedPill } from '@shared/components/SegmentedPill';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import { Card, Heading, HStack, Text, VStack } from '@shared/ui';
+import { Box, Card, Heading, HStack, Pressable, Text, VStack } from '@shared/ui';
 import { AnswerReviewList } from '../components/AnswerReviewList';
 import { ScoreRing } from '../components/ScoreRing';
 import { TopFivePreview } from '../components/TopFivePreview';
@@ -22,10 +21,15 @@ type ResultTab = 'answers' | 'top';
 export function GameResultScreen() {
   const router = useRouter();
   const palette = useAppPalette();
-  const { secureStorage } = useContainer();
   const result = useGameStore((s) => s.result);
   const resetGame = useGameStore((s) => s.reset);
-  const signOut = useAuthStore((s) => s.signOut);
+  const setCoinBalance = useAuthStore((s) => s.setCoinBalance);
+
+  useEffect(() => {
+    if (typeof result?.coinBalance === 'number') {
+      setCoinBalance(result.coinBalance);
+    }
+  }, [result?.coinBalance, setCoinBalance]);
 
   const [tab, setTab] = useState<ResultTab>(() =>
     result && result.review.length > 0 ? 'answers' : 'top',
@@ -39,9 +43,13 @@ export function GameResultScreen() {
   }
 
   const handleGoHome = () => {
-    void signOut(secureStorage);
     resetGame();
     router.replace('/');
+  };
+
+  const handleOpenShop = () => {
+    resetGame();
+    router.replace('/(tabs)/shop');
   };
 
   const handleFullLeaderboard = () => {
@@ -94,6 +102,49 @@ export function GameResultScreen() {
             </Text>
           </VStack>
         </AuraMeshCard>
+
+        {/* Celebratory Gilded Coin Reward Card */}
+        {result.passed && (result.coinsAwarded ?? 0) > 0 ? (
+          <AuraMeshCard variant="gold" testID="result-coins-card" className="py-4 px-5">
+            <HStack className="items-center justify-between gap-3">
+              <HStack space="sm" className="items-center flex-1">
+                <Box
+                  className="w-11 h-11 rounded-full items-center justify-center"
+                  style={{ backgroundColor: 'rgba(240, 194, 107, 0.22)' }}
+                >
+                  <Coins size={22} color="#F3CF82" strokeWidth={2} />
+                </Box>
+                <VStack className="flex-1">
+                  <Text size="2xs" semibold style={{ color: '#F3CF82', letterSpacing: 1 }}>
+                    KOİN MÜKAFATI
+                  </Text>
+                  <Text
+                    className="text-xl font-bold"
+                    style={{ color: '#FFFFFF', fontVariant: ['tabular-nums'] }}
+                  >
+                    +{result.coinsAwarded} koin qazandınız!
+                  </Text>
+                  <Text size="xs" style={{ color: 'rgba(255,255,255,0.78)' }}>
+                    Ümumi balans: {result.coinBalance ?? result.coinsAwarded} koin
+                  </Text>
+                </VStack>
+              </HStack>
+
+              <Pressable
+                testID="result-open-shop-btn"
+                accessibilityRole="button"
+                onPress={handleOpenShop}
+                className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2.5 active:opacity-80"
+                style={{ backgroundColor: '#F3CF82' }}
+              >
+                <ShoppingBag size={14} color="#1A1308" strokeWidth={2.2} />
+                <Text size="xs" semibold style={{ color: '#1A1308' }}>
+                  Mağaza
+                </Text>
+              </Pressable>
+            </HStack>
+          </AuraMeshCard>
+        ) : null}
 
         {/* Action Strip */}
         <ActionTileRow

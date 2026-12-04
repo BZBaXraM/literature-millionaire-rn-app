@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Play, Trophy } from 'lucide-react-native';
+import { Award, Coins, Play, Trophy } from 'lucide-react-native';
 import type { CampaignSummary } from '@domain/models/campaign';
 import { formatDateRange } from '@domain/rules/formatting';
 import { AppImage } from '@shared/components/AppImage';
@@ -33,7 +33,7 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
     <VStack
       testID={`campaign-card-${campaign.campaignId}`}
       space="sm"
-      className="py-3.5 px-4 rounded-[22px] bg-background-0"
+      className="py-4 px-4 rounded-[24px] bg-background-0 border border-outline-200"
     >
       <HStack space="md" className="items-center">
         <Center
@@ -64,6 +64,14 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
             {campaign.questionCount} sual · Keçid {campaign.passingScore} ·{' '}
             {formatDateRange(campaign.startDate, campaign.endDate)}
           </Text>
+          {(campaign.maxRewardCoins ?? 0) > 0 ? (
+            <HStack space="xs" className="items-center mt-0.5">
+              <Coins size={12} color={palette.accent} strokeWidth={2.2} />
+              <Text size="2xs" semibold style={{ color: palette.accent }}>
+                +{campaign.maxRewardCoins} koin-ə qədər
+              </Text>
+            </HStack>
+          ) : null}
         </VStack>
 
         <HStack space="xs" className="items-center">

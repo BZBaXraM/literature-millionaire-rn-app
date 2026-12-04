@@ -1,8 +1,9 @@
 import React from 'react';
-import { ScrollView } from 'react-native';
+import { Platform, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   CheckCircle2,
+  Coins,
   LogIn,
   LogOut,
   Mail,
@@ -10,6 +11,7 @@ import {
   Moon,
   Phone,
   ShieldCheck,
+  ShoppingBag,
   Smartphone,
   Sun,
   UserRound,
@@ -31,21 +33,28 @@ import {
   Divider,
   Heading,
   HStack,
+  Pressable,
   Text,
   VStack,
 } from '@shared/ui';
 import { getInitials } from '@shared/utils/initials';
 
+const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
+
 export function ProfileScreen() {
   const router = useRouter();
   const palette = useAppPalette();
-  const { secureStorage } = useContainer();
+  const { secureStorage, shopRepo } = useContainer();
   const identity = useAuthStore((s) => s.identity);
+  const coinBalance = useAuthStore((s) => s.coinBalance);
   const signOut = useAuthStore((s) => s.signOut);
   const themePreference = useThemeStore((s) => s.preference);
   const setThemePreference = useThemeStore((s) => s.setPreference);
 
   const handleSignOut = () => {
+    if (identity?.playerToken) {
+      void shopRepo.revokePlayerSession(identity.playerToken);
+    }
     void signOut(secureStorage);
   };
 
@@ -76,40 +85,82 @@ export function ProfileScreen() {
       >
         {identity ? (
           <VStack space="md" testID="profile-signed-in-card">
-            <AuraMeshCard variant="hero" className="items-center justify-center min-h-[176px]">
+            <AuraMeshCard variant="hero" className="items-center justify-center min-h-[196px]">
               <VStack space="sm" className="items-center">
+                <Text size="2xs" semibold style={{ color: '#F3CF82', letterSpacing: 1.8 }}>
+                  OXUCU KARTI · KİTABXANA 2.0
+                </Text>
+
                 <Avatar
                   size="lg"
                   style={{
-                    backgroundColor: 'rgba(255,255,255,0.22)',
-                    borderColor: 'rgba(255,255,255,0.38)',
+                    backgroundColor: 'rgba(243, 207, 130, 0.2)',
+                    borderColor: 'rgba(243, 207, 130, 0.55)',
+                    borderWidth: 1.5,
                   }}
                 >
-                  <AvatarFallbackText style={{ color: '#FFFFFF' }}>
+                  <AvatarFallbackText style={{ color: '#F6F2E9' }}>
                     {getInitials(identity.fullName)}
                   </AvatarFallbackText>
                 </Avatar>
 
                 <Text
-                  className="text-2xl font-medium text-center tracking-tight"
-                  style={{ color: '#FFFFFF' }}
+                  className="text-2xl text-center tracking-tight"
+                  style={{ color: '#F6F2E9', fontFamily: SERIF_FONT, fontWeight: '600' }}
                   numberOfLines={1}
                 >
                   {identity.fullName}
                 </Text>
 
-                <HStack
-                  space="xs"
-                  className="items-center rounded-full px-3.5 py-1.5"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.22)' }}
-                >
-                  <CheckCircle2 size={13} color="#FFFFFF" />
-                  <Text size="xs" semibold style={{ color: '#FFFFFF' }}>
-                    {methodLabel}
-                  </Text>
+                <HStack space="xs" className="items-center">
+                  <HStack
+                    space="xs"
+                    className="items-center rounded-full px-3 py-1.5"
+                    style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
+                  >
+                    <CheckCircle2 size={12} color="#F6F2E9" />
+                    <Text size="xs" semibold style={{ color: '#F6F2E9' }}>
+                      {methodLabel}
+                    </Text>
+                  </HStack>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push('/(tabs)/shop')}
+                    className="flex-row items-center gap-1.5 rounded-full px-3.5 py-1.5"
+                    style={{ backgroundColor: '#F3CF82' }}
+                  >
+                    <Coins size={13} color="#1A1308" strokeWidth={2.2} />
+                    <Text size="xs" semibold style={{ color: '#1A1308', fontVariant: ['tabular-nums'] }}>
+                      {coinBalance ?? 0} koin
+                    </Text>
+                  </Pressable>
                 </HStack>
               </VStack>
             </AuraMeshCard>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/(tabs)/shop')}
+              className="rounded-[20px] px-4 py-3.5 bg-background-0 border border-outline-200 flex-row items-center justify-between active:opacity-80"
+            >
+              <HStack space="sm" className="items-center">
+                <Center className="w-10 h-10 rounded-full" style={{ backgroundColor: palette.accentSoft }}>
+                  <ShoppingBag size={18} color={palette.accent} />
+                </Center>
+                <VStack>
+                  <Text size="sm" semibold className="text-typography-950">
+                    Koin Mağazası və Sifarişlərim
+                  </Text>
+                  <Text size="xs" muted>
+                    Mayka, qələm və oxucu hədiyyələri
+                  </Text>
+                </VStack>
+              </HStack>
+              <Text size="sm" semibold style={{ color: palette.accent }}>
+                {coinBalance ?? 0} ✦
+              </Text>
+            </Pressable>
 
             <Card variant="elevated" size="md" className="gap-0 p-0 overflow-hidden">
               <HStack space="md" className="items-center px-4 py-4">

@@ -32,4 +32,7 @@ export interface CampaignSummary {
   imageQuestionsPerQuiz: number;
   quizMode: QuizMode;
   book: CampaignBook | null;
+  rewardCoins?: number;
+  coinsPerPoint?: number;
+  maxRewardCoins?: number;
 }
