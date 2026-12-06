@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Platform } from 'react-native';
 import { Feather, RefreshCw } from 'lucide-react-native';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import { Box, HStack, Pressable, Text, VStack } from '@shared/ui';
 
 interface LiteraryQuote {
@@ -43,8 +43,6 @@ const LITERARY_QUOTES: readonly LiteraryQuote[] = [
   },
 ];
 
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
-
 export function DailyQuoteCard() {
   const palette = useAppPalette();
   const daySeed = new Date().getDate() % LITERARY_QUOTES.length;
@@ -76,9 +74,9 @@ export function DailyQuoteCard() {
           accessibilityRole="button"
           accessibilityLabel="Növbəti sitat"
           onPress={() => setOffset((n) => n + 1)}
-          className="w-8 h-8 rounded-full bg-background-100 items-center justify-center active:opacity-70"
+          className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-70"
         >
-          <RefreshCw size={13} color={palette.textMuted} strokeWidth={2} />
+          <RefreshCw size={14} color={palette.textMuted} strokeWidth={2} />
         </Pressable>
       </HStack>
 

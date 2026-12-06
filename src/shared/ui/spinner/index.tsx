@@ -4,5 +4,12 @@ import { useAppPalette } from '@shared/theme/useAppPalette';
 
 export function Spinner({ color, size = 'small', ...props }: ActivityIndicatorProps) {
   const palette = useAppPalette();
-  return <ActivityIndicator color={color ?? palette.primary} size={size} {...props} />;
+  return (
+    <ActivityIndicator
+      color={color ?? palette.accent}
+      size={size}
+      accessibilityLabel="Yüklənir"
+      {...props}
+    />
+  );
 }

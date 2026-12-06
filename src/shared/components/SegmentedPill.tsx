@@ -1,10 +1,10 @@
-import React, { type ReactNode } from 'react';
+import React from 'react';
+import { useAppPalette } from '@shared/theme/useAppPalette';
 import { HStack, Pressable, Text } from '@shared/ui';
 
 export interface SegmentedPillOption<T extends string> {
   id: T;
   label: string;
-  icon?: (active: boolean) => ReactNode;
   testID?: string;
 }
 
@@ -28,6 +28,7 @@ export function SegmentedPill<T extends string>({
   className,
   testID,
 }: SegmentedPillProps<T>) {
+  const palette = useAppPalette();
   const trackBg = surface === 'inset' ? 'bg-background-100' : 'bg-background-0';
 
   return (
@@ -46,11 +47,11 @@ export function SegmentedPill<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(opt.id)}
-            className={`flex-1 flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-full ${
+            android_ripple={{ color: active ? palette.primaryBorder : palette.border }}
+            className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-full ${
               active ? 'bg-primary-600' : 'bg-transparent'
             }`}
           >
-            {opt.icon ? opt.icon(active) : null}
             <Text
               size="sm"
               semibold={active}

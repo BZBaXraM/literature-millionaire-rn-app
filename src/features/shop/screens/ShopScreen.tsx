@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Platform, RefreshControl, ScrollView } from 'react-native';
+import { FlatList, RefreshControl, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   AlertCircle,
@@ -18,6 +18,7 @@ import { SafeScreen } from '@shared/components/SafeScreen';
 import { SegmentedPill } from '@shared/components/SegmentedPill';
 import { TopNavBar } from '@shared/components/TopNavBar';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import {
   Badge,
   BadgeText,
@@ -41,8 +42,6 @@ import {
 } from '../hooks/useShopQueries';
 
 type ShopTab = 'catalog' | 'orders' | 'history';
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 export function ShopScreen() {
   const router = useRouter();
@@ -187,8 +186,9 @@ export function ShopScreen() {
               <Pressable
                 key={cat}
                 accessibilityRole="button"
+                accessibilityState={{ selected: active }}
                 onPress={() => setCategory(cat)}
-                className="rounded-full px-4 py-2 border"
+                className="rounded-full px-4 min-h-[44px] justify-center border"
                 style={{
                   backgroundColor: active ? palette.accent : palette.surface,
                   borderColor: active ? palette.accent : palette.border,

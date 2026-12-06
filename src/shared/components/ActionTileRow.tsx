@@ -1,4 +1,5 @@
 import React, { type ReactNode } from 'react';
+import { useAppPalette } from '@shared/theme/useAppPalette';
 import { HStack, Pressable, Text } from '@shared/ui';
 
 export interface ActionTileItem {
@@ -22,6 +23,8 @@ interface ActionTileRowProps {
  * 3-tile rounded-square action strip (two matte dark tiles + one crisp high-contrast CTA tile).
  */
 export function ActionTileRow({ items, compact = false, testID }: ActionTileRowProps) {
+  const palette = useAppPalette();
+
   return (
     <HStack space="sm" className="w-full" testID={testID}>
       {items.map((item) => {
@@ -36,6 +39,7 @@ export function ActionTileRow({ items, compact = false, testID }: ActionTileRowP
             accessibilityState={{ disabled: isDisabled }}
             disabled={isDisabled}
             onPress={item.onPress}
+            android_ripple={{ color: isPrimary ? palette.primaryBorder : palette.border }}
             className={`flex-1 items-center justify-center rounded-[20px] ${
               compact ? 'h-[62px] px-3' : 'h-[78px] px-3 gap-2'
             } ${

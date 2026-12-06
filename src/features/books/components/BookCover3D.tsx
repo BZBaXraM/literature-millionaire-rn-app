@@ -1,8 +1,9 @@
 import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { BookOpen } from 'lucide-react-native';
 import { AppImage } from '@shared/components/AppImage';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import { Box, Text } from '@shared/ui';
 
 interface BookCover3DProps {
@@ -13,8 +14,6 @@ interface BookCover3DProps {
   height?: number;
   showRibbon?: boolean;
 }
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 /**
  * Tactile hardcover book presentation: realistic spine crease, subtle paper-block right edge,

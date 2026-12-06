@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   CheckCircle2,
@@ -7,13 +7,10 @@ import {
   LogIn,
   LogOut,
   Mail,
-  MonitorSmartphone,
-  Moon,
   Phone,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
-  Sun,
   UserRound,
 } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
@@ -25,6 +22,7 @@ import { SafeScreen } from '@shared/components/SafeScreen';
 import { SegmentedPill } from '@shared/components/SegmentedPill';
 import { TopNavBar } from '@shared/components/TopNavBar';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import {
   Avatar,
   AvatarFallbackText,
@@ -38,8 +36,6 @@ import {
   VStack,
 } from '@shared/ui';
 import { getInitials } from '@shared/utils/initials';
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 export function ProfileScreen() {
   const router = useRouter();
@@ -81,7 +77,7 @@ export function ProfileScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 118, gap: 18 }}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 124, gap: 18 }}
       >
         {identity ? (
           <VStack space="md" testID="profile-signed-in-card">
@@ -252,42 +248,9 @@ export function ProfileScreen() {
             onChange={(pref) => void setThemePreference(pref, secureStorage)}
             surface="inset"
             options={[
-              {
-                id: 'dark',
-                label: 'Tünd',
-                testID: 'theme-option-dark',
-                icon: (active) => (
-                  <Moon
-                    size={14}
-                    color={active ? palette.onPrimary : palette.textSecondary}
-                    strokeWidth={2}
-                  />
-                ),
-              },
-              {
-                id: 'light',
-                label: 'Açıq',
-                testID: 'theme-option-light',
-                icon: (active) => (
-                  <Sun
-                    size={14}
-                    color={active ? palette.onPrimary : palette.textSecondary}
-                    strokeWidth={2}
-                  />
-                ),
-              },
-              {
-                id: 'system',
-                label: 'Sistem',
-                testID: 'theme-option-system',
-                icon: (active) => (
-                  <MonitorSmartphone
-                    size={14}
-                    color={active ? palette.onPrimary : palette.textSecondary}
-                    strokeWidth={2}
-                  />
-                ),
-              },
+              { id: 'dark', label: 'Tünd', testID: 'theme-option-dark' },
+              { id: 'light', label: 'Açıq', testID: 'theme-option-light' },
+              { id: 'system', label: 'Sistem', testID: 'theme-option-system' },
             ]}
           />
 

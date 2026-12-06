@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BookOpen, Coins, Play, Sparkles, Trophy } from 'lucide-react-native';
 import { useGameStore } from '@application/stores/useGameStore';
@@ -9,11 +9,10 @@ import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
 import { TopNavBar } from '@shared/components/TopNavBar';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import { Box, Card, Heading, HStack, Spinner, Text, VStack } from '@shared/ui';
 import { BookCover3D } from '../components/BookCover3D';
 import { useActiveBooks } from '../hooks/useActiveBooks';
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 export function BookDetailScreen() {
   const router = useRouter();

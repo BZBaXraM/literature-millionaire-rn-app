@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la /Users/baxram/RiderProjects/literature-millionaire)",
+      "Read(//Users/baxram/RiderProjects/literature-millionaire/**)",
+      "Bash(echo \"=== app/ ===\" && find app -type f | head -60 && echo \"=== src/ ===\" && find src -type f | head -100 && echo \"=== __tests__ ===\" && find __tests__ -type f && echo \"=== __mocks__ ===\" && find __mocks__ -type f && echo \"=== .claude ===\" && find .claude -type f)",
+      "Bash(git log --oneline -25 && echo \"=== branch ===\" && git branch -a && echo \"=== docs ===\" && ls ../docs && echo \"=== gemini head ===\" && head -60 ../GEMINI.md)",
+      "Bash(ls -a | grep -iE 'eas|env|readme' ; echo \"--- gitignore ---\" ; cat .gitignore ; echo \"--- docs guide head ---\" ; head -80 ../docs/mobile-react-native-guide.md)",
+      "Bash(which bun; bun --version 2>/dev/null; ls src; ls node_modules/.package-lock.json 2>/dev/null && echo \"npm-style node_modules\"; ls -d node_modules/.bun 2>/dev/null; echo \"--- tracked lockfiles ---\"; git ls-files | grep -iE 'lock|env')",
+      "Bash(git diff --stat AGENTS.md && git diff AGENTS.md | head -120)"
+    ]
+  }
+}

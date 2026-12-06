@@ -68,6 +68,8 @@ export function GameStageHeader({
           action={isUrgent ? 'error' : 'muted'}
           variant="outline"
           size="md"
+          accessibilityRole="timer"
+          accessibilityLabel={`Qalan vaxt: ${remainingSeconds} saniyə`}
           className="min-w-[84px] justify-center px-3 py-2"
         >
           <Clock

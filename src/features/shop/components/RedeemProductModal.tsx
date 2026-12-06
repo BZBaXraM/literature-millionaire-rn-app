@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Platform, ScrollView } from 'react-native';
+import { Modal, ScrollView } from 'react-native';
 import { AlertCircle, CheckCircle2, Coins, Minus, Plus, X } from 'lucide-react-native';
 import type { ShopOrder, ShopProduct } from '@domain/models/shop';
 import { AppButton } from '@shared/components/AppButton';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import {
   Alert,
   AlertText,
@@ -31,8 +32,6 @@ interface RedeemProductModalProps {
     note: string | null;
   }) => void;
 }
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 export function RedeemProductModal({
   product,
@@ -139,7 +138,7 @@ export function RedeemProductModal({
                     accessibilityRole="button"
                     accessibilityLabel="Bağla"
                     onPress={onClose}
-                    className="w-9 h-9 rounded-full bg-background-100 items-center justify-center"
+                    className="w-11 h-11 rounded-full bg-background-100 items-center justify-center"
                   >
                     <X size={18} color={palette.text} />
                   </Pressable>
@@ -163,8 +162,10 @@ export function RedeemProductModal({
                           <Pressable
                             key={s}
                             accessibilityRole="button"
+                            accessibilityLabel={`Ölçü ${s}`}
+                            accessibilityState={{ selected: active }}
                             onPress={() => setSize(s)}
-                            className="min-w-[48px] px-4 py-2.5 rounded-full items-center border"
+                            className="min-w-[48px] min-h-[44px] px-4 rounded-full items-center justify-center border"
                             style={{
                               backgroundColor: active ? palette.accent : palette.surfaceMuted,
                               borderColor: active ? palette.accent : palette.border,
@@ -191,8 +192,9 @@ export function RedeemProductModal({
                   <HStack space="sm" className="items-center">
                     <Pressable
                       accessibilityRole="button"
+                      accessibilityLabel="Miqdarı azalt"
                       onPress={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="w-9 h-9 rounded-full bg-background-100 items-center justify-center"
+                      className="w-11 h-11 rounded-full bg-background-100 items-center justify-center"
                     >
                       <Minus size={16} color={palette.text} />
                     </Pressable>
@@ -206,8 +208,9 @@ export function RedeemProductModal({
                     </Text>
                     <Pressable
                       accessibilityRole="button"
+                      accessibilityLabel="Miqdarı artır"
                       onPress={() => setQuantity((q) => Math.min(maxQty, q + 1))}
-                      className="w-9 h-9 rounded-full bg-background-100 items-center justify-center"
+                      className="w-11 h-11 rounded-full bg-background-100 items-center justify-center"
                     >
                       <Plus size={16} color={palette.text} />
                     </Pressable>

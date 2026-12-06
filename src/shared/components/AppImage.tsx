@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { ImageStyle, StyleProp, ViewStyle } from 'react-native';
-import { Image, type ImageContentFit } from 'expo-image';
+import { Image, type ImageContentFit, type ImageLoadEventData } from 'expo-image';
 import { resolveAssetUrl } from '@domain/rules/formatting';
 import { FALLBACK_API_BASE_URL } from '@infrastructure/config/env';
 import { useContainer } from '@infrastructure/di/container';
@@ -14,6 +14,7 @@ interface AppImageProps {
   style?: StyleProp<ImageStyle>;
   fallbackStyle?: StyleProp<ViewStyle>;
   fallbackLabel?: string;
+  onLoad?: (event: ImageLoadEventData) => void;
 }
 
 export function AppImage({
@@ -23,6 +24,7 @@ export function AppImage({
   style,
   fallbackStyle,
   fallbackLabel,
+  onLoad,
 }: AppImageProps) {
   const { apiBaseUrl, assetsBaseUrl } = useContainer();
   const primaryUri = resolveAssetUrl(apiBaseUrl, relativeUrl, assetsBaseUrl);
@@ -61,6 +63,7 @@ export function AppImage({
       accessibilityLabel={alt ?? fallbackLabel ?? undefined}
       contentFit={contentFit}
       transition={200}
+      onLoad={onLoad}
       onError={() => {
         if (stage === 'primary' && fallbackUri && fallbackUri !== primaryUri) {
           setLoadState({ key: primaryUri, stage: 'fallback' });

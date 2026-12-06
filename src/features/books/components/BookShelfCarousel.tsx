@@ -1,8 +1,9 @@
 import React from 'react';
-import { FlatList, Platform } from 'react-native';
+import { FlatList } from 'react-native';
 import { BookOpen, ChevronRight } from 'lucide-react-native';
 import type { LibraryBook } from '@domain/models/book';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import { Box, Heading, HStack, Pressable, Text, VStack } from '@shared/ui';
 import { BookCover3D } from './BookCover3D';
 
@@ -10,8 +11,6 @@ interface BookShelfCarouselProps {
   books: LibraryBook[];
   onSelectBook: (book: LibraryBook) => void;
 }
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 export function BookShelfCarousel({ books, onSelectBook }: BookShelfCarouselProps) {
   const palette = useAppPalette();

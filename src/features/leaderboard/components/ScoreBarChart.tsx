@@ -69,6 +69,7 @@ export function ScoreBarChart({
           <Pressable
             testID="chart-campaign-selector"
             accessibilityRole="button"
+            accessibilityLabel={`Kampaniya: ${selectorLabel}`}
             onPress={onPressSelector}
             className="flex-row items-center gap-1.5 rounded-full bg-background-100 border border-outline-100 px-3.5 py-2 active:opacity-75 max-w-[155px]"
           >

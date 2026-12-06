@@ -256,7 +256,7 @@ export function LeaderboardScreen() {
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => void refetch()}
-            tintColor={palette.text}
+            tintColor={palette.accent}
           />
         }
         renderItem={({ item }) => <LeaderboardRow entry={item} />}

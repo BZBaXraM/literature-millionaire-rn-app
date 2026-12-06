@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { type LayoutChangeEvent } from 'react-native';
 import { Check } from 'lucide-react-native';
 import {
   ANSWER_OPTIONS,
@@ -17,6 +18,9 @@ interface QuestionCardProps {
   onSelect: (option: AnswerOption) => void;
 }
 
+const IMAGE_PLACEHOLDER_HEIGHT = 196;
+const IMAGE_MAX_HEIGHT = 240;
+
 export function QuestionCard({
   question,
   disabled,
@@ -24,8 +28,25 @@ export function QuestionCard({
   onSelect,
 }: QuestionCardProps) {
   const palette = useAppPalette();
-  const hasImage = typeof question.imageUrl === 'string' && question.imageUrl.trim().length > 0;
+  const imageUrl =
+    typeof question.imageUrl === 'string' && question.imageUrl.trim().length > 0
+      ? question.imageUrl
+      : null;
   const isLongText = question.text.length > 100;
+
+  const [availableWidth, setAvailableWidth] = useState(0);
+  const [loadedImage, setLoadedImage] = useState<{ url: string; ratio: number } | null>(null);
+
+  const imageRatio =
+    loadedImage && loadedImage.url === imageUrl ? loadedImage.ratio : null;
+  const imageHeight =
+    imageRatio && availableWidth > 0
+      ? Math.min(availableWidth / imageRatio, IMAGE_MAX_HEIGHT)
+      : IMAGE_PLACEHOLDER_HEIGHT;
+
+  const handleImageLayout = (event: LayoutChangeEvent) => {
+    setAvailableWidth(event.nativeEvent.layout.width);
+  };
 
   return (
     <VStack space="lg">
@@ -43,14 +64,28 @@ export function QuestionCard({
           </Badge>
         </HStack>
 
-        {hasImage ? (
-          <Box className="rounded-[18px] overflow-hidden bg-background-100">
-            <AppImage
-              relativeUrl={question.imageUrl}
-              alt={question.imageAltText ?? question.text}
-              contentFit="contain"
-              style={{ width: '100%', height: 196 }}
-            />
+        {imageUrl ? (
+          <Box className="w-full" onLayout={handleImageLayout}>
+            <Box
+              className="rounded-[18px] overflow-hidden bg-background-100 self-center"
+              style={{
+                height: imageHeight,
+                width: imageRatio ? imageHeight * imageRatio : '100%',
+              }}
+            >
+              <AppImage
+                relativeUrl={imageUrl}
+                alt={question.imageAltText ?? question.text}
+                contentFit="contain"
+                onLoad={(event) => {
+                  const { width, height } = event.source;
+                  if (width > 0 && height > 0) {
+                    setLoadedImage({ url: imageUrl, ratio: width / height });
+                  }
+                }}
+                style={{ width: '100%', height: '100%' }}
+              />
+            </Box>
           </Box>
         ) : null}
 
@@ -76,6 +111,7 @@ export function QuestionCard({
               accessibilityState={{ disabled, selected: isSelected }}
               disabled={disabled}
               onPress={() => onSelect(letter)}
+              android_ripple={{ color: isSelected ? palette.primaryBorder : palette.border }}
               className={`min-h-[64px] rounded-[20px] px-4 py-3.5 flex-row items-center gap-3.5 ${
                 isSelected
                   ? 'bg-primary-600'

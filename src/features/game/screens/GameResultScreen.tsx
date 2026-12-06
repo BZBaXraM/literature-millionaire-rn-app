@@ -161,7 +161,7 @@ export function GameResultScreen() {
                   {
                     id: 'leaderboard',
                     testID: 'result-leaderboard-btn',
-                    label: 'Tam lider cədvəli',
+                    label: 'Reytinq',
                     primary: true,
                     icon: <Trophy size={19} color={palette.onPrimary} strokeWidth={2} />,
                     onPress: handleFullLeaderboard,

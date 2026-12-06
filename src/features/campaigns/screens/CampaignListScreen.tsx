@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Platform, RefreshControl } from 'react-native';
+import { FlatList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   AlertCircle,
@@ -30,6 +30,7 @@ import { AppButton } from '@shared/components/AppButton';
 import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import {
   Avatar,
   AvatarFallbackText,
@@ -48,8 +49,6 @@ import { CampaignCard } from '../components/CampaignCard';
 import { useAvailableCampaigns } from '../hooks/useAvailableCampaigns';
 
 type FilterMode = 'all' | 'live' | 'preview';
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 export function CampaignListScreen() {
   const router = useRouter();
@@ -175,7 +174,7 @@ export function CampaignListScreen() {
             accessibilityRole="button"
             accessibilityLabel="Koin mağazasına keç"
             onPress={() => router.push('/(tabs)/shop')}
-            className="flex-row items-center gap-1.5 rounded-full px-3 py-2 border active:opacity-80"
+            className="flex-row items-center gap-1.5 rounded-full px-3 min-h-[44px] border active:opacity-80"
             style={{
               backgroundColor: palette.accentSoft,
               borderColor: palette.accent,
@@ -196,7 +195,7 @@ export function CampaignListScreen() {
             accessibilityRole="button"
             accessibilityLabel={palette.mode === 'dark' ? 'Krem Perqament mövzusu' : 'Gecə Kitabxanası mövzusu'}
             onPress={() => void toggleTheme(palette.mode, secureStorage)}
-            className="w-10 h-10 rounded-full bg-background-0 border border-outline-200 items-center justify-center active:opacity-75"
+            className="w-11 h-11 rounded-full bg-background-0 border border-outline-200 items-center justify-center active:opacity-75"
           >
             {palette.mode === 'dark' ? (
               <Sun size={17} color={palette.accent} strokeWidth={1.9} />
@@ -368,8 +367,9 @@ export function CampaignListScreen() {
           {hasLive && hasPreview ? (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={`Filtr: ${filterLabel}`}
               onPress={handleCycleFilter}
-              className="flex-row items-center gap-1 py-1 px-2"
+              className="flex-row items-center gap-1 min-h-[44px] px-3"
             >
               <Text size="xs" muted>
                 {filterLabel} ({filteredCampaigns.length})

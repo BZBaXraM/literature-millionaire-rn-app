@@ -226,6 +226,7 @@ export function AnalyticsHubScreen() {
           </Heading>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Tam lider cədvəlinə bax"
             onPress={() =>
               router.push({
                 pathname: '/leaderboard/[campaignId]',
@@ -249,13 +250,13 @@ export function AnalyticsHubScreen() {
         keyExtractor={(item) => `${item.rank}-${item.completedAtUtc}`}
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 118 }}
+        contentContainerStyle={{ paddingBottom: 124 }}
         ItemSeparatorComponent={() => <Box className="h-2.5" />}
         refreshControl={
           <RefreshControl
             refreshing={leaderboardQuery.isRefetching}
             onRefresh={handleRefresh}
-            tintColor={palette.text}
+            tintColor={palette.accent}
           />
         }
         renderItem={({ item }) => <LeaderboardRow entry={item} />}

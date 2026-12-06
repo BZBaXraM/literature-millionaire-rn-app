@@ -1,9 +1,9 @@
 import React from 'react';
-import { Platform } from 'react-native';
 import { BookMarked, Coins, Gift, PenTool, Shirt } from 'lucide-react-native';
 import type { ShopProduct } from '@domain/models/shop';
 import { AppImage } from '@shared/components/AppImage';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import { Box, Center, HStack, Pressable, Text, VStack } from '@shared/ui';
 
 interface ProductCardProps {
@@ -12,8 +12,6 @@ interface ProductCardProps {
   isSignedIn: boolean;
   onPress: (product: ShopProduct) => void;
 }
-
-const SERIF_FONT = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 
 function CategoryGlyph({ category, color }: { category: string; color: string }) {
   const lower = category.toLowerCase();

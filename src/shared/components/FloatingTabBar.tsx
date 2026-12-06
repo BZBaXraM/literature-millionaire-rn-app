@@ -27,6 +27,7 @@ export function FloatingTabBar({
     >
       <HStack
         testID="floating-tab-bar"
+        accessibilityRole="tablist"
         className="w-full max-w-[380px] h-[68px] rounded-full bg-background-0 border border-outline-200 px-2 items-center justify-between"
         style={{
           shadowColor: '#000000',
@@ -81,19 +82,18 @@ export function FloatingTabBar({
               accessibilityLabel={label}
               accessibilityState={{ selected: isFocused }}
               onPress={onPress}
+              android_ripple={{ color: isFocused ? palette.primaryBorder : palette.border }}
               className={`will-change-pressable flex-1 h-[54px] rounded-full items-center justify-center gap-0.5 ${
-                isFocused ? 'bg-primary-600' : 'bg-transparent active:opacity-70'
+                isFocused
+                  ? 'bg-primary-600 active:opacity-80'
+                  : 'bg-transparent active:opacity-70'
               }`}
             >
               {renderIcon()}
               <Text
                 size="2xs"
                 semibold={isFocused}
-                style={{
-                  color: isFocused ? palette.onPrimary : palette.textMuted,
-                  fontSize: 10,
-                  lineHeight: 12,
-                }}
+                style={{ color: isFocused ? palette.onPrimary : palette.textMuted }}
                 numberOfLines={1}
               >
                 {label}

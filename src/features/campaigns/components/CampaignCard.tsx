@@ -80,7 +80,8 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
             accessibilityRole="button"
             accessibilityLabel={`${campaign.quizMode.title} lider cədvəli`}
             onPress={() => onLeaderboard(campaign)}
-            className="w-10 h-10 rounded-full bg-background-100 items-center justify-center active:opacity-75"
+            android_ripple={{ color: palette.border }}
+            className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
           >
             <Trophy size={16} color={palette.textSecondary} strokeWidth={1.9} />
           </Pressable>
@@ -90,7 +91,8 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
             accessibilityRole="button"
             accessibilityLabel={`${campaign.quizMode.title} oyna`}
             onPress={() => onPlay(campaign)}
-            className="h-10 px-4 rounded-full bg-primary-600 flex-row items-center justify-center gap-1.5 active:opacity-80"
+            android_ripple={{ color: palette.primaryBorder }}
+            className="h-11 px-4 rounded-full bg-primary-600 flex-row items-center justify-center gap-1.5 active:opacity-80"
           >
             <Play size={13} color={palette.onPrimary} fill={palette.onPrimary} />
             <Text size="xs" semibold className="text-typography-0">

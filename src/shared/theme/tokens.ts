@@ -1,3 +1,11 @@
+import { Platform } from 'react-native';
+
+export const SERIF_FONT = Platform.select({
+  ios: 'Georgia',
+  android: 'serif',
+  default: 'Georgia',
+});
+
 export interface AppPalette {
   mode: 'light' | 'dark';
   canvas: string;
@@ -103,19 +111,3 @@ export const lightPalette: AppPalette = {
   warningSoft: '#FEF7E6',
   white: '#FFFFFF',
 };
-
-export const spacing = {
-  xs: 6,
-  sm: 10,
-  md: 16,
-  lg: 22,
-  xl: 28,
-} as const;
-
-export const radii = {
-  sm: 12,
-  md: 18,
-  lg: 24,
-  xl: 28,
-  pill: 999,
-} as const;
