@@ -27,7 +27,7 @@ export interface QuestionTimerHubOptions {
 }
 
 interface AnchoredServerTick {
-  questionId: number;
+  sessionId: string;
   remainingMs: number;
   receivedAtMs: number;
 }
@@ -47,12 +47,12 @@ export function useQuestionTimer(
   onExpiredRef.current = hubOptions?.onServerExpired;
 
   const sessionId = hubOptions?.sessionId ?? null;
-  const questionId = hubOptions?.questionId ?? null;
   const timerHub = hubOptions?.timerHub ?? null;
 
+  // Keep the SignalR anchor continuously across question transitions for the shared 60s quiz timer.
   useEffect(() => {
-    setAnchor((prev) => (prev && prev.questionId !== questionId ? null : prev));
-  }, [questionId]);
+    setAnchor((prev) => (prev && prev.sessionId !== sessionId ? null : prev));
+  }, [sessionId]);
 
   // SignalR subscription scoped to the active quiz session.
   useEffect(() => {
@@ -66,7 +66,7 @@ export function useQuestionTimer(
       onTimerSync(tick) {
         const now = Date.now();
         setAnchor({
-          questionId: tick.questionId,
+          sessionId: tick.sessionId,
           remainingMs: Math.max(0, tick.remainingMs),
           receivedAtMs: now,
         });
@@ -75,7 +75,7 @@ export function useQuestionTimer(
       onQuestionExpired(evt) {
         const now = Date.now();
         setAnchor({
-          questionId: evt.questionId,
+          sessionId: evt.sessionId,
           remainingMs: 0,
           receivedAtMs: now,
         });
@@ -129,7 +129,7 @@ export function useQuestionTimer(
   }, [active, deadlineMs, hasAnchor]);
 
   let remainingMs: number;
-  if (anchor && questionId !== null && anchor.questionId === questionId) {
+  if (anchor && sessionId !== null && anchor.sessionId === sessionId) {
     const elapsed = Math.max(0, nowMs - anchor.receivedAtMs);
     remainingMs = Math.max(0, anchor.remainingMs - elapsed);
   } else {

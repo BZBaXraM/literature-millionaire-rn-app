@@ -62,7 +62,7 @@ const initialState: GameSessionState = {
   questionNumber: 0,
   totalQuestions: 0,
   passingScore: 0,
-  secondsPerQuestion: 30,
+  secondsPerQuestion: 60,
   question: null,
   deadlineMs: null,
   phase: 'open',

@@ -39,5 +39,5 @@ export function computeRemainingSeconds(
 }
 
 export function computeUrgentThresholdSeconds(totalSeconds: number): number {
-  return Math.max(5, Math.round(totalSeconds / 3));
+  return Math.min(15, Math.max(5, Math.round(totalSeconds / 3)));
 }

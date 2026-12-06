@@ -19,7 +19,7 @@ import { QuestionCard } from '../components/QuestionCard';
 import { SessionExpiredView } from '../components/SessionExpiredView';
 import { useQuestionTimer } from '../hooks/useQuestionTimer';
 
-const TRANSITION_MS = 1100;
+const TRANSITION_MS = 450;
 const TIMEOUT_RETRY_MS = 2000;
 const QUESTION_INPUT_GUARD_MS = 400;
 
@@ -97,8 +97,8 @@ export function GameScreen() {
     sessionId,
     questionId: question?.id ?? null,
     timerHub: gameTimerHub,
-    onServerExpired: (expiredQuestionId) => {
-      if (status !== 'playing' || !question || question.id !== expiredQuestionId || phase !== 'open') {
+    onServerExpired: () => {
+      if (status !== 'playing' || !question || phase !== 'open') {
         return;
       }
       void triggerTimeout(0);
@@ -230,7 +230,7 @@ export function GameScreen() {
             )}
             <AlertText>
               {timedOut
-                ? 'Vaxt bitdi — növbəti suala keçilir…'
+                ? 'Vaxt bitdi — nəticələr hazırlanır…'
                 : 'Cavab qeydə alındı — növbəti suala keçilir…'}
             </AlertText>
           </Alert>

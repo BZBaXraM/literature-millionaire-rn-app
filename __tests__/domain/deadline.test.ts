@@ -47,6 +47,7 @@ describe('deadline domain rules', () => {
     it('computes urgent threshold scaling with totalSeconds', () => {
       expect(computeUrgentThresholdSeconds(10)).toBe(5);
       expect(computeUrgentThresholdSeconds(30)).toBe(10);
+      expect(computeUrgentThresholdSeconds(60)).toBe(15);
     });
   });
 });
