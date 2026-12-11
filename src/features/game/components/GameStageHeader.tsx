@@ -45,7 +45,7 @@ export function GameStageHeader({
           accessibilityRole="button"
           accessibilityLabel="Yarışdan çıx"
           onPress={onRequestQuit}
-          className="w-11 h-11 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
+          className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
         >
           <X size={18} color={palette.text} strokeWidth={2} />
         </Pressable>

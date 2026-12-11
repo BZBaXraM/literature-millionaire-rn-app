@@ -112,7 +112,7 @@ export function QuestionCard({
               disabled={disabled}
               onPress={() => onSelect(letter)}
               android_ripple={{ color: isSelected ? palette.primaryBorder : palette.border }}
-              className={`min-h-[64px] rounded-[20px] px-4 py-3.5 flex-row items-center gap-3.5 ${
+              className={`min-h-[64px] rounded-[16px] px-4 py-3.5 flex-row items-center gap-3.5 ${
                 isSelected
                   ? 'bg-primary-600'
                   : 'bg-background-0 border border-outline-100'

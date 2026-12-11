@@ -67,7 +67,7 @@ export function BookDetailScreen() {
               >
                 {book.title}
               </Text>
-              <Text size="sm" style={{ color: '#F3CF82' }}>
+              <Text size="sm" style={{ color: '#E3C77E' }}>
                 {book.author}
               </Text>
             </VStack>

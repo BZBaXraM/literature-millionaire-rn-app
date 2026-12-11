@@ -18,7 +18,7 @@ const UIInput = createInput({
 });
 
 const inputStyle = tva({
-  base: 'flex-row items-center rounded-[18px] bg-background-100 border border-outline-100 overflow-hidden',
+  base: 'flex-row items-center rounded-[14px] bg-background-100 border border-outline-100 overflow-hidden',
   variants: {
     size: {
       sm: 'min-h-[44px]',

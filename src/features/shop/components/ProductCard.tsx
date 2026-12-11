@@ -39,7 +39,7 @@ export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCa
       accessibilityLabel={`${product.name}, ${product.priceCoins} koin`}
       disabled={disabled}
       onPress={() => onPress(product)}
-      className={`flex-1 rounded-[24px] bg-background-0 border border-outline-200 overflow-hidden active:opacity-85 ${
+      className={`flex-1 rounded-[20px] bg-background-0 border border-outline-100 overflow-hidden active:opacity-85 ${
         disabled ? 'opacity-60' : ''
       }`}
     >
@@ -66,10 +66,10 @@ export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCa
         <HStack
           space="xs"
           className="absolute top-2.5 right-2.5 items-center rounded-full px-2.5 py-1"
-          style={{ backgroundColor: '#122220', borderWidth: 1, borderColor: 'rgba(240,194,107,0.5)' }}
+          style={{ backgroundColor: '#16211F', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }}
         >
-          <Coins size={12} color="#F3CF82" strokeWidth={2.2} />
-          <Text size="xs" semibold style={{ color: '#F3CF82', fontVariant: ['tabular-nums'] }}>
+          <Coins size={12} color="#E3C77E" strokeWidth={2.2} />
+          <Text size="xs" semibold style={{ color: '#E3C77E', fontVariant: ['tabular-nums'] }}>
             {product.priceCoins}
           </Text>
         </HStack>
@@ -109,7 +109,7 @@ export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCa
           </Text>
 
           <Box
-            className="rounded-full py-2 items-center"
+            className="rounded-[12px] py-2 items-center"
             style={{
               backgroundColor:
                 disabled || (isSignedIn && !canAfford)

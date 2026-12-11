@@ -75,7 +75,7 @@ export function GameResultScreen() {
         <AuraMeshCard variant="hero" className="items-center gap-4 py-7">
           <HStack
             className="rounded-full px-3.5 py-1.5 self-center"
-            style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}
+            style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
           >
             <Text size="xs" semibold style={{ color: '#FFFFFF' }}>
               {result.quizMode.title}
@@ -110,12 +110,12 @@ export function GameResultScreen() {
               <HStack space="sm" className="items-center flex-1">
                 <Box
                   className="w-11 h-11 rounded-full items-center justify-center"
-                  style={{ backgroundColor: 'rgba(240, 194, 107, 0.22)' }}
+                  style={{ backgroundColor: 'rgba(227, 199, 126, 0.16)' }}
                 >
-                  <Coins size={22} color="#F3CF82" strokeWidth={2} />
+                  <Coins size={22} color="#E3C77E" strokeWidth={2} />
                 </Box>
                 <VStack className="flex-1">
-                  <Text size="2xs" semibold style={{ color: '#F3CF82', letterSpacing: 1 }}>
+                  <Text size="2xs" semibold style={{ color: '#E3C77E', letterSpacing: 1 }}>
                     KOİN MÜKAFATI
                   </Text>
                   <Text
@@ -135,10 +135,10 @@ export function GameResultScreen() {
                 accessibilityRole="button"
                 onPress={handleOpenShop}
                 className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2.5 active:opacity-80"
-                style={{ backgroundColor: '#F3CF82' }}
+                style={{ backgroundColor: '#E3C77E' }}
               >
-                <ShoppingBag size={14} color="#1A1308" strokeWidth={2.2} />
-                <Text size="xs" semibold style={{ color: '#1A1308' }}>
+                <ShoppingBag size={14} color="#211A0F" strokeWidth={2.2} />
+                <Text size="xs" semibold style={{ color: '#211A0F' }}>
                   Mağaza
                 </Text>
               </Pressable>

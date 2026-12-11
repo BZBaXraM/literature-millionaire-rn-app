@@ -18,7 +18,8 @@ interface SegmentedPillProps<T extends string> {
 }
 
 /**
- * Full-width pill segmented switcher with high-contrast active pill.
+ * Full-width segmented switcher: flat inset track with a single filled
+ * active segment. All options are always visible (no hidden cycling).
  */
 export function SegmentedPill<T extends string>({
   options,
@@ -29,12 +30,12 @@ export function SegmentedPill<T extends string>({
   testID,
 }: SegmentedPillProps<T>) {
   const palette = useAppPalette();
-  const trackBg = surface === 'inset' ? 'bg-background-100' : 'bg-background-0';
+  const trackBg = surface === 'inset' ? 'bg-background-100' : 'bg-background-100';
 
   return (
     <HStack
       testID={testID}
-      className={`${trackBg} rounded-full p-1 gap-1 border border-outline-100 ${
+      className={`${trackBg} rounded-[16px] p-1 gap-1 ${
         className ?? ''
       }`.trim()}
     >
@@ -48,7 +49,7 @@ export function SegmentedPill<T extends string>({
             accessibilityState={{ selected: active }}
             onPress={() => onChange(opt.id)}
             android_ripple={{ color: active ? palette.primaryBorder : palette.border }}
-            className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-full ${
+            className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-[12px] ${
               active ? 'bg-primary-600' : 'bg-transparent'
             }`}
           >

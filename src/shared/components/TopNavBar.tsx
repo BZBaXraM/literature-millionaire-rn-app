@@ -12,8 +12,8 @@ interface TopNavBarProps {
 }
 
 /**
- * Minimal navigation header: circular matte icon button left, centered crisp title,
- * optional circular icon button right.
+ * Minimal navigation header: quiet circular icon button left, centered title,
+ * optional circular icon button right. No borders — soft surface only.
  */
 export function TopNavBar({
   title,
@@ -35,7 +35,7 @@ export function TopNavBar({
             accessibilityRole="button"
             accessibilityLabel="Geri"
             onPress={onBack}
-            className="w-11 h-11 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
+            className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
           >
             <ArrowLeft size={19} color={palette.text} strokeWidth={2} />
           </Pressable>

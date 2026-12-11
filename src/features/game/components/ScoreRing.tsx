@@ -19,9 +19,11 @@ export function ScoreRing({ correct, total, passed, onAura = false }: ScoreRingP
   const ratio = total > 0 ? Math.max(0, Math.min(1, correct / total)) : 0;
   const strokeDashoffset = circumference * (1 - ratio);
 
-  const trackColor = onAura ? 'rgba(255,255,255,0.22)' : palette.border;
+  const trackColor = onAura ? 'rgba(255,255,255,0.16)' : palette.border;
   const activeColor = onAura
-    ? '#FFFFFF'
+    ? passed
+      ? palette.success
+      : '#E3C77E'
     : passed
       ? palette.success
       : palette.accent;

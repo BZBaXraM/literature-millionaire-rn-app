@@ -1,6 +1,4 @@
-import React, { useId, useState } from 'react';
-import { StyleSheet } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react-native';
 import type { LeaderboardEntry } from '@domain/models/leaderboard';
 import { useAppPalette } from '@shared/theme/useAppPalette';
@@ -23,8 +21,8 @@ function shortBarLabel(entry: LeaderboardEntry): string {
 }
 
 /**
- * Interactive dark vertical bar chart with periwinkle gradient highlight and
- * crisp floating callout pill above the selected bar.
+ * Interactive vertical bar chart: flat bars, one accent-filled active bar
+ * with a small callout pill above it.
  */
 export function ScoreBarChart({
   entries,
@@ -33,8 +31,6 @@ export function ScoreBarChart({
   testID = 'score-bar-chart',
 }: ScoreBarChartProps) {
   const palette = useAppPalette();
-  const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const gradId = `bar-grad-${rawId}`;
   const visible = entries.slice(0, MAX_BARS);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -71,7 +67,7 @@ export function ScoreBarChart({
             accessibilityRole="button"
             accessibilityLabel={`Kampaniya: ${selectorLabel}`}
             onPress={onPressSelector}
-            className="flex-row items-center gap-1.5 rounded-full bg-background-100 border border-outline-100 px-3.5 py-2 active:opacity-75 max-w-[155px]"
+            className="flex-row items-center gap-1.5 rounded-full bg-background-100 px-3.5 py-2 active:opacity-75 max-w-[155px]"
           >
             <Text size="xs" semibold className="text-typography-900" numberOfLines={1}>
               {selectorLabel}
@@ -118,30 +114,12 @@ export function ScoreBarChart({
                 ) : null}
 
                 <Box
-                  className="w-full max-w-[36px] rounded-[11px] overflow-hidden"
+                  className="w-full max-w-[36px] rounded-[8px]"
                   style={{
                     height: barHeight,
                     backgroundColor: isActive ? palette.accent : palette.surfaceElevated,
                   }}
-                >
-                  {isActive ? (
-                    <Svg
-                      width="100%"
-                      height="100%"
-                      viewBox="0 0 40 120"
-                      preserveAspectRatio="none"
-                      style={StyleSheet.absoluteFill}
-                    >
-                      <Defs>
-                        <LinearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                          <Stop offset="0%" stopColor={palette.accentLight} />
-                          <Stop offset="100%" stopColor={palette.accent} />
-                        </LinearGradient>
-                      </Defs>
-                      <Rect x="0" y="0" width="40" height="120" fill={`url(#${gradId})`} />
-                    </Svg>
-                  ) : null}
-                </Box>
+                />
               </Box>
 
               <Text

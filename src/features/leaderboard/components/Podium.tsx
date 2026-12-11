@@ -31,10 +31,10 @@ export function Podium({ entries }: PodiumProps) {
         return (
           <VStack
             key={entry.rank}
-            className={`flex-1 items-center rounded-[22px] px-2.5 ${
+            className={`flex-1 items-center rounded-[16px] px-2.5 ${
               isFirst
                 ? 'bg-background-100 border border-outline-200 py-4'
-                : 'bg-background-0 py-3'
+                : 'bg-background-0 border border-outline-100 py-3'
             }`}
             space="xs"
           >

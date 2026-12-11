@@ -18,7 +18,7 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
     <HStack
       testID={`leaderboard-row-${entry.rank}`}
       space="md"
-      className="items-center rounded-[20px] px-4 py-3.5 bg-background-0"
+      className="items-center rounded-[16px] px-4 py-3.5 bg-background-0 border border-outline-100"
     >
       <Center
         className={`w-11 h-11 rounded-full ${

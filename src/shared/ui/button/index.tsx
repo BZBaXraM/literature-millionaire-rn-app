@@ -22,7 +22,7 @@ const UIButton = createButton({
 });
 
 const buttonStyle = tva({
-  base: 'flex-row items-center justify-center rounded-[20px] gap-2 active:opacity-80',
+  base: 'flex-row items-center justify-center rounded-[16px] gap-2 active:opacity-80',
   variants: {
     action: {
       primary: 'bg-primary-600',
@@ -37,10 +37,10 @@ const buttonStyle = tva({
       link: 'bg-transparent border-0 px-0',
     },
     size: {
-      xs: 'min-h-[38px] px-3.5 py-2 rounded-[14px]',
-      sm: 'min-h-[44px] px-4 py-2.5 rounded-[16px]',
-      md: 'min-h-[52px] px-5 py-3 rounded-[20px]',
-      lg: 'min-h-[58px] px-6 py-4 rounded-[22px]',
+      xs: 'min-h-[38px] px-3.5 py-2 rounded-[12px]',
+      sm: 'min-h-[44px] px-4 py-2.5 rounded-[14px]',
+      md: 'min-h-[52px] px-5 py-3 rounded-[16px]',
+      lg: 'min-h-[58px] px-6 py-4 rounded-[18px]',
     },
   },
   compoundVariants: [

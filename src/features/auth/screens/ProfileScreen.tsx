@@ -69,7 +69,7 @@ export function ProfileScreen() {
       <TopNavBar
         title="Profil"
         leftSlot={
-          <Center className="w-11 h-11 rounded-full bg-background-0 border border-outline-100">
+          <Center className="w-11 h-11 rounded-full bg-background-100">
             <UserRound size={18} color={palette.text} strokeWidth={1.9} />
           </Center>
         }
@@ -83,15 +83,15 @@ export function ProfileScreen() {
           <VStack space="md" testID="profile-signed-in-card">
             <AuraMeshCard variant="hero" className="items-center justify-center min-h-[196px]">
               <VStack space="sm" className="items-center">
-                <Text size="2xs" semibold style={{ color: '#F3CF82', letterSpacing: 1.8 }}>
+                <Text size="2xs" semibold style={{ color: '#E3C77E', letterSpacing: 1.8 }}>
                   OXUCU KARTI · KİTABXANA 2.0
                 </Text>
 
                 <Avatar
                   size="lg"
                   style={{
-                    backgroundColor: 'rgba(243, 207, 130, 0.2)',
-                    borderColor: 'rgba(243, 207, 130, 0.55)',
+                    backgroundColor: 'rgba(227, 199, 126, 0.16)',
+                    borderColor: 'rgba(227, 199, 126, 0.4)',
                     borderWidth: 1.5,
                   }}
                 >
@@ -124,10 +124,10 @@ export function ProfileScreen() {
                     accessibilityRole="button"
                     onPress={() => router.push('/(tabs)/shop')}
                     className="flex-row items-center gap-1.5 rounded-full px-3.5 py-1.5"
-                    style={{ backgroundColor: '#F3CF82' }}
+                    style={{ backgroundColor: '#E3C77E' }}
                   >
-                    <Coins size={13} color="#1A1308" strokeWidth={2.2} />
-                    <Text size="xs" semibold style={{ color: '#1A1308', fontVariant: ['tabular-nums'] }}>
+                    <Coins size={13} color="#211A0F" strokeWidth={2.2} />
+                    <Text size="xs" semibold style={{ color: '#211A0F', fontVariant: ['tabular-nums'] }}>
                       {coinBalance ?? 0} koin
                     </Text>
                   </Pressable>
@@ -138,7 +138,7 @@ export function ProfileScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/(tabs)/shop')}
-              className="rounded-[20px] px-4 py-3.5 bg-background-0 border border-outline-200 flex-row items-center justify-between active:opacity-80"
+              className="rounded-[16px] px-4 py-3.5 bg-background-0 border border-outline-100 flex-row items-center justify-between active:opacity-80"
             >
               <HStack space="sm" className="items-center">
                 <Center className="w-10 h-10 rounded-full" style={{ backgroundColor: palette.accentSoft }}>

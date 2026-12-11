@@ -20,7 +20,8 @@ interface ActionTileRowProps {
 }
 
 /**
- * 3-tile rounded-square action strip (two matte dark tiles + one crisp high-contrast CTA tile).
+ * Row of secondary action tiles plus one optional primary CTA tile.
+ * Flat surfaces, hairline borders — the primary tile is the only filled one.
  */
 export function ActionTileRow({ items, compact = false, testID }: ActionTileRowProps) {
   const palette = useAppPalette();
@@ -40,8 +41,8 @@ export function ActionTileRow({ items, compact = false, testID }: ActionTileRowP
             disabled={isDisabled}
             onPress={item.onPress}
             android_ripple={{ color: isPrimary ? palette.primaryBorder : palette.border }}
-            className={`flex-1 items-center justify-center rounded-[20px] ${
-              compact ? 'h-[62px] px-3' : 'h-[78px] px-3 gap-2'
+            className={`flex-1 items-center justify-center rounded-[16px] ${
+              compact ? 'h-[56px] px-3' : 'h-[68px] px-3 gap-1.5'
             } ${
               isPrimary ? 'bg-primary-600' : 'bg-background-0 border border-outline-100'
             } ${isDisabled ? 'opacity-45' : 'active:opacity-80'}`}

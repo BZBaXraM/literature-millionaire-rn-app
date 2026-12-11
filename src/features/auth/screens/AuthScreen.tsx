@@ -137,7 +137,7 @@ export function AuthScreen() {
             <HStack
               space="xs"
               className="items-center rounded-full px-4 py-2"
-              style={{ backgroundColor: 'rgba(255,255,255,0.22)' }}
+              style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
             >
               <Sparkles size={13} color="#FFFFFF" strokeWidth={2} />
               <Text size="xs" semibold style={{ color: '#FFFFFF' }}>

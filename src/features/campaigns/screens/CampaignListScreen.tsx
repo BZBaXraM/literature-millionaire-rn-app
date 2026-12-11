@@ -29,6 +29,7 @@ import { ActionTileRow } from '@shared/components/ActionTileRow';
 import { AppButton } from '@shared/components/AppButton';
 import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
+import { SegmentedPill } from '@shared/components/SegmentedPill';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import { SERIF_FONT } from '@shared/theme/tokens';
 import {
@@ -89,15 +90,6 @@ export function CampaignListScreen() {
     setFeaturedIndex((prev) => (prev + 1) % campaigns.length);
   };
 
-  const handleCycleFilter = () => {
-    const order: FilterMode[] = ['all'];
-    if (hasLive) order.push('live');
-    if (hasPreview) order.push('preview');
-    if (order.length <= 1) return;
-    const idx = order.indexOf(filter);
-    setFilter(order[(idx + 1) % order.length]!);
-  };
-
   const handlePlay = (campaign: CampaignSummary) => {
     clearStartError();
     router.push({
@@ -127,9 +119,6 @@ export function CampaignListScreen() {
         ? getCampaignErrorCopy('unexpected')
         : null;
 
-  const filterLabel =
-    filter === 'all' ? 'Hamısı' : filter === 'live' ? 'Aktiv' : 'Sınaq';
-
   const listHeader = (
     <VStack space="lg" className="pt-2 pb-5">
       {/* Editorial Greeting Header + Gilded Coin Pill + Theme Toggle */}
@@ -143,8 +132,8 @@ export function CampaignListScreen() {
           <Avatar
             size="md"
             style={{
-              backgroundColor: palette.accentSoft,
-              borderColor: palette.accent,
+              backgroundColor: palette.surfaceElevated,
+              borderColor: palette.border,
               borderWidth: 1,
             }}
           >
@@ -176,15 +165,15 @@ export function CampaignListScreen() {
             onPress={() => router.push('/(tabs)/shop')}
             className="flex-row items-center gap-1.5 rounded-full px-3 min-h-[44px] border active:opacity-80"
             style={{
-              backgroundColor: palette.accentSoft,
-              borderColor: palette.accent,
+              backgroundColor: palette.surface,
+              borderColor: palette.border,
             }}
           >
             <Coins size={14} color={palette.accent} strokeWidth={2.2} />
             <Text
               size="xs"
               semibold
-              style={{ color: palette.accent, fontVariant: ['tabular-nums'] }}
+              style={{ color: palette.text, fontVariant: ['tabular-nums'] }}
             >
               {coinBalance !== null ? `${coinBalance}` : 'Mağaza'}
             </Text>
@@ -195,7 +184,7 @@ export function CampaignListScreen() {
             accessibilityRole="button"
             accessibilityLabel={palette.mode === 'dark' ? 'Krem Perqament mövzusu' : 'Gecə Kitabxanası mövzusu'}
             onPress={() => void toggleTheme(palette.mode, secureStorage)}
-            className="w-11 h-11 rounded-full bg-background-0 border border-outline-200 items-center justify-center active:opacity-75"
+            className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
           >
             {palette.mode === 'dark' ? (
               <Sun size={17} color={palette.accent} strokeWidth={1.9} />
@@ -217,12 +206,12 @@ export function CampaignListScreen() {
                 accessibilityLabel="Seçilmiş yarışı dəyiş"
                 onPress={handleCycleFeatured}
                 className="flex-row items-center gap-1.5 rounded-full px-3.5 py-1.5 active:opacity-80"
-                style={{ backgroundColor: 'rgba(246, 242, 233, 0.94)' }}
+                style={{ backgroundColor: 'rgba(246, 242, 233, 0.14)' }}
               >
                 <Text
                   size="xs"
                   semibold
-                  style={{ color: '#142621' }}
+                  style={{ color: '#F6F2E9' }}
                   numberOfLines={1}
                 >
                   {featuredCampaign.quizMode.isPreview ? 'Sınaq yarışı' : 'Seçilmiş yarış'}
@@ -231,7 +220,7 @@ export function CampaignListScreen() {
                     : ''}
                 </Text>
                 {campaigns.length > 1 ? (
-                  <ChevronDown size={13} color="#142621" strokeWidth={2.2} />
+                  <ChevronDown size={13} color="#F6F2E9" strokeWidth={2.2} />
                 ) : null}
               </Pressable>
 
@@ -240,13 +229,13 @@ export function CampaignListScreen() {
                   space="xs"
                   className="items-center rounded-full px-3 py-1.5"
                   style={{
-                    backgroundColor: 'rgba(240, 194, 107, 0.2)',
+                    backgroundColor: 'rgba(227, 199, 126, 0.14)',
                     borderWidth: 1,
-                    borderColor: 'rgba(240, 194, 107, 0.45)',
+                    borderColor: 'rgba(227, 199, 126, 0.35)',
                   }}
                 >
-                  <Coins size={13} color="#F3CF82" strokeWidth={2.2} />
-                  <Text size="xs" semibold style={{ color: '#F3CF82' }}>
+                  <Coins size={13} color="#E3C77E" strokeWidth={2.2} />
+                  <Text size="xs" semibold style={{ color: '#E3C77E' }}>
                     +{featuredCampaign.maxRewardCoins} koin
                   </Text>
                 </HStack>
@@ -258,7 +247,7 @@ export function CampaignListScreen() {
                 <Text
                   size="2xs"
                   semibold
-                  style={{ color: '#F3CF82', letterSpacing: 1.2 }}
+                  style={{ color: '#E3C77E', letterSpacing: 1.2 }}
                   numberOfLines={1}
                 >
                   {featuredCampaign.book
@@ -283,7 +272,7 @@ export function CampaignListScreen() {
                 </Text>
                 <Text
                   size="2xs"
-                  style={{ color: 'rgba(243, 207, 130, 0.88)', fontVariant: ['tabular-nums'], marginTop: 4 }}
+                  style={{ color: 'rgba(227, 199, 126, 0.85)', fontVariant: ['tabular-nums'], marginTop: 4 }}
                 >
                   {featuredCampaign.questionCount} sual · Keçid: {featuredCampaign.passingScore} düzgün
                 </Text>
@@ -353,35 +342,35 @@ export function CampaignListScreen() {
       {/* Horizontal Book Shelf */}
       <BookShelfCarousel books={books} onSelectBook={(b) => handleOpenBook(b.id)} />
 
-      {/* Section header */}
+      {/* Section header + visible filter */}
       {campaigns.length > 0 ? (
-        <HStack className="items-center justify-between pt-1">
-          <Heading
-            size="lg"
-            className="text-typography-950"
-            style={{ fontFamily: SERIF_FONT }}
-          >
-            Bilik yarışları
-          </Heading>
+        <VStack space="sm" className="pt-1">
+          <HStack className="items-center justify-between">
+            <Heading
+              size="lg"
+              className="text-typography-950"
+              style={{ fontFamily: SERIF_FONT }}
+            >
+              Bilik yarışları
+            </Heading>
+            <Text size="xs" muted>
+              {filteredCampaigns.length} mövzu
+            </Text>
+          </HStack>
 
           {hasLive && hasPreview ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Filtr: ${filterLabel}`}
-              onPress={handleCycleFilter}
-              className="flex-row items-center gap-1 min-h-[44px] px-3"
-            >
-              <Text size="xs" muted>
-                {filterLabel} ({filteredCampaigns.length})
-              </Text>
-              <ChevronDown size={13} color={palette.textMuted} />
-            </Pressable>
-          ) : (
-            <Text size="xs" muted>
-              {campaigns.length} mövzu
-            </Text>
-          )}
-        </HStack>
+            <SegmentedPill<FilterMode>
+              surface="inset"
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { id: 'all', label: 'Hamısı' },
+                { id: 'live', label: 'Aktiv' },
+                { id: 'preview', label: 'Sınaq' },
+              ]}
+            />
+          ) : null}
+        </VStack>
       ) : null}
     </VStack>
   );

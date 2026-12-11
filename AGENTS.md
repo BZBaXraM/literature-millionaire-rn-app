@@ -17,10 +17,11 @@ bun run typecheck      # tsc --noEmit
 bun run lint           # eslint .
 bun run test           # jest
 bun run test:coverage  # jest --coverage — fails under 80% lines/statements/functions, 75% branches
+bunx jest __tests__/domain/deadline.test.ts  # single test file (or -t "name" for one test)
 npx expo install <pkg> # ALWAYS for Expo modules / anything with native code (resolves SDK-compatible versions)
 ```
 
-Run lint and typecheck before declaring a task done.
+Run lint and typecheck before declaring a task done. There is no format script or CI in this repo; `.prettierrc` is semi + single quotes + width 100. Coverage only counts `src/domain`, `src/application`, `src/infrastructure`, and `src/features/**/components` — screens/hooks are excluded, so don't chase those numbers.
 
 ## Architecture
 
@@ -36,9 +37,9 @@ Routes live in the **root `app/`** directory (there is no `src/app/`). Each rout
 
 ## Styling & theming
 
-Token colors exist in two places and the runtime one wins: `global.css` declares `--t-*` CSS vars mapped to Tailwind classes (`bg-background-0`, `text-typography-950`, …), but `GluestackUIProvider` overrides them at runtime from `src/shared/ui/gluestack-ui-provider/config.ts`. Edit colors in `config.ts`. Inline `style={{}}` colors come from `useAppPalette()` / `src/shared/theme/tokens.ts`, which duplicates the palette — update both together.
+Token colors exist in two places and the runtime one wins: `global.css` only maps Tailwind classes (`bg-background-0`, `text-typography-950`, …) to `var(--t-*)`; `GluestackUIProvider` supplies the `--t-*` values at runtime from `src/shared/ui/gluestack-ui-provider/config.ts`. Edit colors in `config.ts`. **Never declare a `--t-*` value in `global.css`** — react-native-css inlines singly-declared variables and freezes the palette, breaking theme switching (see the comment at the top of `global.css`). Inline `style={{}}` colors come from `useAppPalette()` / `src/shared/theme/tokens.ts`, which duplicates the palette — update both together.
 
-Use `@shared/ui` components (`Text`, `Box`, `Card`, `Pressable`, `StyledView`, …) instead of raw `react-native` primitives so `className` works.
+Use `@shared/ui` components (`Text`, `Box`, `Card`, `Pressable`, `StyledView`, …) when you need `className`; raw `react-native` components (`ScrollView`, `FlatList`, `View`, …) are still used throughout features.
 
 ## Conventions
 
@@ -49,7 +50,7 @@ Use `@shared/ui` components (`Text`, `Box`, `Card`, `Pressable`, `StyledView`, �
 
 ## Environment & backend
 
-`EXPO_PUBLIC_API_BASE_URL` / `EXPO_PUBLIC_ASSETS_BASE_URL` (see `.env.example`). Unset in dev, the app targets `localhost:5169` (iOS) / `10.0.2.2:5169` (Android) and falls back to `https://book.qrlog.az` on network errors — see `src/infrastructure/config/env.ts`. `APP_ENV=development` enables cleartext HTTP.
+`EXPO_PUBLIC_API_BASE_URL` / `EXPO_PUBLIC_ASSETS_BASE_URL` (see `.env.example`). Unset in dev, the app targets `localhost:5169` (iOS) / `10.0.2.2:5169` (Android) and falls back to `https://book.qrlog.az` on network errors — see `src/infrastructure/config/env.ts` and the retry interceptor in `http/apiClient.ts` (network errors only, never HTTP responses; a successful fallback becomes the new default base URL). Cleartext HTTP is enabled when `APP_ENV=development`, or when `APP_ENV` is unset and `NODE_ENV !== 'production'` (see `app.config.ts`).
 
 The API is the ASP.NET Core backend in `../backend` (port 5169, SignalR hub at `/api/hubs/game`); `../GEMINI.md` and `../docs/mobile-react-native-guide.md` describe the contracts. Do not change backend contracts from this app.
 

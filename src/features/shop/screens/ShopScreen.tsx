@@ -122,7 +122,7 @@ export function ShopScreen() {
       <AuraMeshCard variant="gold" testID="shop-wallet-card" className="py-5 px-5">
         <HStack className="items-center justify-between gap-3">
           <VStack space="xs" className="flex-1">
-            <Text size="2xs" semibold style={{ color: '#F3CF82', letterSpacing: 1.4 }}>
+            <Text size="2xs" semibold style={{ color: '#E3C77E', letterSpacing: 1.4 }}>
               OXUCU KOİN BALANSI
             </Text>
             <HStack space="xs" className="items-baseline">
@@ -132,7 +132,7 @@ export function ShopScreen() {
               >
                 {identity ? balance : '—'}
               </Text>
-              <Text size="sm" semibold style={{ color: '#F3CF82' }}>
+              <Text size="sm" semibold style={{ color: '#E3C77E' }}>
                 koin
               </Text>
             </HStack>
@@ -145,9 +145,9 @@ export function ShopScreen() {
 
           <Center
             className="w-14 h-14 rounded-full"
-            style={{ backgroundColor: 'rgba(243, 207, 130, 0.2)' }}
+            style={{ backgroundColor: 'rgba(227, 199, 126, 0.16)' }}
           >
-            <Coins size={28} color="#F3CF82" strokeWidth={1.8} />
+            <Coins size={28} color="#E3C77E" strokeWidth={1.8} />
           </Center>
         </HStack>
 
@@ -190,14 +190,14 @@ export function ShopScreen() {
                 onPress={() => setCategory(cat)}
                 className="rounded-full px-4 min-h-[44px] justify-center border"
                 style={{
-                  backgroundColor: active ? palette.accent : palette.surface,
-                  borderColor: active ? palette.accent : palette.border,
+                  backgroundColor: active ? palette.primary : palette.surface,
+                  borderColor: active ? palette.primary : palette.border,
                 }}
               >
                 <Text
                   size="xs"
                   semibold
-                  style={{ color: active ? '#14110A' : palette.textSecondary }}
+                  style={{ color: active ? palette.onPrimary : palette.textSecondary }}
                 >
                   {cat}
                 </Text>
@@ -214,7 +214,7 @@ export function ShopScreen() {
       <TopNavBar
         title="Mağaza"
         leftSlot={
-          <Center className="w-11 h-11 rounded-full bg-background-0 border border-outline-200">
+          <Center className="w-11 h-11 rounded-full bg-background-100">
             <ShoppingBag size={18} color={palette.accent} strokeWidth={1.9} />
           </Center>
         }

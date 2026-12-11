@@ -73,7 +73,7 @@ export function AnalyticsHubScreen() {
     <TopNavBar
       title="Analitika"
       leftSlot={
-        <Center className="w-11 h-11 rounded-full bg-background-0 border border-outline-100">
+        <Center className="w-11 h-11 rounded-full bg-background-100">
           <BarChart2 size={18} color={palette.text} strokeWidth={1.9} />
         </Center>
       }
@@ -82,7 +82,7 @@ export function AnalyticsHubScreen() {
           accessibilityRole="button"
           accessibilityLabel="Yenilə"
           onPress={handleRefresh}
-          className="w-11 h-11 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
+          className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
         >
           <RefreshCw size={17} color={palette.text} strokeWidth={1.9} />
         </Pressable>

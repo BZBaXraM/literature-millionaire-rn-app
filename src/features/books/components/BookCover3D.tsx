@@ -16,8 +16,8 @@ interface BookCover3DProps {
 }
 
 /**
- * Tactile hardcover book presentation: realistic spine crease, subtle paper-block right edge,
- * gilded inner frame, and an optional terracotta bookmark ribbon.
+ * Flat hardcover presentation: clean cover with a subtle page-block edge,
+ * soft shadow, and an optional terracotta bookmark ribbon.
  */
 export function BookCover3D({
   coverImageUrl,
@@ -52,8 +52,8 @@ export function BookCover3D({
           {
             width,
             height,
-            backgroundColor: '#16352E',
-            borderColor: 'rgba(224, 174, 82, 0.35)',
+            backgroundColor: '#1B2B27',
+            borderColor: 'rgba(255, 255, 255, 0.14)',
           },
         ]}
       >
@@ -68,7 +68,7 @@ export function BookCover3D({
           />
         ) : (
           <Box className="flex-1 p-3 justify-between">
-            <BookOpen size={18} color="#E0AE52" strokeWidth={1.7} />
+            <BookOpen size={18} color="#C9A24B" strokeWidth={1.7} />
             <Box className="gap-1">
               <Text
                 style={{
@@ -84,7 +84,7 @@ export function BookCover3D({
               </Text>
               {author ? (
                 <Text
-                  style={{ color: 'rgba(243, 207, 130, 0.85)', fontSize: 10 }}
+                  style={{ color: 'rgba(227, 199, 126, 0.85)', fontSize: 10 }}
                   numberOfLines={1}
                 >
                   {author}
@@ -94,9 +94,8 @@ export function BookCover3D({
           </Box>
         )}
 
-        {/* Spine crease highlight */}
+        {/* Spine crease */}
         <View pointerEvents="none" style={styles.spineShadow} />
-        <View pointerEvents="none" style={styles.spineHighlight} />
 
         {/* Terracotta bookmark ribbon */}
         {showRibbon ? (
@@ -114,23 +113,21 @@ const styles = StyleSheet.create({
   outerShadow: {
     position: 'relative',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.34,
-    shadowRadius: 14,
-    elevation: 10,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 6,
   },
   pageEdge: {
     position: 'absolute',
-    borderTopRightRadius: 10,
-    borderBottomRightRadius: 10,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
     backgroundColor: '#EFE6D2',
     borderRightWidth: 1,
     borderColor: '#D6C7A8',
   },
   coverFrame: {
-    borderRadius: 10,
-    borderTopLeftRadius: 4,
-    borderBottomLeftRadius: 4,
+    borderRadius: 8,
     overflow: 'hidden',
     borderWidth: 1,
   },
@@ -139,16 +136,8 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    width: 10,
-    backgroundColor: 'rgba(0, 0, 0, 0.28)',
-  },
-  spineHighlight: {
-    position: 'absolute',
-    left: 10,
-    top: 0,
-    bottom: 0,
-    width: 1.5,
-    backgroundColor: 'rgba(255, 245, 220, 0.26)',
+    width: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.18)',
   },
   ribbon: {
     position: 'absolute',

@@ -52,11 +52,7 @@ export function DailyQuoteCard() {
   return (
     <Box
       testID="daily-quote-card"
-      className="rounded-[24px] p-5 bg-background-0 border border-outline-200"
-      style={{
-        borderLeftWidth: 3.5,
-        borderLeftColor: palette.accent,
-      }}
+      className="rounded-[20px] p-5 bg-background-0 border border-outline-100"
     >
       <HStack className="items-center justify-between mb-2.5">
         <HStack space="xs" className="items-center">

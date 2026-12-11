@@ -17,14 +17,14 @@ export interface AppPalette {
   text: string;
   textSecondary: string;
   textMuted: string;
-  /** High-contrast literary primary CTA surface (antique champagne ivory in dark, deep forest emerald in light). */
+  /** Primary CTA surface: soft champagne ivory in dark, deep forest emerald in light. */
   primary: string;
   primaryStrong: string;
   primarySoft: string;
   primaryBorder: string;
   /** Foreground color rendered on top of `primary` buttons/pills. */
   onPrimary: string;
-  /** Burnished antique gold used for coins, bookbinding highlights & literary accents. */
+  /** Muted antique gold — used sparingly for coins and literary accents. */
   accent: string;
   accentLight: string;
   accentSoft: string;
@@ -43,71 +43,71 @@ export interface AppPalette {
 }
 
 /**
- * "Gecə Kitabxanası" (Midnight Emerald Library) — deep library slate-jade surfaces,
- * warm ivory paper typography, and burnished antique gold highlights.
+ * "Gecə Kitabxanası" (Midnight Emerald Library) — quiet slate-emerald surfaces,
+ * warm ivory paper typography, and one restrained antique-gold accent.
  */
 export const darkPalette: AppPalette = {
   mode: 'dark',
-  canvas: '#0B1315',
-  surface: '#131E21',
-  surfaceMuted: '#1A282C',
-  surfaceElevated: '#223338',
-  border: '#23343A',
-  borderStrong: '#344B52',
-  text: '#F6F2E9',
-  textSecondary: '#C4BCB0',
-  textMuted: '#8D877E',
-  primary: '#F3E7CE',
-  primaryStrong: '#FFF8E8',
-  primarySoft: '#1D2B2F',
-  primaryBorder: '#3B4E54',
-  onPrimary: '#0E191B',
-  accent: '#E0AE52',
-  accentLight: '#F3CF82',
-  accentSoft: '#292316',
-  secondary: '#4ADEA8',
-  secondarySoft: '#122922',
-  ribbon: '#E07A5F',
-  success: '#4ADE80',
-  successSoft: '#10261C',
-  error: '#FB7185',
-  errorSoft: '#2D141B',
-  warning: '#FBBF24',
-  warningSoft: '#2B2111',
+  canvas: '#0E1517',
+  surface: '#151D20',
+  surfaceMuted: '#1B2529',
+  surfaceElevated: '#232E33',
+  border: '#26343A',
+  borderStrong: '#35474E',
+  text: '#F4EFE6',
+  textSecondary: '#BFB7AA',
+  textMuted: '#8E8A81',
+  primary: '#EFE3C8',
+  primaryStrong: '#FFF6E0',
+  primarySoft: '#1E2A2E',
+  primaryBorder: '#39474D',
+  onPrimary: '#16211F',
+  accent: '#C9A24B',
+  accentLight: '#E3C77E',
+  accentSoft: '#262012',
+  secondary: '#57C99A',
+  secondarySoft: '#14251F',
+  ribbon: '#C96F52',
+  success: '#5FBF7A',
+  successSoft: '#13241B',
+  error: '#F0718A',
+  errorSoft: '#2B171D',
+  warning: '#E9B44C',
+  warningSoft: '#2A2112',
   white: '#FFFFFF',
 };
 
 /**
- * "Krem Perqament" (Warm Parchment Atelier) — tactile book-paper ivory canvas,
- * crisp cream cards, deep library forest green CTAs, and burnished gold accents.
+ * "Krem Perqament" (Warm Parchment Atelier) — warm paper canvas, crisp cream
+ * cards, deep library forest green CTAs, and the same muted gold accent.
  */
 export const lightPalette: AppPalette = {
   mode: 'light',
-  canvas: '#F6F1E7',
-  surface: '#FFFDF8',
-  surfaceMuted: '#EFE8DA',
-  surfaceElevated: '#E5DCC9',
-  border: '#E4DAC8',
-  borderStrong: '#D3C5AC',
-  text: '#1C1917',
-  textSecondary: '#57534E',
-  textMuted: '#78716C',
-  primary: '#1B4332',
-  primaryStrong: '#133024',
-  primarySoft: '#E6EFEA',
-  primaryBorder: '#C1D6CA',
-  onPrimary: '#FFFDF8',
-  accent: '#B88424',
-  accentLight: '#D9A74A',
-  accentSoft: '#FBF3E1',
-  secondary: '#2D6A4F',
-  secondarySoft: '#E7F3EC',
-  ribbon: '#C85A3B',
-  success: '#15803D',
-  successSoft: '#E8F7EE',
-  error: '#BE123C',
-  errorSoft: '#FFF0F3',
-  warning: '#B45309',
-  warningSoft: '#FEF7E6',
+  canvas: '#F4EFE6',
+  surface: '#FBF8F1',
+  surfaceMuted: '#EEE7DA',
+  surfaceElevated: '#E7DECF',
+  border: '#DDD2BE',
+  borderStrong: '#C6B79B',
+  text: '#211D19',
+  textSecondary: '#5C554C',
+  textMuted: '#857D71',
+  primary: '#1F4A3A',
+  primaryStrong: '#16352A',
+  primarySoft: '#E4EEE8',
+  primaryBorder: '#C3D4C9',
+  onPrimary: '#FBF8F1',
+  accent: '#A97A22',
+  accentLight: '#C99B3F',
+  accentSoft: '#F3EAD3',
+  secondary: '#2E6B50',
+  secondarySoft: '#E2EDE6',
+  ribbon: '#BE5F42',
+  success: '#1E7A46',
+  successSoft: '#E3EFE5',
+  error: '#BE3455',
+  errorSoft: '#FBE9EE',
+  warning: '#A96A12',
+  warningSoft: '#F7ECD2',
   white: '#FFFFFF',
 };
