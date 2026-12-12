@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import { HStack, Pressable, Text } from '@shared/ui';
 
@@ -18,8 +19,8 @@ interface SegmentedPillProps<T extends string> {
 }
 
 /**
- * Full-width segmented switcher: flat inset track with a single filled
- * active segment. All options are always visible (no hidden cycling).
+ * Clean iOS-inspired segmented control: muted inset track with a crisp elevated
+ * surface pill for the active segment so primary CTAs stay visually dominant.
  */
 export function SegmentedPill<T extends string>({
   options,
@@ -35,9 +36,7 @@ export function SegmentedPill<T extends string>({
   return (
     <HStack
       testID={testID}
-      className={`${trackBg} rounded-[16px] p-1 gap-1 ${
-        className ?? ''
-      }`.trim()}
+      className={`${trackBg} rounded-[14px] p-1 gap-1 ${className ?? ''}`.trim()}
     >
       {options.map((opt) => {
         const active = value === opt.id;
@@ -48,15 +47,28 @@ export function SegmentedPill<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(opt.id)}
-            android_ripple={{ color: active ? palette.primaryBorder : palette.border }}
-            className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-[12px] ${
-              active ? 'bg-primary-600' : 'bg-transparent'
+            android_ripple={{ color: palette.border }}
+            className={`flex-1 flex-row items-center justify-center py-2.5 px-3 rounded-[10px] ${
+              active ? 'bg-background-0 border border-outline-100' : 'bg-transparent'
             }`}
+            style={
+              active && palette.mode === 'light'
+                ? Platform.select({
+                    ios: {
+                      shadowColor: '#000000',
+                      shadowOffset: { width: 0, height: 1 },
+                      shadowOpacity: 0.06,
+                      shadowRadius: 3,
+                    },
+                    android: { elevation: 1 },
+                  })
+                : undefined
+            }
           >
             <Text
               size="sm"
               semibold={active}
-              className={active ? 'text-typography-0' : 'text-typography-600'}
+              className={active ? 'text-typography-950' : 'text-typography-500'}
               numberOfLines={1}
             >
               {opt.label}

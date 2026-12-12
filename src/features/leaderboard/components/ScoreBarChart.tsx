@@ -12,8 +12,8 @@ interface ScoreBarChartProps {
 }
 
 const MAX_BARS = 7;
-const BAR_MAX_HEIGHT = 128;
-const BAR_MIN_HEIGHT = 26;
+const BAR_MAX_HEIGHT = 120;
+const BAR_MIN_HEIGHT = 24;
 
 function shortBarLabel(entry: LeaderboardEntry): string {
   const firstToken = entry.displayName.trim().split(/\s+/)[0] ?? `#${entry.rank}`;
@@ -21,8 +21,7 @@ function shortBarLabel(entry: LeaderboardEntry): string {
 }
 
 /**
- * Interactive vertical bar chart: flat bars, one accent-filled active bar
- * with a small callout pill above it.
+ * Clean interactive vertical bar chart with a subtle floating tooltip pill.
  */
 export function ScoreBarChart({
   entries,
@@ -43,15 +42,15 @@ export function ScoreBarChart({
   const peak = Math.max(...visible.map((e) => Math.max(e.maxPoints, e.pointsEarned)), 1);
 
   return (
-    <Card variant="elevated" size="lg" className="gap-5" testID={testID}>
+    <Card variant="elevated" size="lg" className="gap-4" testID={testID}>
       <HStack className="items-center justify-between gap-3">
         <VStack className="flex-1">
           <Text
-            className="text-[32px] leading-9 font-normal text-typography-950 tracking-tight"
+            className="text-[28px] leading-8 font-semibold text-typography-950 tracking-tight"
             style={{ fontVariant: ['tabular-nums'] }}
           >
             {activeEntry.pointsEarned}/{activeEntry.maxPoints}
-            <Text size="md" muted>
+            <Text size="sm" muted>
               {' '}xal
             </Text>
           </Text>
@@ -67,20 +66,20 @@ export function ScoreBarChart({
             accessibilityRole="button"
             accessibilityLabel={`Kampaniya: ${selectorLabel}`}
             onPress={onPressSelector}
-            className="flex-row items-center gap-1.5 rounded-full bg-background-100 px-3.5 py-2 active:opacity-75 max-w-[155px]"
+            className="flex-row items-center gap-1.5 rounded-full bg-background-100 border border-outline-100 px-3 py-2 active:opacity-75 max-w-[155px]"
           >
             <Text size="xs" semibold className="text-typography-900" numberOfLines={1}>
               {selectorLabel}
             </Text>
-            <ChevronDown size={14} color={palette.textSecondary} />
+            <ChevronDown size={13} color={palette.textSecondary} />
           </Pressable>
         ) : null}
       </HStack>
 
-      <HStack space="xs" className="items-end justify-between pt-8">
+      <HStack space="xs" className="items-end justify-between pt-6">
         {visible.map((entry, idx) => {
           const isActive = idx === safeIndex;
-          const ratio = Math.max(0.15, Math.min(1, entry.pointsEarned / peak));
+          const ratio = Math.max(0.16, Math.min(1, entry.pointsEarned / peak));
           const barHeight = Math.round(
             BAR_MIN_HEIGHT + ratio * (BAR_MAX_HEIGHT - BAR_MIN_HEIGHT),
           );
@@ -95,15 +94,15 @@ export function ScoreBarChart({
               onPress={() => setSelectedIndex(idx)}
               className="flex-1 items-center gap-2"
             >
-              <Box className="w-full items-center justify-end" style={{ height: BAR_MAX_HEIGHT + 30 }}>
+              <Box className="w-full items-center justify-end" style={{ height: BAR_MAX_HEIGHT + 28 }}>
                 {isActive ? (
                   <Box
                     testID="chart-active-tooltip"
-                    className="mb-2 px-2 py-1 rounded-[9px] bg-primary-600"
+                    className="mb-1.5 px-2 py-0.5 rounded-[8px] bg-primary-600"
                   >
                     <Text
                       size="2xs"
-                      bold
+                      semibold
                       className="text-typography-0"
                       style={{ fontVariant: ['tabular-nums'] }}
                       numberOfLines={1}
@@ -114,7 +113,7 @@ export function ScoreBarChart({
                 ) : null}
 
                 <Box
-                  className="w-full max-w-[36px] rounded-[8px]"
+                  className="w-full max-w-[32px] rounded-t-[9px] rounded-b-[4px]"
                   style={{
                     height: barHeight,
                     backgroundColor: isActive ? palette.accent : palette.surfaceElevated,

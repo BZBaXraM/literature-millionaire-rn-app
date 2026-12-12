@@ -3,6 +3,7 @@ import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   CheckCircle2,
+  ChevronRight,
   Coins,
   LogIn,
   LogOut,
@@ -11,7 +12,6 @@ import {
   ShieldCheck,
   ShoppingBag,
   Smartphone,
-  UserRound,
 } from 'lucide-react-native';
 import { useAuthStore } from '@application/stores/useAuthStore';
 import { type ThemePreference, useThemeStore } from '@application/stores/useThemeStore';
@@ -66,43 +66,32 @@ export function ProfileScreen() {
 
   return (
     <SafeScreen edges={['top']} className="px-5">
-      <TopNavBar
-        title="Profil"
-        leftSlot={
-          <Center className="w-11 h-11 rounded-full bg-background-100">
-            <UserRound size={18} color={palette.text} strokeWidth={1.9} />
-          </Center>
-        }
-      />
+      <TopNavBar title="Profil" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 124, gap: 18 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24, gap: 16 }}
       >
         {identity ? (
           <VStack space="md" testID="profile-signed-in-card">
-            <AuraMeshCard variant="hero" className="items-center justify-center min-h-[196px]">
+            <AuraMeshCard variant="hero" className="items-center justify-center py-6">
               <VStack space="sm" className="items-center">
-                <Text size="2xs" semibold style={{ color: '#E3C77E', letterSpacing: 1.8 }}>
-                  OXUCU KARTI · KİTABXANA 2.0
-                </Text>
-
                 <Avatar
                   size="lg"
                   style={{
-                    backgroundColor: 'rgba(227, 199, 126, 0.16)',
-                    borderColor: 'rgba(227, 199, 126, 0.4)',
+                    backgroundColor: 'rgba(234, 200, 120, 0.14)',
+                    borderColor: 'rgba(234, 200, 120, 0.36)',
                     borderWidth: 1.5,
                   }}
                 >
-                  <AvatarFallbackText style={{ color: '#F6F2E9' }}>
+                  <AvatarFallbackText style={{ color: '#F5F4F0' }}>
                     {getInitials(identity.fullName)}
                   </AvatarFallbackText>
                 </Avatar>
 
                 <Text
                   className="text-2xl text-center tracking-tight"
-                  style={{ color: '#F6F2E9', fontFamily: SERIF_FONT, fontWeight: '600' }}
+                  style={{ color: '#F5F4F0', fontFamily: SERIF_FONT, fontWeight: '600' }}
                   numberOfLines={1}
                 >
                   {identity.fullName}
@@ -111,11 +100,11 @@ export function ProfileScreen() {
                 <HStack space="xs" className="items-center">
                   <HStack
                     space="xs"
-                    className="items-center rounded-full px-3 py-1.5"
-                    style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
+                    className="items-center rounded-full px-3 py-1"
+                    style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}
                   >
-                    <CheckCircle2 size={12} color="#F6F2E9" />
-                    <Text size="xs" semibold style={{ color: '#F6F2E9' }}>
+                    <CheckCircle2 size={12} color="#F5F4F0" />
+                    <Text size="xs" semibold style={{ color: '#F5F4F0' }}>
                       {methodLabel}
                     </Text>
                   </HStack>
@@ -123,11 +112,11 @@ export function ProfileScreen() {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => router.push('/(tabs)/shop')}
-                    className="flex-row items-center gap-1.5 rounded-full px-3.5 py-1.5"
-                    style={{ backgroundColor: '#E3C77E' }}
+                    className="flex-row items-center gap-1.5 rounded-full px-3 py-1 active:opacity-85"
+                    style={{ backgroundColor: '#EAC878' }}
                   >
-                    <Coins size={13} color="#211A0F" strokeWidth={2.2} />
-                    <Text size="xs" semibold style={{ color: '#211A0F', fontVariant: ['tabular-nums'] }}>
+                    <Coins size={12} color="#1E1810" strokeWidth={2.2} />
+                    <Text size="xs" semibold style={{ color: '#1E1810', fontVariant: ['tabular-nums'] }}>
                       {coinBalance ?? 0} koin
                     </Text>
                   </Pressable>
@@ -135,43 +124,41 @@ export function ProfileScreen() {
               </VStack>
             </AuraMeshCard>
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/(tabs)/shop')}
-              className="rounded-[16px] px-4 py-3.5 bg-background-0 border border-outline-100 flex-row items-center justify-between active:opacity-80"
-            >
-              <HStack space="sm" className="items-center">
-                <Center className="w-10 h-10 rounded-full" style={{ backgroundColor: palette.accentSoft }}>
-                  <ShoppingBag size={18} color={palette.accent} />
+            <Card variant="elevated" size="md" className="gap-0 p-0 overflow-hidden">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/(tabs)/shop')}
+                className="flex-row items-center gap-3.5 px-4 py-3.5 active:opacity-75"
+              >
+                <Center className="w-9 h-9 rounded-full" style={{ backgroundColor: palette.accentSoft }}>
+                  <ShoppingBag size={16} color={palette.accent} />
                 </Center>
-                <VStack>
+                <VStack className="flex-1 gap-0.5">
                   <Text size="sm" semibold className="text-typography-950">
                     Koin Mağazası və Sifarişlərim
                   </Text>
                   <Text size="xs" muted>
-                    Mayka, qələm və oxucu hədiyyələri
+                    {coinBalance ?? 0} koin mövcuddur
                   </Text>
                 </VStack>
-              </HStack>
-              <Text size="sm" semibold style={{ color: palette.accent }}>
-                {coinBalance ?? 0} ✦
-              </Text>
-            </Pressable>
+                <ChevronRight size={16} color={palette.textMuted} />
+              </Pressable>
 
-            <Card variant="elevated" size="md" className="gap-0 p-0 overflow-hidden">
-              <HStack space="md" className="items-center px-4 py-4">
-                <Center className="w-10 h-10 rounded-full bg-background-100">
+              <Divider />
+
+              <HStack space="md" className="items-center px-4 py-3.5">
+                <Center className="w-9 h-9 rounded-full bg-background-100">
                   {identity.method === 'email' ? (
-                    <Mail size={17} color={palette.textSecondary} />
+                    <Mail size={16} color={palette.textSecondary} />
                   ) : (
-                    <Phone size={17} color={palette.textSecondary} />
+                    <Phone size={16} color={palette.textSecondary} />
                   )}
                 </Center>
                 <VStack className="flex-1 gap-0.5">
                   <Text size="xs" muted>
                     {identity.method === 'email' ? 'Email ünvanı' : 'Telefon nömrəsi'}
                   </Text>
-                  <Text size="md" semibold className="text-typography-950">
+                  <Text size="sm" semibold className="text-typography-950">
                     {identity.method === 'email' ? identity.email : identity.phoneNumber}
                   </Text>
                 </VStack>
@@ -179,9 +166,9 @@ export function ProfileScreen() {
 
               <Divider />
 
-              <HStack space="md" className="items-center px-4 py-4">
-                <Center className="w-10 h-10 rounded-full bg-success-50">
-                  <ShieldCheck size={17} color={palette.success} />
+              <HStack space="md" className="items-center px-4 py-3.5">
+                <Center className="w-9 h-9 rounded-full bg-success-50">
+                  <ShieldCheck size={16} color={palette.success} />
                 </Center>
                 <VStack className="flex-1 gap-0.5">
                   <Text size="xs" muted>
@@ -203,39 +190,34 @@ export function ProfileScreen() {
             />
           </VStack>
         ) : (
-          <VStack space="md" testID="profile-guest-card">
-            <AuraMeshCard variant="hero" className="items-center justify-center min-h-[176px]">
-              <VStack space="sm" className="items-center px-2">
-                <Text
-                  className="text-[26px] leading-8 font-normal text-center tracking-tight"
-                  style={{ color: '#FFFFFF' }}
-                >
-                  Hesaba daxil olun
-                </Text>
-                <Text
-                  size="xs"
-                  className="text-center leading-5"
-                  style={{ color: 'rgba(255,255,255,0.85)' }}
-                >
-                  Email ilə təsdiq edin — nəticələriniz lider cədvəlində qeydə alınsın.
-                </Text>
-              </VStack>
-            </AuraMeshCard>
+          <Card variant="elevated" size="lg" className="gap-4" testID="profile-guest-card">
+            <VStack space="xs">
+              <Heading
+                size="lg"
+                className="text-typography-950"
+                style={{ fontFamily: SERIF_FONT }}
+              >
+                Hesaba daxil olun
+              </Heading>
+              <Text size="xs" muted className="leading-5">
+                Email ilə təsdiq edin — nəticələriniz lider cədvəlində qeydə alınsın və koin qazanın.
+              </Text>
+            </VStack>
 
             <AppButton
               testID="profile-sign-in-btn"
               title="Daxil ol"
               variant="primary"
-              size="lg"
-              leftIcon={<LogIn size={17} color={palette.onPrimary} />}
+              size="md"
+              leftIcon={<LogIn size={16} color={palette.onPrimary} />}
               onPress={() => router.push('/auth')}
             />
-          </VStack>
+          </Card>
         )}
 
-        <Card variant="elevated" size="lg" className="gap-4">
+        <Card variant="elevated" size="lg" className="gap-4 mt-auto">
           <VStack space="xs">
-            <Heading size="sm" className="text-typography-950 font-medium">
+            <Heading size="sm" className="text-typography-950 font-semibold">
               Görünüş mövzusu
             </Heading>
             <Text size="xs" muted>
@@ -257,8 +239,8 @@ export function ProfileScreen() {
           <Divider />
 
           <HStack space="md" className="items-center">
-            <Center className="w-10 h-10 rounded-full bg-background-100">
-              <Smartphone size={17} color={palette.textSecondary} />
+            <Center className="w-9 h-9 rounded-full bg-background-100">
+              <Smartphone size={16} color={palette.textSecondary} />
             </Center>
             <VStack className="flex-1">
               <Text size="sm" semibold className="text-typography-950">

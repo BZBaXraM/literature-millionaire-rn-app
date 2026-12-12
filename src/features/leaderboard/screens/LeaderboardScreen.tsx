@@ -16,7 +16,7 @@ import { Podium } from '../components/Podium';
 import { ScoreBarChart } from '../components/ScoreBarChart';
 import { useLeaderboardQuery } from '../hooks/useLeaderboardQuery';
 
-type ViewMode = 'chart' | 'podium';
+type ViewMode = 'podium' | 'chart';
 
 function parseCampaignId(raw: string | string[] | undefined): number | null {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -31,7 +31,7 @@ export function LeaderboardScreen() {
   const params = useLocalSearchParams<{ campaignId?: string }>();
   const campaignId = parseCampaignId(params.campaignId);
   const resetGame = useGameStore((s) => s.reset);
-  const [viewMode, setViewMode] = useState<ViewMode>('chart');
+  const [viewMode, setViewMode] = useState<ViewMode>('podium');
 
   const { data, isLoading, isRefetching, isError, refetch } = useLeaderboardQuery(
     campaignId,
@@ -66,9 +66,9 @@ export function LeaderboardScreen() {
           accessibilityRole="button"
           accessibilityLabel="Yenilə"
           onPress={() => void refetch()}
-          className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
+          className="w-10 h-10 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
         >
-          <RefreshCw size={17} color={palette.text} strokeWidth={1.9} />
+          <RefreshCw size={16} color={palette.text} strokeWidth={1.9} />
         </Pressable>
       }
     />
@@ -137,8 +137,8 @@ export function LeaderboardScreen() {
             value={viewMode}
             onChange={setViewMode}
             options={[
-              { id: 'chart', label: 'Analitika' },
               { id: 'podium', label: 'İlk üçlük' },
+              { id: 'chart', label: 'Qrafik' },
             ]}
           />
 
@@ -149,59 +149,43 @@ export function LeaderboardScreen() {
           )}
 
           {stats ? (
-            <VStack space="sm">
-              <HStack space="sm">
-                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
-                  <Text size="xs" muted>
-                    İştirakçılar
-                  </Text>
-                  <Text
-                    className="text-2xl font-normal text-typography-950"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                  >
-                    {stats.count}
-                  </Text>
-                </Card>
+            <HStack space="sm">
+              <Card variant="elevated" size="sm" className="flex-1 gap-1">
+                <Text size="2xs" muted>
+                  İştirakçı
+                </Text>
+                <Text
+                  className="text-lg font-semibold text-typography-950"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  {stats.count}
+                </Text>
+              </Card>
 
-                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
-                  <Text size="xs" muted>
-                    Ən yüksək xal
-                  </Text>
-                  <Text
-                    className="text-2xl font-normal text-typography-950"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                  >
-                    {stats.topScore}/{stats.maxPoints}
-                  </Text>
-                </Card>
-              </HStack>
+              <Card variant="elevated" size="sm" className="flex-1 gap-1">
+                <Text size="2xs" muted>
+                  Orta xal
+                </Text>
+                <Text
+                  className="text-lg font-semibold text-typography-950"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  {stats.avgScore}
+                </Text>
+              </Card>
 
-              <HStack space="sm">
-                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
-                  <Text size="xs" muted>
-                    Orta nəticə
-                  </Text>
-                  <Text
-                    className="text-2xl font-normal text-typography-950"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                  >
-                    {stats.avgScore}
-                  </Text>
-                </Card>
-
-                <Card variant="elevated" size="md" className="flex-1 gap-1.5">
-                  <Text size="xs" muted>
-                    Ən sürətli
-                  </Text>
-                  <Text
-                    className="text-2xl font-normal text-typography-950"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                  >
-                    {stats.fastest}
-                  </Text>
-                </Card>
-              </HStack>
-            </VStack>
+              <Card variant="elevated" size="sm" className="flex-1 gap-1">
+                <Text size="2xs" muted>
+                  Ən sürətli
+                </Text>
+                <Text
+                  className="text-lg font-semibold text-typography-950"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  {stats.fastest}
+                </Text>
+              </Card>
+            </HStack>
           ) : null}
         </>
       ) : null}
@@ -211,14 +195,14 @@ export function LeaderboardScreen() {
           {
             id: 'home',
             label: 'Ana səhifə',
-            icon: <Home size={18} color={palette.text} strokeWidth={1.9} />,
+            icon: <Home size={17} color={palette.text} strokeWidth={1.9} />,
             onPress: () => router.replace('/'),
           },
           {
             id: 'next-player',
-            label: 'Növbəti iştirakçı',
+            label: 'Oyna',
             primary: true,
-            icon: <UserPlus size={18} color={palette.onPrimary} strokeWidth={2} />,
+            icon: <UserPlus size={17} color={palette.onPrimary} strokeWidth={2} />,
             onPress: () => {
               resetGame();
               router.push({
@@ -232,7 +216,7 @@ export function LeaderboardScreen() {
 
       {data.entries.length > 0 ? (
         <HStack className="items-center justify-between pt-1">
-          <Heading size="md" className="text-typography-950 font-medium">
+          <Heading size="md" className="text-typography-950 font-semibold">
             Bütün iştirakçılar
           </Heading>
           <Text size="xs" muted>

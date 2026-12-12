@@ -12,18 +12,18 @@ interface ScoreRingProps {
 
 export function ScoreRing({ correct, total, passed, onAura = false }: ScoreRingProps) {
   const palette = useAppPalette();
-  const size = 152;
-  const strokeWidth = 9;
+  const size = 148;
+  const strokeWidth = 8;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const ratio = total > 0 ? Math.max(0, Math.min(1, correct / total)) : 0;
   const strokeDashoffset = circumference * (1 - ratio);
 
-  const trackColor = onAura ? 'rgba(255,255,255,0.16)' : palette.border;
+  const trackColor = onAura ? 'rgba(255,255,255,0.14)' : palette.border;
   const activeColor = onAura
     ? passed
-      ? palette.success
-      : '#E3C77E'
+      ? '#4CC37A'
+      : '#EAC878'
     : passed
       ? palette.success
       : palette.accent;
@@ -58,7 +58,7 @@ export function ScoreRing({ correct, total, passed, onAura = false }: ScoreRingP
       </Svg>
       <Box className="items-center">
         <Text
-          className={onAura ? 'text-4xl font-normal' : 'text-typography-950 text-4xl font-normal'}
+          className={onAura ? 'text-4xl font-semibold' : 'text-typography-950 text-4xl font-semibold'}
           style={[
             { fontVariant: ['tabular-nums'] },
             onAura ? { color: '#FFFFFF' } : undefined,
@@ -67,7 +67,7 @@ export function ScoreRing({ correct, total, passed, onAura = false }: ScoreRingP
           {correct}
           <Text
             className={onAura ? 'text-lg font-normal' : 'text-typography-500 text-lg font-normal'}
-            style={onAura ? { color: 'rgba(255,255,255,0.72)' } : undefined}
+            style={onAura ? { color: 'rgba(255,255,255,0.68)' } : undefined}
           >
             {' '}/ {total}
           </Text>
@@ -76,7 +76,7 @@ export function ScoreRing({ correct, total, passed, onAura = false }: ScoreRingP
           size="2xs"
           semibold
           className={onAura ? 'uppercase tracking-widest mt-1' : 'uppercase tracking-widest text-typography-500 mt-1'}
-          style={onAura ? { color: 'rgba(255,255,255,0.82)' } : undefined}
+          style={onAura ? { color: 'rgba(255,255,255,0.78)' } : undefined}
         >
           DÜZGÜN CAVAB
         </Text>

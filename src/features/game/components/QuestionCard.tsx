@@ -49,7 +49,7 @@ export function QuestionCard({
   };
 
   return (
-    <VStack space="lg">
+    <VStack space="md">
       <Card variant="elevated" size="lg" className="gap-4">
         <HStack space="sm" className="items-center justify-between flex-wrap">
           {question.category ? (
@@ -67,7 +67,7 @@ export function QuestionCard({
         {imageUrl ? (
           <Box className="w-full" onLayout={handleImageLayout}>
             <Box
-              className="rounded-[18px] overflow-hidden bg-background-100 self-center"
+              className="rounded-[16px] overflow-hidden bg-background-100 self-center"
               style={{
                 height: imageHeight,
                 width: imageRatio ? imageHeight * imageRatio : '100%',
@@ -92,7 +92,7 @@ export function QuestionCard({
         <Heading
           testID="question-text"
           size={isLongText ? 'md' : 'lg'}
-          className="text-typography-950 font-medium leading-7"
+          className="text-typography-950 font-semibold leading-7"
         >
           {question.text}
         </Heading>
@@ -112,21 +112,26 @@ export function QuestionCard({
               disabled={disabled}
               onPress={() => onSelect(letter)}
               android_ripple={{ color: isSelected ? palette.primaryBorder : palette.border }}
-              className={`min-h-[64px] rounded-[16px] px-4 py-3.5 flex-row items-center gap-3.5 ${
+              className={`min-h-[60px] rounded-[16px] px-4 py-3.5 flex-row items-center gap-3.5 ${
                 isSelected
                   ? 'bg-primary-600'
                   : 'bg-background-0 border border-outline-100'
               } ${isDimmed ? 'opacity-40' : 'opacity-100'} active:opacity-85`}
             >
               <Center
-                className={`w-10 h-10 rounded-full ${
-                  isSelected ? 'bg-background-50' : 'bg-background-100'
-                }`}
+                className="w-9 h-9 rounded-full"
+                style={{
+                  backgroundColor: isSelected
+                    ? palette.mode === 'dark'
+                      ? 'rgba(14, 17, 19, 0.14)'
+                      : 'rgba(255, 255, 255, 0.18)'
+                    : palette.surfaceMuted,
+                }}
               >
                 <Text
                   size="sm"
                   semibold
-                  className={isSelected ? 'text-typography-950' : 'text-typography-700'}
+                  style={{ color: isSelected ? palette.onPrimary : palette.textSecondary }}
                 >
                   {letter}
                 </Text>
@@ -145,9 +150,14 @@ export function QuestionCard({
               {isSelected ? (
                 <Center
                   className="w-7 h-7 rounded-full"
-                  style={{ backgroundColor: 'rgba(13,13,15,0.12)' }}
+                  style={{
+                    backgroundColor:
+                      palette.mode === 'dark'
+                        ? 'rgba(14, 17, 19, 0.14)'
+                        : 'rgba(255, 255, 255, 0.2)',
+                  }}
                 >
-                  <Check size={15} color={palette.onPrimary} strokeWidth={2.5} />
+                  <Check size={14} color={palette.onPrimary} strokeWidth={2.6} />
                 </Center>
               ) : null}
             </Pressable>

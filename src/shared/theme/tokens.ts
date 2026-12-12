@@ -17,18 +17,18 @@ export interface AppPalette {
   text: string;
   textSecondary: string;
   textMuted: string;
-  /** Primary CTA surface: soft champagne ivory in dark, deep forest emerald in light. */
+  /** Primary CTA surface: crisp ivory in dark, deep forest ink in light. */
   primary: string;
   primaryStrong: string;
   primarySoft: string;
   primaryBorder: string;
   /** Foreground color rendered on top of `primary` buttons/pills. */
   onPrimary: string;
-  /** Muted antique gold — used sparingly for coins and literary accents. */
+  /** Warm burnished gold — used sparingly for coins and literary highlights. */
   accent: string;
   accentLight: string;
   accentSoft: string;
-  /** Emerald / sage accent for reading progress & live timer sync. */
+  /** Fresh emerald accent for live timer sync and reading progress. */
   secondary: string;
   secondarySoft: string;
   /** Warm terracotta bookmark ribbon highlight. */
@@ -43,71 +43,71 @@ export interface AppPalette {
 }
 
 /**
- * "Gecə Kitabxanası" (Midnight Emerald Library) — quiet slate-emerald surfaces,
- * warm ivory paper typography, and one restrained antique-gold accent.
+ * "Gecə Oxusu" (Soft Reading Charcoal) — lifted slate-charcoal surfaces,
+ * low-glare warm off-white ink, and gentle muted accents built for long reading.
  */
 export const darkPalette: AppPalette = {
   mode: 'dark',
-  canvas: '#0E1517',
-  surface: '#151D20',
-  surfaceMuted: '#1B2529',
-  surfaceElevated: '#232E33',
-  border: '#26343A',
-  borderStrong: '#35474E',
-  text: '#F4EFE6',
-  textSecondary: '#BFB7AA',
-  textMuted: '#8E8A81',
-  primary: '#EFE3C8',
-  primaryStrong: '#FFF6E0',
-  primarySoft: '#1E2A2E',
-  primaryBorder: '#39474D',
-  onPrimary: '#16211F',
-  accent: '#C9A24B',
-  accentLight: '#E3C77E',
-  accentSoft: '#262012',
-  secondary: '#57C99A',
-  secondarySoft: '#14251F',
-  ribbon: '#C96F52',
-  success: '#5FBF7A',
-  successSoft: '#13241B',
-  error: '#F0718A',
-  errorSoft: '#2B171D',
-  warning: '#E9B44C',
-  warningSoft: '#2A2112',
-  white: '#FFFFFF',
+  canvas: '#181B1F',
+  surface: '#21252B',
+  surfaceMuted: '#292E36',
+  surfaceElevated: '#323842',
+  border: '#313740',
+  borderStrong: '#424A56',
+  text: '#F3F2EE',
+  textSecondary: '#C5C8D0',
+  textMuted: '#A2A7B2',
+  primary: '#EAE8E1',
+  primaryStrong: '#F5F4F0',
+  primarySoft: '#2B313A',
+  primaryBorder: '#444D5A',
+  onPrimary: '#14171A',
+  accent: '#E2BE6F',
+  accentLight: '#EED08B',
+  accentSoft: '#2E281B',
+  secondary: '#54B889',
+  secondarySoft: '#1D3028',
+  ribbon: '#C97257',
+  success: '#5DC284',
+  successSoft: '#1D3025',
+  error: '#E57A8E',
+  errorSoft: '#342026',
+  warning: '#E0B056',
+  warningSoft: '#332A1A',
+  white: '#F2F0EB',
 };
 
 /**
- * "Krem Perqament" (Warm Parchment Atelier) — warm paper canvas, crisp cream
- * cards, deep library forest green CTAs, and the same muted gold accent.
+ * "Təmiz Kağız" (Modern Editorial Alabaster) — airy warm-white canvas,
+ * pure white cards, deep forest-ink CTAs, and burnished gold accents.
  */
 export const lightPalette: AppPalette = {
   mode: 'light',
-  canvas: '#F4EFE6',
-  surface: '#FBF8F1',
-  surfaceMuted: '#EEE7DA',
-  surfaceElevated: '#E7DECF',
-  border: '#DDD2BE',
-  borderStrong: '#C6B79B',
-  text: '#211D19',
-  textSecondary: '#5C554C',
-  textMuted: '#857D71',
-  primary: '#1F4A3A',
-  primaryStrong: '#16352A',
-  primarySoft: '#E4EEE8',
-  primaryBorder: '#C3D4C9',
-  onPrimary: '#FBF8F1',
-  accent: '#A97A22',
-  accentLight: '#C99B3F',
-  accentSoft: '#F3EAD3',
-  secondary: '#2E6B50',
-  secondarySoft: '#E2EDE6',
-  ribbon: '#BE5F42',
-  success: '#1E7A46',
-  successSoft: '#E3EFE5',
-  error: '#BE3455',
-  errorSoft: '#FBE9EE',
-  warning: '#A96A12',
-  warningSoft: '#F7ECD2',
+  canvas: '#F5F4F0',
+  surface: '#FFFFFF',
+  surfaceMuted: '#EEEDE8',
+  surfaceElevated: '#E4E2DA',
+  border: '#DFDDD5',
+  borderStrong: '#C9C5B9',
+  text: '#111211',
+  textSecondary: '#42433E',
+  textMuted: '#5C5D56',
+  primary: '#163D32',
+  primaryStrong: '#0F2B23',
+  primarySoft: '#E8F2EE',
+  primaryBorder: '#C0D8CE',
+  onPrimary: '#FFFFFF',
+  accent: '#8C6112',
+  accentLight: '#A6751C',
+  accentSoft: '#FAF1DD',
+  secondary: '#167450',
+  secondarySoft: '#E5F3EC',
+  ribbon: '#B85235',
+  success: '#146C3E',
+  successSoft: '#E6F4EC',
+  error: '#B82542',
+  errorSoft: '#FBEAED',
+  warning: '#965A0A',
+  warningSoft: '#FDF2DE',
   white: '#FFFFFF',
 };

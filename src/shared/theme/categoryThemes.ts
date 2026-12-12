@@ -8,23 +8,23 @@ export interface CategoryTheme {
 }
 
 /**
- * Refined monochrome-first tints with subtle aura accents for category icons.
+ * Refined editorial category accents paired with soft tinted icon wells.
  */
 export const categoryThemes: Record<string, CategoryTheme> = {
-  'bilik-dunyasi': { accent: '#8FA0E8', softLight: '#E9EDF8', softDark: '#232631' },
-  'ayin-kitabi': { accent: '#DDA57E', softLight: '#F9EDE2', softDark: '#2B2420' },
-  'edebiyyat-dunyasi': { accent: '#BE93D9', softLight: '#F2EAF7', softDark: '#292330' },
-  'yasil-baki': { accent: '#6FBF9B', softLight: '#E6F2EC', softDark: '#1E2A25' },
-  'green-garden': { accent: '#8BBE8B', softLight: '#E9F1E9', softDark: '#212B22' },
+  'bilik-dunyasi': { accent: '#6B84ED', softLight: '#EDF0FC', softDark: '#272E42' },
+  'ayin-kitabi': { accent: '#D58C5E', softLight: '#FBF0E8', softDark: '#362B24' },
+  'edebiyyat-dunyasi': { accent: '#A678DE', softLight: '#F3EDFA', softDark: '#31283D' },
+  'yasil-baki': { accent: '#3DAF80', softLight: '#E8F6F0', softDark: '#21352D' },
+  'green-garden': { accent: '#62AD6A', softLight: '#ECF5ED', softDark: '#253528' },
 };
 
 export const bookCategories: ReadonlySet<string> = new Set(['ayin-kitabi']);
 
 const FALLBACK_THEMES: readonly CategoryTheme[] = [
-  { accent: '#8FA0E8', softLight: '#E9EDF8', softDark: '#232631' },
-  { accent: '#DDA57E', softLight: '#F9EDE2', softDark: '#2B2420' },
-  { accent: '#6FBF9B', softLight: '#E6F2EC', softDark: '#1E2A25' },
-  { accent: '#BE93D9', softLight: '#F2EAF7', softDark: '#292330' },
+  { accent: '#6B84ED', softLight: '#EDF0FC', softDark: '#272E42' },
+  { accent: '#D58C5E', softLight: '#FBF0E8', softDark: '#362B24' },
+  { accent: '#3DAF80', softLight: '#E8F6F0', softDark: '#21352D' },
+  { accent: '#A678DE', softLight: '#F3EDFA', softDark: '#31283D' },
 ];
 
 export function getCategoryTheme(slug: string, index: number): CategoryTheme {

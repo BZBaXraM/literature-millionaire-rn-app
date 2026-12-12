@@ -16,15 +16,15 @@ interface ProductCardProps {
 function CategoryGlyph({ category, color }: { category: string; color: string }) {
   const lower = category.toLowerCase();
   if (lower.includes('geyim') || lower.includes('mayka')) {
-    return <Shirt size={30} color={color} strokeWidth={1.6} />;
+    return <Shirt size={28} color={color} strokeWidth={1.6} />;
   }
   if (lower.includes('dəftər') || lower.includes('qələm')) {
-    return <PenTool size={28} color={color} strokeWidth={1.6} />;
+    return <PenTool size={26} color={color} strokeWidth={1.6} />;
   }
   if (lower.includes('kitab')) {
-    return <BookMarked size={28} color={color} strokeWidth={1.6} />;
+    return <BookMarked size={26} color={color} strokeWidth={1.6} />;
   }
-  return <Gift size={28} color={color} strokeWidth={1.6} />;
+  return <Gift size={26} color={color} strokeWidth={1.6} />;
 }
 
 export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCardProps) {
@@ -39,8 +39,8 @@ export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCa
       accessibilityLabel={`${product.name}, ${product.priceCoins} koin`}
       disabled={disabled}
       onPress={() => onPress(product)}
-      className={`flex-1 rounded-[20px] bg-background-0 border border-outline-100 overflow-hidden active:opacity-85 ${
-        disabled ? 'opacity-60' : ''
+      className={`flex-1 rounded-[18px] bg-background-0 border border-outline-100 overflow-hidden active:opacity-85 ${
+        disabled ? 'opacity-55' : ''
       }`}
     >
       <Box
@@ -57,27 +57,26 @@ export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCa
             fallbackLabel={product.name}
           />
         ) : (
-          <Center className="w-16 h-16 rounded-full" style={{ backgroundColor: palette.accentSoft }}>
+          <Center className="w-14 h-14 rounded-full" style={{ backgroundColor: palette.accentSoft }}>
             <CategoryGlyph category={product.category} color={palette.accent} />
           </Center>
         )}
 
-        {/* Coin price tag */}
         <HStack
           space="xs"
           className="absolute top-2.5 right-2.5 items-center rounded-full px-2.5 py-1"
-          style={{ backgroundColor: '#16211F', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }}
+          style={{ backgroundColor: 'rgba(18, 38, 32, 0.92)' }}
         >
-          <Coins size={12} color="#E3C77E" strokeWidth={2.2} />
-          <Text size="xs" semibold style={{ color: '#E3C77E', fontVariant: ['tabular-nums'] }}>
+          <Coins size={11} color="#EAC878" strokeWidth={2.2} />
+          <Text size="xs" semibold style={{ color: '#EAC878', fontVariant: ['tabular-nums'] }}>
             {product.priceCoins}
           </Text>
         </HStack>
       </Box>
 
-      <VStack space="xs" className="p-3.5 flex-1 justify-between">
+      <VStack space="xs" className="p-3 flex-1 justify-between">
         <VStack space="xs">
-          <Text size="2xs" semibold style={{ color: palette.accent, letterSpacing: 0.9 }}>
+          <Text size="2xs" semibold style={{ color: palette.accent, letterSpacing: 0.7 }}>
             {product.category.toUpperCase()}
           </Text>
           <Text
@@ -89,15 +88,10 @@ export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCa
           >
             {product.name}
           </Text>
-          {product.description ? (
-            <Text size="2xs" muted numberOfLines={2}>
-              {product.description}
-            </Text>
-          ) : null}
         </VStack>
 
         <VStack space="xs" className="pt-2">
-          <Text size="2xs" muted>
+          <Text size="2xs" muted numberOfLines={1}>
             {product.stockQuantity === null
               ? 'Mövcuddur'
               : product.stockQuantity > 0
@@ -109,7 +103,7 @@ export function ProductCard({ product, balance, isSignedIn, onPress }: ProductCa
           </Text>
 
           <Box
-            className="rounded-[12px] py-2 items-center"
+            className="rounded-[10px] py-2 items-center"
             style={{
               backgroundColor:
                 disabled || (isSignedIn && !canAfford)

@@ -42,17 +42,17 @@ export function TopFivePreview({ data, isLoading, isError, onRetry }: TopFivePre
   }
 
   return (
-    <VStack space="sm" testID="top-five-preview">
+    <VStack space="xs" testID="top-five-preview">
       {data.entries.map((entry) => {
         const isFirst = entry.rank === 1;
         return (
           <HStack
             key={entry.rank}
             space="sm"
-            className="items-center rounded-[18px] px-3.5 py-3 bg-background-100"
+            className="items-center rounded-[14px] px-3 py-2.5 bg-background-100"
           >
             <Center
-              className={`w-9 h-9 rounded-full ${
+              className={`w-8 h-8 rounded-full ${
                 isFirst ? 'bg-primary-600' : 'bg-background-200'
               }`}
             >
@@ -60,6 +60,7 @@ export function TopFivePreview({ data, isLoading, isError, onRetry }: TopFivePre
                 size="xs"
                 semibold
                 className={isFirst ? 'text-typography-0' : 'text-typography-700'}
+                style={{ fontVariant: ['tabular-nums'] }}
               >
                 {entry.rank}
               </Text>

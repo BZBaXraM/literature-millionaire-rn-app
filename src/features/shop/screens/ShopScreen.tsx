@@ -122,21 +122,21 @@ export function ShopScreen() {
       <AuraMeshCard variant="gold" testID="shop-wallet-card" className="py-5 px-5">
         <HStack className="items-center justify-between gap-3">
           <VStack space="xs" className="flex-1">
-            <Text size="2xs" semibold style={{ color: '#E3C77E', letterSpacing: 1.4 }}>
-              OXUCU KOİN BALANSI
+            <Text size="2xs" semibold style={{ color: '#EAC878', letterSpacing: 1.2 }}>
+              KOİN BALANSI
             </Text>
             <HStack space="xs" className="items-baseline">
               <Text
-                className="text-4xl font-bold"
+                className="text-3xl font-bold"
                 style={{ color: '#FFFFFF', fontVariant: ['tabular-nums'] }}
               >
                 {identity ? balance : '—'}
               </Text>
-              <Text size="sm" semibold style={{ color: '#E3C77E' }}>
+              <Text size="sm" semibold style={{ color: '#EAC878' }}>
                 koin
               </Text>
             </HStack>
-            <Text size="xs" style={{ color: 'rgba(246, 242, 233, 0.8)' }}>
+            <Text size="xs" style={{ color: 'rgba(245, 244, 240, 0.86)' }}>
               {identity
                 ? 'Yarışlarda qazandığınız koinlərlə hədiyyə seçin'
                 : 'Balansınızı görmək və hədiyyə almaq üçün daxil olun'}
@@ -144,23 +144,25 @@ export function ShopScreen() {
           </VStack>
 
           <Center
-            className="w-14 h-14 rounded-full"
-            style={{ backgroundColor: 'rgba(227, 199, 126, 0.16)' }}
+            className="w-12 h-12 rounded-full"
+            style={{ backgroundColor: 'rgba(234, 200, 120, 0.14)' }}
           >
-            <Coins size={28} color="#E3C77E" strokeWidth={1.8} />
+            <Coins size={24} color="#EAC878" strokeWidth={1.8} />
           </Center>
         </HStack>
 
         {!identity ? (
-          <Box className="mt-4">
-            <AppButton
-              title="Daxil ol"
-              variant="primary"
-              size="sm"
-              leftIcon={<LogIn size={15} color={palette.onPrimary} />}
-              onPress={() => router.push('/auth')}
-            />
-          </Box>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/auth')}
+            className="mt-4 h-11 rounded-[12px] flex-row items-center justify-center gap-2 active:opacity-85"
+            style={{ backgroundColor: '#EAC878' }}
+          >
+            <LogIn size={15} color="#1E1810" strokeWidth={2.1} />
+            <Text size="sm" semibold style={{ color: '#1E1810' }}>
+              Daxil ol
+            </Text>
+          </Pressable>
         ) : null}
       </AuraMeshCard>
 
@@ -188,7 +190,7 @@ export function ShopScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 onPress={() => setCategory(cat)}
-                className="rounded-full px-4 min-h-[44px] justify-center border"
+                className="rounded-full px-3.5 h-9 justify-center border active:opacity-80"
                 style={{
                   backgroundColor: active ? palette.primary : palette.surface,
                   borderColor: active ? palette.primary : palette.border,
@@ -211,14 +213,7 @@ export function ShopScreen() {
 
   return (
     <SafeScreen edges={['top']} className="px-5">
-      <TopNavBar
-        title="Mağaza"
-        leftSlot={
-          <Center className="w-11 h-11 rounded-full bg-background-100">
-            <ShoppingBag size={18} color={palette.accent} strokeWidth={1.9} />
-          </Center>
-        }
-      />
+      <TopNavBar title="Mağaza" />
 
       {tab === 'catalog' ? (
         <FlatList
@@ -229,7 +224,7 @@ export function ShopScreen() {
           ItemSeparatorComponent={() => <Box className="h-3" />}
           ListHeaderComponent={header}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 124 }}
+          contentContainerStyle={{ paddingBottom: 32 }}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -272,7 +267,7 @@ export function ShopScreen() {
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 124, gap: 12 }}
+          contentContainerStyle={{ paddingBottom: 32, gap: 10 }}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -300,7 +295,7 @@ export function ShopScreen() {
               </Card>
             ) : (
               orders.map((order) => (
-                <Card key={order.id} variant="elevated" size="md" className="gap-2">
+                <Card key={order.id} variant="elevated" size="md" className="gap-2.5">
                   <HStack className="items-center justify-between">
                     <Box
                       className="rounded-lg px-2.5 py-1 border"
@@ -346,7 +341,11 @@ export function ShopScreen() {
                         {order.createdAtUtc.slice(0, 10)}
                       </Text>
                     </VStack>
-                    <Text size="sm" semibold style={{ color: palette.accent }}>
+                    <Text
+                      size="sm"
+                      semibold
+                      style={{ color: palette.accent, fontVariant: ['tabular-nums'] }}
+                    >
                       -{order.totalCoins} koin
                     </Text>
                   </HStack>
@@ -362,7 +361,7 @@ export function ShopScreen() {
             </Card>
           ) : (
             transactions.map((tx) => (
-              <Card key={tx.id} variant="elevated" size="md">
+              <Card key={tx.id} variant="elevated" size="sm">
                 <HStack className="items-center justify-between gap-3">
                   <VStack className="flex-1 gap-0.5">
                     <Text size="sm" semibold className="text-typography-950">

@@ -14,10 +14,9 @@ interface AuraMeshCardProps {
 }
 
 /**
- * Flat deep-emerald hero surface shared by the home, result, shop, auth,
- * profile and book screens. Intentionally theme-independent (always dark)
- * so the light-on-dark copy inside stays valid in both color schemes:
- * no gradients, glows or watermarks — just a quiet surface and hairline border.
+ * Refined deep-forest or burnished-gold feature surface used sparingly for
+ * key spotlight cards (featured quiz, result ring, wallet balance, book stage).
+ * Always dark so light foreground typography remains crisp in both color schemes.
  */
 export function AuraMeshCard({
   children,
@@ -35,8 +34,8 @@ export function AuraMeshCard({
       style={[
         styles.container,
         {
-          backgroundColor: isGold ? '#211A0F' : '#16211F',
-          borderColor: isGold ? 'rgba(227, 199, 126, 0.28)' : 'rgba(255, 255, 255, 0.08)',
+          backgroundColor: isGold ? '#282218' : '#1D312B',
+          borderColor: isGold ? 'rgba(224, 194, 125, 0.24)' : 'rgba(255, 255, 255, 0.1)',
         },
         style,
       ]}
@@ -50,7 +49,8 @@ export function AuraMeshCard({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1,
+    overflow: 'hidden',
   },
 });

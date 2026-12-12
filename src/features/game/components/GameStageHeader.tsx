@@ -45,7 +45,7 @@ export function GameStageHeader({
           accessibilityRole="button"
           accessibilityLabel="Yarışdan çıx"
           onPress={onRequestQuit}
-          className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
+          className="w-10 h-10 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
         >
           <X size={18} color={palette.text} strokeWidth={2} />
         </Pressable>
@@ -56,10 +56,15 @@ export function GameStageHeader({
               {quizTitle}
             </Text>
             {connectionState === 'live' ? (
-              <Radio size={11} color={palette.secondary} strokeWidth={2.3} />
+              <Radio size={11} color={palette.secondary} strokeWidth={2.2} />
             ) : null}
           </HStack>
-          <Text size="sm" semibold className="text-typography-950">
+          <Text
+            size="sm"
+            semibold
+            className="text-typography-950"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
             Sual {questionNumber} / {totalQuestions}
           </Text>
         </VStack>
@@ -70,7 +75,7 @@ export function GameStageHeader({
           size="md"
           accessibilityRole="timer"
           accessibilityLabel={`Qalan vaxt: ${remainingSeconds} saniyə`}
-          className="min-w-[84px] justify-center px-3 py-2"
+          className="min-w-[80px] justify-center px-3 py-2"
         >
           <Clock
             size={13}
@@ -86,7 +91,7 @@ export function GameStageHeader({
         </Badge>
       </HStack>
 
-      <Progress value={clampedPercent} size="xs">
+      <Progress value={clampedPercent} size="sm">
         <ProgressFilledTrack
           className={isUrgent ? 'bg-error-500' : 'bg-secondary-500'}
         />

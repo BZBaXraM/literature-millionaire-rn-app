@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AlertCircle, BarChart2, Play, RefreshCw, Trophy } from 'lucide-react-native';
+import { AlertCircle, Play, RefreshCw, Trophy } from 'lucide-react-native';
 import { useAvailableCampaigns } from '@features/campaigns/hooks/useAvailableCampaigns';
 import { formatDuration } from '@domain/rules/formatting';
 import { AppButton } from '@shared/components/AppButton';
@@ -17,9 +17,9 @@ import { useLeaderboardQuery } from '../hooks/useLeaderboardQuery';
 type AnalyticsTab = 'leaders' | 'summary';
 
 /**
- * Analytics & Leaderboard Hub tab modeled on matte dark analytics UI:
- * top bar, segmented pill switch, interactive periwinkle bar chart with floating callout,
- * and a 2-column bento grid of campaign metrics.
+ * Clean Leaderboard & Analytics Hub:
+ * - "Nəticələr" focuses directly on the interactive score chart and top rankings.
+ * - "Göstəricilər" surfaces the 2-column campaign statistics grid.
  */
 export function AnalyticsHubScreen() {
   const router = useRouter();
@@ -71,20 +71,15 @@ export function AnalyticsHubScreen() {
 
   const headerBar = (
     <TopNavBar
-      title="Analitika"
-      leftSlot={
-        <Center className="w-11 h-11 rounded-full bg-background-100">
-          <BarChart2 size={18} color={palette.text} strokeWidth={1.9} />
-        </Center>
-      }
+      title="Reytinq"
       rightSlot={
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Yenilə"
           onPress={handleRefresh}
-          className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
+          className="w-10 h-10 rounded-full bg-background-0 border border-outline-100 items-center justify-center active:opacity-75"
         >
-          <RefreshCw size={17} color={palette.text} strokeWidth={1.9} />
+          <RefreshCw size={16} color={palette.text} strokeWidth={1.9} />
         </Pressable>
       }
     />
@@ -97,7 +92,7 @@ export function AnalyticsHubScreen() {
         <Card className="items-center py-12 gap-3 mt-4">
           <Spinner size="large" />
           <Text size="sm" muted>
-            Analitika yüklənir…
+            Reytinq yüklənir…
           </Text>
         </Card>
       </SafeScreen>
@@ -122,7 +117,7 @@ export function AnalyticsHubScreen() {
   }
 
   const listHeader = (
-    <VStack space="md" className="pt-1 pb-4">
+    <VStack space="md" className="pb-4">
       {headerBar}
 
       <SegmentedPill
@@ -185,43 +180,44 @@ export function AnalyticsHubScreen() {
         </Card>
       )}
 
-      {/* 2-Column Bento Metric Grid */}
-      <VStack space="sm">
-        {[0, 2, 4].map((start) => {
-          const left = metrics[start]!;
-          const right = metrics[start + 1]!;
-          return (
-            <HStack key={start} space="sm">
-              <Card variant="elevated" size="md" className="flex-1 gap-2">
-                <Text size="xs" muted numberOfLines={1}>
-                  {left.label}
-                </Text>
-                <Text
-                  className="text-[24px] leading-7 font-normal text-typography-950"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {left.value}
-                </Text>
-              </Card>
-              <Card variant="elevated" size="md" className="flex-1 gap-2">
-                <Text size="xs" muted numberOfLines={1}>
-                  {right.label}
-                </Text>
-                <Text
-                  className="text-[24px] leading-7 font-normal text-typography-950"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {right.value}
-                </Text>
-              </Card>
-            </HStack>
-          );
-        })}
-      </VStack>
+      {tab === 'summary' ? (
+        <VStack space="sm">
+          {[0, 2, 4].map((start) => {
+            const left = metrics[start]!;
+            const right = metrics[start + 1]!;
+            return (
+              <HStack key={start} space="sm">
+                <Card variant="elevated" size="sm" className="flex-1 gap-1.5">
+                  <Text size="xs" muted numberOfLines={1}>
+                    {left.label}
+                  </Text>
+                  <Text
+                    className="text-[22px] leading-7 font-semibold text-typography-950"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {left.value}
+                  </Text>
+                </Card>
+                <Card variant="elevated" size="sm" className="flex-1 gap-1.5">
+                  <Text size="xs" muted numberOfLines={1}>
+                    {right.label}
+                  </Text>
+                  <Text
+                    className="text-[22px] leading-7 font-semibold text-typography-950"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {right.value}
+                  </Text>
+                </Card>
+              </HStack>
+            );
+          })}
+        </VStack>
+      ) : null}
 
       {tab === 'leaders' && entries.length > 0 ? (
-        <HStack className="items-center justify-between pt-2">
-          <Heading size="md" className="text-typography-950 font-medium">
+        <HStack className="items-center justify-between pt-1">
+          <Heading size="md" className="text-typography-950 font-semibold">
             Lider cədvəli
           </Heading>
           <Pressable
@@ -233,8 +229,10 @@ export function AnalyticsHubScreen() {
                 params: { campaignId: String(activeCampaign.campaignId) },
               })
             }
+            hitSlop={8}
+            className="active:opacity-70"
           >
-            <Text size="xs" muted>
+            <Text size="xs" semibold style={{ color: palette.accent }}>
               Hamısına bax
             </Text>
           </Pressable>
@@ -250,7 +248,7 @@ export function AnalyticsHubScreen() {
         keyExtractor={(item) => `${item.rank}-${item.completedAtUtc}`}
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 124 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
         ItemSeparatorComponent={() => <Box className="h-2.5" />}
         refreshControl={
           <RefreshControl

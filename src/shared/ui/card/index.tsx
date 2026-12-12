@@ -13,7 +13,7 @@ const cardStyle = tva({
     },
     variant: {
       elevated: 'bg-background-0 border border-outline-100',
-      outline: 'bg-background-0 border border-outline-100',
+      outline: 'bg-background-0 border border-outline-200',
       filled: 'bg-background-100',
       ghost: 'bg-transparent',
     },

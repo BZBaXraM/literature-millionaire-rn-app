@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BookOpen, Coins, Play, Sparkles, Trophy } from 'lucide-react-native';
+import { BookOpen, Coins, Play, Trophy } from 'lucide-react-native';
 import { useGameStore } from '@application/stores/useGameStore';
 import { useAvailableCampaigns } from '@features/campaigns/hooks/useAvailableCampaigns';
 import { AppButton } from '@shared/components/AppButton';
@@ -48,38 +48,35 @@ export function BookDetailScreen() {
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingTop: 10, paddingBottom: 40, gap: 20 }}
+          contentContainerStyle={{ paddingTop: 10, paddingBottom: 36, gap: 16 }}
         >
           <AuraMeshCard variant="hero" className="items-center py-7 px-5 gap-4">
             <BookCover3D
               coverImageUrl={book.coverImageUrl}
               title={book.title}
               author={book.author}
-              width={142}
-              height={204}
+              width={136}
+              height={196}
               showRibbon
             />
 
-            <VStack space="xs" className="items-center mt-2">
+            <VStack space="xs" className="items-center mt-1">
               <Text
                 className="text-2xl text-center leading-8"
-                style={{ color: '#F6F2E9', fontFamily: SERIF_FONT, fontWeight: '600' }}
+                style={{ color: '#F5F4F0', fontFamily: SERIF_FONT, fontWeight: '600' }}
               >
                 {book.title}
               </Text>
-              <Text size="sm" style={{ color: '#E3C77E' }}>
+              <Text size="sm" style={{ color: '#EAC878' }}>
                 {book.author}
               </Text>
             </VStack>
           </AuraMeshCard>
 
-          <Card variant="elevated" size="lg" className="gap-3">
-            <HStack space="xs" className="items-center">
-              <Sparkles size={15} color={palette.accent} />
-              <Text size="xs" semibold style={{ color: palette.accent, letterSpacing: 1.2 }}>
-                NİYƏ OXUMALISINIZ?
-              </Text>
-            </HStack>
+          <Card variant="elevated" size="lg" className="gap-2.5">
+            <Text size="2xs" semibold style={{ color: palette.accent, letterSpacing: 1.2 }}>
+              ƏSƏR HAQQINDA
+            </Text>
             <Text
               size="md"
               className="text-typography-900 leading-7"
@@ -92,10 +89,10 @@ export function BookDetailScreen() {
 
           {linkedCampaign ? (
             <Card variant="elevated" size="lg" className="gap-4">
-              <HStack className="items-center justify-between">
+              <HStack className="items-center justify-between gap-3">
                 <VStack className="flex-1 gap-0.5">
                   <Text size="2xs" semibold style={{ color: palette.accent, letterSpacing: 1.2 }}>
-                    AKTİV BİLİK YARIŞI
+                    BİLİK YARIŞI
                   </Text>
                   <Heading size="md" className="text-typography-950">
                     {linkedCampaign.quizMode.title}
@@ -111,7 +108,7 @@ export function BookDetailScreen() {
                     className="items-center rounded-full px-3 py-1.5"
                     style={{ backgroundColor: palette.accentSoft }}
                   >
-                    <Coins size={14} color={palette.accent} />
+                    <Coins size={13} color={palette.accent} />
                     <Text size="xs" semibold style={{ color: palette.accent }}>
                       +{linkedCampaign.maxRewardCoins}
                     </Text>
@@ -123,7 +120,7 @@ export function BookDetailScreen() {
                 <AppButton
                   title="Yarışa başla"
                   variant="primary"
-                  leftIcon={<Play size={16} color={palette.onPrimary} fill={palette.onPrimary} />}
+                  leftIcon={<Play size={15} color={palette.onPrimary} fill={palette.onPrimary} />}
                   className="flex-1"
                   onPress={() => {
                     clearStartError();
@@ -136,7 +133,7 @@ export function BookDetailScreen() {
                 <AppButton
                   title="Reytinq"
                   variant="secondary"
-                  leftIcon={<Trophy size={16} color={palette.text} />}
+                  leftIcon={<Trophy size={15} color={palette.text} />}
                   onPress={() =>
                     router.push({
                       pathname: '/leaderboard/[campaignId]',

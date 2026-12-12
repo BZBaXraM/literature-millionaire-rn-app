@@ -17,11 +17,11 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
   return (
     <HStack
       testID={`leaderboard-row-${entry.rank}`}
-      space="md"
-      className="items-center rounded-[16px] px-4 py-3.5 bg-background-0 border border-outline-100"
+      space="sm"
+      className="items-center rounded-[16px] px-3.5 py-3 bg-background-0 border border-outline-100"
     >
       <Center
-        className={`w-11 h-11 rounded-full ${
+        className={`w-9 h-9 rounded-full ${
           isFirst
             ? 'bg-primary-600'
             : isTopThree
@@ -30,7 +30,7 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
         }`}
       >
         <Text
-          size="sm"
+          size="xs"
           semibold
           className={
             isFirst
@@ -46,7 +46,7 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
       </Center>
 
       <VStack className="flex-1 gap-0.5">
-        <Text size="md" semibold className="text-typography-950" numberOfLines={1}>
+        <Text size="sm" semibold className="text-typography-950" numberOfLines={1}>
           {entry.displayName}
         </Text>
         <HStack space="xs" className="items-center">

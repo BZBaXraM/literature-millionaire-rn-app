@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Feather, RefreshCw } from 'lucide-react-native';
+import { RefreshCw } from 'lucide-react-native';
 import { useAppPalette } from '@shared/theme/useAppPalette';
 import { SERIF_FONT } from '@shared/theme/tokens';
 import { Box, HStack, Pressable, Text, VStack } from '@shared/ui';
@@ -54,48 +54,51 @@ export function DailyQuoteCard() {
       testID="daily-quote-card"
       className="rounded-[20px] p-5 bg-background-0 border border-outline-100"
     >
-      <HStack className="items-center justify-between mb-2.5">
-        <HStack space="xs" className="items-center">
-          <Feather size={13} color={palette.accent} strokeWidth={2} />
-          <Text
-            size="2xs"
-            semibold
-            style={{ color: palette.accent, letterSpacing: 1.4 }}
-          >
-            GÜNÜN ƏDƏBİ SÖZÜ
-          </Text>
-        </HStack>
+      <HStack className="items-center justify-between mb-2">
+        <Text
+          size="2xs"
+          semibold
+          style={{ color: palette.accent, letterSpacing: 1.2 }}
+        >
+          GÜNÜN SİTATI
+        </Text>
 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Növbəti sitat"
           onPress={() => setOffset((n) => n + 1)}
-          className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-70"
+          hitSlop={8}
+          className="w-8 h-8 rounded-full bg-background-100 items-center justify-center active:opacity-70"
         >
-          <RefreshCw size={14} color={palette.textMuted} strokeWidth={2} />
+          <RefreshCw size={13} color={palette.textMuted} strokeWidth={2} />
         </Pressable>
       </HStack>
 
-      <Text
-        style={{
-          fontFamily: SERIF_FONT,
-          fontStyle: 'italic',
-          fontSize: 16,
-          lineHeight: 24,
-          color: palette.text,
-        }}
+      <Box
+        className="pl-3.5"
+        style={{ borderLeftWidth: 2, borderLeftColor: palette.accent }}
       >
-        “{quote.text}”
-      </Text>
+        <Text
+          style={{
+            fontFamily: SERIF_FONT,
+            fontStyle: 'italic',
+            fontSize: 15,
+            lineHeight: 23,
+            color: palette.text,
+          }}
+        >
+          “{quote.text}”
+        </Text>
 
-      <VStack className="mt-3">
-        <Text size="xs" semibold className="text-typography-950">
-          — {quote.author}
-        </Text>
-        <Text size="2xs" muted>
-          {quote.work}
-        </Text>
-      </VStack>
+        <VStack className="mt-2.5">
+          <Text size="xs" semibold className="text-typography-950">
+            {quote.author}
+          </Text>
+          <Text size="2xs" muted>
+            {quote.work}
+          </Text>
+        </VStack>
+      </Box>
     </Box>
   );
 }

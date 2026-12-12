@@ -19,8 +19,8 @@ interface CampaignCardProps {
 }
 
 /**
- * Minimal obsidian list row inspired by modern fintech transaction rows:
- * circular icon badge on left, clean two-line typography in center, crisp actions on right.
+ * Clean editorial quiz card: soft tinted icon well, scannable metadata,
+ * optional featured book strip, and direct Play / Leaderboard actions.
  */
 export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: CampaignCardProps) {
   const palette = useAppPalette();
@@ -33,11 +33,11 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
     <VStack
       testID={`campaign-card-${campaign.campaignId}`}
       space="sm"
-      className="py-4 px-4 rounded-[20px] bg-background-0 border border-outline-100"
+      className="p-4 rounded-[20px] bg-background-0 border border-outline-100"
     >
       <HStack space="md" className="items-center">
         <Center
-          className="w-12 h-12 rounded-full"
+          className="w-11 h-11 rounded-[14px]"
           style={{ backgroundColor: iconBg }}
         >
           <IconComponent size={20} color={theme.accent} strokeWidth={1.9} />
@@ -66,7 +66,7 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
           </Text>
           {(campaign.maxRewardCoins ?? 0) > 0 ? (
             <HStack space="xs" className="items-center mt-0.5">
-              <Coins size={12} color={palette.accent} strokeWidth={2.2} />
+              <Coins size={12} color={palette.accent} strokeWidth={2.1} />
               <Text size="2xs" semibold style={{ color: palette.accent }}>
                 +{campaign.maxRewardCoins} koin-ə qədər
               </Text>
@@ -81,7 +81,7 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
             accessibilityLabel={`${campaign.quizMode.title} lider cədvəli`}
             onPress={() => onLeaderboard(campaign)}
             android_ripple={{ color: palette.border }}
-            className="w-11 h-11 rounded-full bg-background-100 items-center justify-center active:opacity-75"
+            className="w-10 h-10 rounded-full bg-background-100 items-center justify-center active:opacity-75"
           >
             <Trophy size={16} color={palette.textSecondary} strokeWidth={1.9} />
           </Pressable>
@@ -92,9 +92,9 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
             accessibilityLabel={`${campaign.quizMode.title} oyna`}
             onPress={() => onPlay(campaign)}
             android_ripple={{ color: palette.primaryBorder }}
-            className="h-11 px-4 rounded-full bg-primary-600 flex-row items-center justify-center gap-1.5 active:opacity-80"
+            className="h-10 px-4 rounded-full bg-primary-600 flex-row items-center justify-center gap-1.5 active:opacity-80"
           >
-            <Play size={13} color={palette.onPrimary} fill={palette.onPrimary} />
+            <Play size={12} color={palette.onPrimary} fill={palette.onPrimary} />
             <Text size="xs" semibold className="text-typography-0">
               Oyna
             </Text>
@@ -105,18 +105,18 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
       {showBook && campaign.book ? (
         <HStack
           space="sm"
-          className="items-center rounded-[12px] bg-background-100 px-3 py-2.5"
+          className="items-center rounded-[14px] bg-background-100 px-3 py-2.5"
         >
           <AppImage
             relativeUrl={campaign.book.coverImageUrl}
             alt={campaign.book.title}
             contentFit="cover"
-            style={{ width: 38, height: 52, borderRadius: 8 }}
-            fallbackStyle={{ width: 38, height: 52 }}
+            style={{ width: 36, height: 50, borderRadius: 6 }}
+            fallbackStyle={{ width: 36, height: 50 }}
             fallbackLabel={campaign.book.title}
           />
           <VStack className="flex-1 gap-0.5">
-            <Text size="2xs" semibold className="text-secondary-400">
+            <Text size="2xs" semibold style={{ color: palette.accent }}>
               Ayın kitabı
             </Text>
             <Text size="sm" semibold className="text-typography-950" numberOfLines={1}>
@@ -130,14 +130,14 @@ export function CampaignCard({ campaign, index, onPlay, onLeaderboard }: Campaig
       ) : null}
 
       {campaign.rewardTitle ? (
-        <HStack space="xs" className="items-center px-1">
+        <HStack space="xs" className="items-center pt-0.5">
           <Award size={13} color={palette.accent} strokeWidth={2} />
           <Text size="xs" className="text-typography-600 flex-1" numberOfLines={1}>
             {campaign.rewardTitle}
           </Text>
         </HStack>
       ) : campaign.quizMode.description ? (
-        <Box className="px-1">
+        <Box className="pt-0.5">
           <Text size="xs" muted numberOfLines={2}>
             {campaign.quizMode.description}
           </Text>

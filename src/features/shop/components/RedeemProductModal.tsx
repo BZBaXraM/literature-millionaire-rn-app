@@ -67,13 +67,17 @@ export function RedeemProductModal({
         style={{ backgroundColor: 'rgba(5, 10, 12, 0.72)' }}
       >
         <Box
-          className="rounded-t-[30px] px-5 pt-5 pb-8 border-t"
+          className="rounded-t-[28px] px-5 pt-3 pb-8 border-t"
           style={{
             backgroundColor: palette.surface,
             borderColor: palette.border,
             maxHeight: '86%',
           }}
         >
+          <Box
+            className="w-10 h-1 rounded-full self-center mb-4"
+            style={{ backgroundColor: palette.borderStrong }}
+          />
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {receipt ? (
               <VStack space="md" className="items-center py-3" testID="shop-receipt-modal">

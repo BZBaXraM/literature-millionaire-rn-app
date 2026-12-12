@@ -11,6 +11,7 @@ import { AuraMeshCard } from '@shared/components/AuraMeshCard';
 import { SafeScreen } from '@shared/components/SafeScreen';
 import { SegmentedPill } from '@shared/components/SegmentedPill';
 import { useAppPalette } from '@shared/theme/useAppPalette';
+import { SERIF_FONT } from '@shared/theme/tokens';
 import { Box, Card, Heading, HStack, Pressable, Text, VStack } from '@shared/ui';
 import { AnswerReviewList } from '../components/AnswerReviewList';
 import { ScoreRing } from '../components/ScoreRing';
@@ -68,16 +69,15 @@ export function GameResultScreen() {
   return (
     <SafeScreen className="px-5">
       <ScrollView
-        contentContainerStyle={{ paddingTop: 14, paddingBottom: 36, gap: 18 }}
+        contentContainerStyle={{ paddingTop: 12, paddingBottom: 36, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Signature Aura Mesh Result Hero */}
-        <AuraMeshCard variant="hero" className="items-center gap-4 py-7">
+        <AuraMeshCard variant="hero" className="items-center gap-4 py-6">
           <HStack
-            className="rounded-full px-3.5 py-1.5 self-center"
-            style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
+            className="rounded-full px-3.5 py-1 self-center"
+            style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}
           >
-            <Text size="xs" semibold style={{ color: '#FFFFFF' }}>
+            <Text size="xs" semibold style={{ color: '#F5F4F0' }}>
               {result.quizMode.title}
             </Text>
           </HStack>
@@ -92,39 +92,38 @@ export function GameResultScreen() {
           <VStack space="xs" className="items-center px-2">
             <Heading
               size="lg"
-              className="text-center font-medium"
-              style={{ color: '#FFFFFF' }}
+              className="text-center font-semibold"
+              style={{ color: '#FFFFFF', fontFamily: SERIF_FONT }}
             >
               {result.passed ? 'Təbriklər! Keçid balını topladınız' : 'Yarış tamamlandı'}
             </Heading>
-            <Text size="xs" className="text-center" style={{ color: 'rgba(255,255,255,0.82)' }}>
+            <Text size="xs" className="text-center" style={{ color: 'rgba(255,255,255,0.88)' }}>
               {result.pointsEarned} / {result.maxPoints} xal · Keçid: {result.passingScore} düzgün
             </Text>
           </VStack>
         </AuraMeshCard>
 
-        {/* Celebratory Gilded Coin Reward Card */}
         {result.passed && (result.coinsAwarded ?? 0) > 0 ? (
           <AuraMeshCard variant="gold" testID="result-coins-card" className="py-4 px-5">
             <HStack className="items-center justify-between gap-3">
               <HStack space="sm" className="items-center flex-1">
                 <Box
-                  className="w-11 h-11 rounded-full items-center justify-center"
-                  style={{ backgroundColor: 'rgba(227, 199, 126, 0.16)' }}
+                  className="w-10 h-10 rounded-full items-center justify-center"
+                  style={{ backgroundColor: 'rgba(234, 200, 120, 0.16)' }}
                 >
-                  <Coins size={22} color="#E3C77E" strokeWidth={2} />
+                  <Coins size={20} color="#EAC878" strokeWidth={2} />
                 </Box>
                 <VStack className="flex-1">
-                  <Text size="2xs" semibold style={{ color: '#E3C77E', letterSpacing: 1 }}>
+                  <Text size="2xs" semibold style={{ color: '#EAC878', letterSpacing: 1 }}>
                     KOİN MÜKAFATI
                   </Text>
                   <Text
-                    className="text-xl font-bold"
+                    className="text-lg font-bold"
                     style={{ color: '#FFFFFF', fontVariant: ['tabular-nums'] }}
                   >
-                    +{result.coinsAwarded} koin qazandınız!
+                    +{result.coinsAwarded} koin qazandınız
                   </Text>
-                  <Text size="xs" style={{ color: 'rgba(255,255,255,0.78)' }}>
+                  <Text size="xs" style={{ color: 'rgba(255,255,255,0.86)' }}>
                     Ümumi balans: {result.coinBalance ?? result.coinsAwarded} koin
                   </Text>
                 </VStack>
@@ -134,11 +133,11 @@ export function GameResultScreen() {
                 testID="result-open-shop-btn"
                 accessibilityRole="button"
                 onPress={handleOpenShop}
-                className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2.5 active:opacity-80"
-                style={{ backgroundColor: '#E3C77E' }}
+                className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 active:opacity-80"
+                style={{ backgroundColor: '#EAC878' }}
               >
-                <ShoppingBag size={14} color="#211A0F" strokeWidth={2.2} />
-                <Text size="xs" semibold style={{ color: '#211A0F' }}>
+                <ShoppingBag size={13} color="#1E1810" strokeWidth={2.2} />
+                <Text size="xs" semibold style={{ color: '#1E1810' }}>
                   Mağaza
                 </Text>
               </Pressable>
@@ -146,14 +145,13 @@ export function GameResultScreen() {
           </AuraMeshCard>
         ) : null}
 
-        {/* Action Strip */}
         <ActionTileRow
           items={[
             {
               id: 'home',
               testID: 'result-home-btn',
               label: 'Ana səhifə',
-              icon: <Home size={19} color={palette.text} strokeWidth={1.9} />,
+              icon: <Home size={17} color={palette.text} strokeWidth={1.9} />,
               onPress: handleGoHome,
             },
             ...(campaignId
@@ -163,7 +161,7 @@ export function GameResultScreen() {
                     testID: 'result-leaderboard-btn',
                     label: 'Reytinq',
                     primary: true,
-                    icon: <Trophy size={19} color={palette.onPrimary} strokeWidth={2} />,
+                    icon: <Trophy size={17} color={palette.onPrimary} strokeWidth={2} />,
                     onPress: handleFullLeaderboard,
                   },
                 ]
@@ -171,26 +169,25 @@ export function GameResultScreen() {
           ]}
         />
 
-        {/* 2-Column Bento Stat Grid */}
         <HStack space="sm">
-          <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+          <Card variant="elevated" size="sm" className="flex-1 gap-1">
             <Text size="xs" muted>
               Xal
             </Text>
             <Text
-              className="text-2xl font-normal text-typography-950"
+              className="text-xl font-semibold text-typography-950"
               style={{ fontVariant: ['tabular-nums'] }}
             >
               {result.pointsEarned}/{result.maxPoints}
             </Text>
           </Card>
 
-          <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+          <Card variant="elevated" size="sm" className="flex-1 gap-1">
             <Text size="xs" muted>
               Keçid
             </Text>
             <Text
-              className={`text-2xl font-normal ${
+              className={`text-xl font-semibold ${
                 result.passed ? 'text-success-600' : 'text-typography-950'
               }`}
             >
@@ -202,20 +199,20 @@ export function GameResultScreen() {
         {result.leaderboardPosition !== null || (result.passed && result.rewardTitle) ? (
           <HStack space="sm">
             {result.leaderboardPosition !== null ? (
-              <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+              <Card variant="elevated" size="sm" className="flex-1 gap-1">
                 <Text size="xs" muted>
                   Reytinq
                 </Text>
-                <Text className="text-2xl font-normal text-secondary-400">
+                <Text className="text-xl font-semibold text-secondary-400">
                   {formatRank(result.leaderboardPosition)}
                 </Text>
               </Card>
             ) : null}
 
             {result.passed && result.rewardTitle ? (
-              <Card variant="elevated" size="md" className="flex-1 gap-1.5">
+              <Card variant="elevated" size="sm" className="flex-1 gap-1">
                 <HStack space="xs" className="items-center">
-                  <Award size={14} color={palette.accent} />
+                  <Award size={13} color={palette.accent} />
                   <Text size="xs" muted>
                     Mükafat
                   </Text>
@@ -229,13 +226,12 @@ export function GameResultScreen() {
           </HStack>
         ) : null}
 
-        {/* Review & Top 5 */}
         <VStack space="md">
           {tabOptions.length > 1 ? (
             <SegmentedPill options={tabOptions} value={tab} onChange={setTab} />
           ) : null}
 
-          <Card variant="elevated" size="lg">
+          <Card variant="elevated" size="md">
             {tab === 'answers' && result.review.length > 0 ? (
               <AnswerReviewList items={result.review} />
             ) : (

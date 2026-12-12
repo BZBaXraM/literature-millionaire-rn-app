@@ -21,9 +21,9 @@ const inputStyle = tva({
   base: 'flex-row items-center rounded-[14px] bg-background-100 border border-outline-100 overflow-hidden',
   variants: {
     size: {
-      sm: 'min-h-[44px]',
-      md: 'min-h-[54px]',
-      lg: 'min-h-[60px]',
+      sm: 'min-h-[42px]',
+      md: 'min-h-[50px]',
+      lg: 'min-h-[58px]',
     },
     isInvalid: {
       true: 'border-error-500',

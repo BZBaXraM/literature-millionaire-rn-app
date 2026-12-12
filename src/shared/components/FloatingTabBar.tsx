@@ -2,14 +2,14 @@ import React, { type ComponentProps } from 'react';
 import type { Tabs } from 'expo-router';
 import { BookOpen, ShoppingBag, Trophy, UserRound } from 'lucide-react-native';
 import { useAppPalette } from '@shared/theme/useAppPalette';
-import { HStack, Pressable, Text } from '@shared/ui';
+import { Center, HStack, Pressable, Text } from '@shared/ui';
 
 type TabBarRenderer = NonNullable<ComponentProps<typeof Tabs>['tabBar']>;
 export type FloatingTabBarProps = Parameters<TabBarRenderer>[0];
 
 /**
- * Flat bottom tab bar: full-width surface with a hairline top border.
- * The active tab is a single filled pill; inactive tabs are quiet icon+label.
+ * Clean modern bottom tab bar: crisp surface with hairline top border,
+ * soft tonal pill around the active icon, and clear active typography.
  */
 export function FloatingTabBar({
   state,
@@ -24,9 +24,9 @@ export function FloatingTabBar({
     <HStack
       testID="floating-tab-bar"
       accessibilityRole="tablist"
-      className="w-full px-2 py-1.5 items-center justify-between bg-background-0"
+      className="w-full px-3 pt-2 items-center justify-between bg-background-0"
       style={{
-        paddingBottom: insets.bottom,
+        paddingBottom: Math.max(insets.bottom, 10),
         borderTopWidth: 1,
         borderTopColor: palette.border,
       }}
@@ -53,19 +53,20 @@ export function FloatingTabBar({
           }
         };
 
-        const iconColor = isFocused ? palette.onPrimary : palette.textSecondary;
+        const iconColor = isFocused ? palette.primary : palette.textMuted;
+        const strokeWidth = isFocused ? 2.15 : 1.75;
 
         const renderIcon = () => {
           if (route.name === 'index') {
-            return <BookOpen size={19} color={iconColor} strokeWidth={1.9} />;
+            return <BookOpen size={20} color={iconColor} strokeWidth={strokeWidth} />;
           }
           if (route.name === 'shop') {
-            return <ShoppingBag size={19} color={iconColor} strokeWidth={1.9} />;
+            return <ShoppingBag size={20} color={iconColor} strokeWidth={strokeWidth} />;
           }
           if (route.name === 'analytics') {
-            return <Trophy size={19} color={iconColor} strokeWidth={1.9} />;
+            return <Trophy size={20} color={iconColor} strokeWidth={strokeWidth} />;
           }
-          return <UserRound size={19} color={iconColor} strokeWidth={1.9} />;
+          return <UserRound size={20} color={iconColor} strokeWidth={strokeWidth} />;
         };
 
         return (
@@ -76,16 +77,21 @@ export function FloatingTabBar({
             accessibilityLabel={label}
             accessibilityState={{ selected: isFocused }}
             onPress={onPress}
-            android_ripple={{ color: isFocused ? palette.primaryBorder : palette.border }}
-            className={`flex-1 h-[52px] rounded-[14px] items-center justify-center gap-0.5 ${
-              isFocused ? 'bg-primary-600 active:opacity-80' : 'bg-transparent active:opacity-70'
-            }`}
+            android_ripple={{ color: palette.border, borderless: true }}
+            className="flex-1 items-center justify-center gap-1 py-0.5 active:opacity-75"
           >
-            {renderIcon()}
+            <Center
+              className="w-14 h-8 rounded-full"
+              style={{
+                backgroundColor: isFocused ? palette.primarySoft : 'transparent',
+              }}
+            >
+              {renderIcon()}
+            </Center>
             <Text
               size="2xs"
               semibold={isFocused}
-              style={{ color: isFocused ? palette.onPrimary : palette.textMuted }}
+              style={{ color: isFocused ? palette.primary : palette.textMuted }}
               numberOfLines={1}
             >
               {label}
